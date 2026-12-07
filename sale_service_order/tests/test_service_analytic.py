@@ -1,0 +1,68 @@
+from odoo.tests import tagged
+
+from .common import ServiceOrderCommon
+
+
+@tagged("post_install", "-at_install")
+class TestServiceAnalytic(ServiceOrderCommon):
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        Plan = cls.env["account.analytic.plan"]
+        cls.cc_plan = Plan.create({"name": "Cost centers (test)"})
+        cls.unit_plan = Plan.create({"name": "Integral solutions (test)", "parent_id": cls.cc_plan.id})
+        cls.line_plan = Plan.create({"name": "Integral cleaning (test)", "parent_id": cls.unit_plan.id})
+        cls.company.service_cost_center_plan_id = cls.cc_plan
+        cls.service_product.product_tmpl_id.service_business_line_id = cls.line_plan
+
+    def _distribution_accounts(self, distribution):
+        ids = set()
+        for key in distribution or {}:
+            ids.update(int(account_id) for account_id in key.split(","))
+        return self.env["account.analytic.account"].browse(sorted(ids))
+
+    def test_auto_create_off_keeps_empty(self):
+        order = self._create_service_order()
+        order.action_confirm()
+        self.assertFalse(order.cost_center_account_id)
+        self.assertTrue(order.project_id)  # the project is always created
+
+    def test_cost_center_created_then_reused(self):
+        self.company.service_cost_center_auto_create = True
+        order = self._create_service_order()
+        order.action_confirm()
+        cost_center = order.cost_center_account_id
+        self.assertEqual(cost_center.plan_id, self.line_plan)
+        self.assertEqual(cost_center.partner_id, self.customer)
+        second = self._create_service_order(start="2026-12-01", end="2027-11-30")
+        second.action_confirm()
+        self.assertEqual(second.cost_center_account_id, cost_center)
+        self.assertNotEqual(second.project_id, order.project_id)
+
+    def test_similar_account_is_proposed_not_duplicated(self):
+        self.company.service_cost_center_auto_create = True
+        similar = self.env["account.analytic.account"].create(
+            {"name": "Hospital de Prueba", "plan_id": self.line_plan.id}
+        )
+        order = self._create_service_order()
+        order.action_confirm()
+        self.assertFalse(order.cost_center_account_id)
+        self.assertIn(similar.name, order.message_ids[0].body)
+        self.assertEqual(
+            self.env["account.analytic.account"].search_count([("plan_id", "=", self.line_plan.id)]), 1
+        )
+
+    def test_project_and_cost_center_reach_the_invoice(self):
+        self.company.service_cost_center_auto_create = True
+        order = self._create_service_order()
+        order.action_confirm()
+        project_account = order.project_id.account_id
+        self.assertTrue(project_account)
+        expected = project_account | order.cost_center_account_id
+        for line in order.order_line:
+            self.assertEqual(self._distribution_accounts(line.analytic_distribution), expected)
+        period = order.service_period_ids[0]
+        invoice = order._create_service_invoices({period: period.amount_cap})
+        self.assertEqual(
+            self._distribution_accounts(invoice.invoice_line_ids.analytic_distribution), expected
+        )

@@ -1,0 +1,126 @@
+from odoo import _, api, fields, models
+
+
+class SaleOrder(models.Model):
+    _inherit = "sale.order"
+
+    service_cost_center_plan_id = fields.Many2one(
+        related="company_id.service_cost_center_plan_id",
+        string="Cost center plan",
+    )
+    cost_center_account_id = fields.Many2one(
+        "account.analytic.account",
+        string="Cost center",
+        tracking=True,
+        copy=True,
+        check_company=True,
+        domain="[('root_plan_id', '=', service_cost_center_plan_id), "
+        "('company_id', 'in', [company_id, False])]",
+        help="Permanent business relation with the customer within a business line. Filled "
+        "in when the order is confirmed (found or created from the customer and the business "
+        "line of the service); it can be chosen by hand before.",
+    )
+
+    def action_confirm(self):
+        res = super().action_confirm()
+        self.filtered("is_service_order")._service_setup_analytics()
+        return res
+
+    # === BUSINESS METHODS === #
+
+    def _service_setup_analytics(self):
+        """Cost center and project of each confirmed service order. The project analytic
+        account carries the cost center in its plan column, so sale_project spreads
+        "project + cost center" on the order lines and from there on the invoices."""
+        for order in self:
+            if not order.cost_center_account_id:
+                order._service_find_or_create_cost_center()
+            if not order.project_id:
+                order._service_create_project()
+
+    def _service_find_or_create_cost_center(self):
+        self.ensure_one()
+        company = self.company_id
+        plan = company.service_cost_center_plan_id
+        line_plan = self.service_product_id.product_tmpl_id.service_business_line_id
+        customer = self.partner_id.commercial_partner_id
+        if not plan or not line_plan:
+            return
+        # sudo: analytic accounts are accounting configuration the contract user may not
+        # read; the search and the creation are limited to the cost center plan of the company
+        Account = self.env["account.analytic.account"].sudo()
+        account = Account.search(
+            [
+                ("plan_id", "=", line_plan.id),
+                ("partner_id", "=", customer.id),
+                ("company_id", "in", [company.id, False]),
+            ],
+            limit=1,
+        )
+        if account:
+            self.cost_center_account_id = account
+            return
+        if not company.service_cost_center_auto_create:
+            return
+        similar = self._service_similar_cost_centers(plan, customer)
+        if similar:
+            self.message_post(
+                body=_(
+                    "No cost center is linked to %(customer)s in %(line)s, but these accounts "
+                    "without customer look similar: %(accounts)s. Link the right one to the "
+                    "customer and pick it on the order, instead of creating a duplicate.",
+                    customer=customer.name,
+                    line=line_plan.complete_name,
+                    accounts=", ".join(similar.mapped("display_name")),
+                )
+            )
+            return
+        account = Account.create(
+            {
+                "name": customer.name,
+                "plan_id": line_plan.id,
+                "partner_id": customer.id,
+                "company_id": company.id,
+            }
+        )
+        self.cost_center_account_id = account
+        self.message_post(
+            body=_("Cost center %(account)s created for %(customer)s in %(line)s.",
+                   account=account.display_name, customer=customer.name, line=line_plan.complete_name)
+        )
+
+    @api.model
+    def _service_similar_cost_centers(self, plan, customer):
+        candidates = self.env["account.analytic.account"].sudo().search(
+            [("root_plan_id", "=", plan.id), ("partner_id", "=", False)]
+        )
+        customer_name = (customer.name or "").strip().lower()
+        if not customer_name:
+            return candidates.browse()
+        return candidates.filtered(
+            lambda a: (a.name or "").strip().lower()
+            and (
+                (a.name or "").strip().lower() in customer_name
+                or customer_name in (a.name or "").strip().lower()
+            )
+        )
+
+    def _service_create_project(self):
+        self.ensure_one()
+        customer = self.partner_id.commercial_partner_id
+        # sudo: contract users don't administer projects; the project of the order is a
+        # bookkeeping object created once, at confirmation
+        project = self.env["project.project"].sudo().create(
+            {
+                "name": "%s - %s" % (self.name, customer.name),
+                "partner_id": customer.id,
+                "company_id": self.company_id.id,
+            }
+        )
+        if not project.account_id:
+            project._create_analytic_account()
+        if self.cost_center_account_id:
+            column = self.cost_center_account_id.root_plan_id._column_name()
+            if column in project._fields:
+                project[column] = self.cost_center_account_id
+        self.project_id = project

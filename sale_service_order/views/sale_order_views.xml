@@ -91,6 +91,10 @@
                         <field name="service_product_id"
                                options="{'no_create': True}"
                                readonly="state in ['cancel', 'sale']"/>
+                        <field name="service_cost_center_plan_id" invisible="1"/>
+                        <field name="cost_center_account_id" options="{'no_create': True}"
+                               readonly="state in ['cancel', 'sale']"/>
+                        <field name="project_id" string="Project" readonly="1" invisible="not project_id"/>
                     </group>
                     <group name="service_order_validity">
                         <field name="service_start_date" required="1" readonly="state in ['cancel', 'sale']"/>

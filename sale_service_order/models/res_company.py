@@ -35,6 +35,19 @@ class ResCompany(models.Model):
         help="Periods without signed conformity can't be invoiced, except by users with the "
         "permission to skip the block. Off: the invoice shows a warning and goes on.",
     )
+    service_cost_center_plan_id = fields.Many2one(
+        "account.analytic.plan",
+        string="Cost center plan",
+        domain="[('parent_id', '=', False)]",
+        help="Root analytic plan of the cost centers. Its sub-plans are the business units "
+        "and lines; each customer has a cost center account in a business line.",
+    )
+    service_cost_center_auto_create = fields.Boolean(
+        string="Create cost centers automatically",
+        help="When a confirmed service order finds no cost center for its customer in the "
+        "business line of its service, one is created. Turn it on only after linking the "
+        "existing cost centers with their customers, or duplicates will be created.",
+    )
     service_location_parent_id = fields.Many2one(
         "stock.location",
         string="Service locations parent",
