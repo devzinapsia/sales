@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- A4 sheet with no margins: every field is placed at absolute millimetres, measured on
+         Lara's real pre-printed form (Talleres Gráficos Pelazzo, remito código 91). The
+         delivery book adds its calibration offsets to all of them. -->
+    <record id="paperformat_service_delivery_preprinted_a4" model="report.paperformat">
+        <field name="name">Pre-printed service delivery (A4)</field>
+        <field name="format">A4</field>
+        <field name="orientation">Portrait</field>
+        <field name="margin_top">0</field>
+        <field name="margin_bottom">0</field>
+        <field name="margin_left">0</field>
+        <field name="margin_right">0</field>
+        <field name="header_line" eval="False"/>
+        <field name="header_spacing">0</field>
+        <field name="disable_shrinking" eval="True"/>
+        <field name="dpi">96</field>
+    </record>
+
+    <record id="action_report_service_delivery_preprinted_a4" model="ir.actions.report">
+        <field name="name">Pre-printed service delivery (A4)</field>
+        <field name="model">sale.service.delivery</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">l10n_ar_sale_service_order_preprinted.report_service_delivery_preprinted_a4</field>
+        <field name="report_file">l10n_ar_sale_service_order_preprinted.report_service_delivery_preprinted_a4</field>
+        <field name="print_report_name">'Service delivery - %s' % (object.name or '')</field>
+        <field name="paperformat_id" ref="paperformat_service_delivery_preprinted_a4"/>
+        <field name="binding_model_id" eval="False"/>
+    </record>
+
+    <!-- Only the variable data is printed: no company header, number, CAI or printer data,
+         which come on the paper. Every value goes through t-out (escaped). -->
+    <template id="report_service_delivery_preprinted_a4_sheet">
+        <t t-set="top" t-value="o.l10n_ar_picking_type_id.service_print_margin_top_mm or 0.0"/>
+        <t t-set="left" t-value="o.l10n_ar_picking_type_id.service_print_margin_left_mm or 0.0"/>
+        <t t-set="customer" t-value="o.partner_id.commercial_partner_id"/>
+        <t t-set="iva_box" t-value="o._preprinted_iva_box(customer)"/>
+        <div class="o_preprinted_sheet" style="position: relative; width: 210mm; height: 296mm; overflow: hidden; page-break-after: always; font-family: Arial, Helvetica, sans-serif; font-size: 10pt; color: #000;">
+            <!-- Date: day / month / year (the slashes are on the paper) -->
+            <div t-attf-style="position: absolute; top: #{29.5 + top}mm; left: #{154.0 + left}mm;" t-out="o.date.strftime('%d')"/>
+            <div t-attf-style="position: absolute; top: #{29.5 + top}mm; left: #{165.0 + left}mm;" t-out="o.date.strftime('%m')"/>
+            <div t-attf-style="position: absolute; top: #{29.5 + top}mm; left: #{177.0 + left}mm;" t-out="o.date.strftime('%Y')"/>
+            <!-- Customer -->
+            <div t-attf-style="position: absolute; top: #{73.0 + top}mm; left: #{51.0 + left}mm; width: 100mm; white-space: nowrap; overflow: hidden;" t-out="customer.name"/>
+            <div t-attf-style="position: absolute; top: #{79.5 + top}mm; left: #{39.5 + left}mm; width: 105mm; white-space: nowrap; overflow: hidden;" t-out="' '.join(filter(None, [customer.street, customer.street2]))"/>
+            <div t-attf-style="position: absolute; top: #{80.5 + top}mm; left: #{158.5 + left}mm; width: 40mm; white-space: nowrap; overflow: hidden;" t-out="customer.city"/>
+            <div t-attf-style="position: absolute; top: #{87.0 + top}mm; left: #{158.0 + left}mm; width: 40mm; white-space: nowrap;" t-out="customer.l10n_ar_formatted_vat or customer.vat or ''"/>
+            <!-- VAT condition box -->
+            <t t-set="box_left" t-value="{'ri': 65.8, 'not_responsible': 131.8, 'exempt': 179.3}[iva_box]"/>
+            <div t-attf-style="position: absolute; top: #{93.6 + top}mm; left: #{box_left + left}mm; font-weight: bold; font-size: 12pt;">X</div>
+            <!-- Quantity: always 1, on the first ruled line -->
+            <div t-attf-style="position: absolute; top: #{117.0 + top}mm; left: #{46.0 + left}mm;">1</div>
+            <!-- Description: one ruled line each (12 per sheet, every 7.44 mm from 115.5 mm),
+                 sitting on the line -->
+            <t t-foreach="page_lines" t-as="line">
+                <div t-attf-style="position: absolute; top: #{119.2 + 7.44 * line_index + top}mm; left: #{62.0 + left}mm; width: 125mm; white-space: pre; overflow: hidden;" t-out="line"/>
+            </t>
+        </div>
+    </template>
+
+    <template id="report_service_delivery_preprinted_a4">
+        <!-- basic_layout: the report "article" (UTF-8 page, no company header or footer) -->
+        <t t-foreach="docs" t-as="o">
+            <t t-call="web.basic_layout">
+                <t t-foreach="o._get_preprinted_pages()" t-as="page_lines">
+                    <t t-call="l10n_ar_sale_service_order_preprinted.report_service_delivery_preprinted_a4_sheet"/>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

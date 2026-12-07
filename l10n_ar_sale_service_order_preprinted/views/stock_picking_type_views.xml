@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_picking_type_form_service_delivery" model="ir.ui.view">
+        <field name="name">stock.picking.type.form.service.delivery</field>
+        <field name="model">stock.picking.type</field>
+        <field name="inherit_id" ref="l10n_ar_stock_preprinted.view_picking_type_form_preprinted"/>
+        <field name="arch" type="xml">
+            <field name="l10n_ar_voucher_print_mode" position="after">
+                <field name="service_delivery_report_id"
+                       invisible="not l10n_ar_document_type_id or l10n_ar_voucher_print_mode != 'preprinted'"
+                       groups="sale_service_order.group_service_order_book"
+                       options="{'no_create': True}"/>
+                <field name="service_print_margin_top_mm"
+                       invisible="not l10n_ar_document_type_id or l10n_ar_voucher_print_mode != 'preprinted'"
+                       groups="sale_service_order.group_service_order_book"/>
+                <field name="service_print_margin_left_mm"
+                       invisible="not l10n_ar_document_type_id or l10n_ar_voucher_print_mode != 'preprinted'"
+                       groups="sale_service_order.group_service_order_book"/>
+            </field>
+        </field>
+    </record>
+</odoo>

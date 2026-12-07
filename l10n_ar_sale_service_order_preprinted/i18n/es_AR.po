@@ -1,0 +1,160 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* l10n_ar_sale_service_order_preprinted
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0+e\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-07 14:33+0000\n"
+"PO-Revision-Date: 2026-12-07 14:33+0000\n"
+"Last-Translator: \n"
+"Language: es_AR\n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: l10n_ar_sale_service_order_preprinted
+#: model:ir.actions.report,print_report_name:l10n_ar_sale_service_order_preprinted.action_report_service_delivery_preprinted_a4
+msgid "'Service delivery - %s' % (object.name or '')"
+msgstr "'Remito de servicio - %s' % (object.name or '')"
+
+#. module: l10n_ar_sale_service_order_preprinted
+#: model:ir.model.fields,help:l10n_ar_sale_service_order_preprinted.field_stock_picking_type__service_print_margin_top_mm
+msgid ""
+"Calibration of the printer: moves every printed field down (or up, "
+"negative)."
+msgstr "Calibración de la impresora: mueve todos los campos impresos hacia abajo (o hacia arriba, si es negativo)."
+
+#. module: l10n_ar_sale_service_order_preprinted
+#: model:ir.model.fields,help:l10n_ar_sale_service_order_preprinted.field_stock_picking_type__service_print_margin_left_mm
+msgid ""
+"Calibration of the printer: moves every printed field right (or left, "
+"negative)."
+msgstr "Calibración de la impresora: mueve todos los campos impresos hacia la derecha (o hacia la izquierda, si es negativo)."
+
+#. module: l10n_ar_sale_service_order_preprinted
+#: model:ir.model,name:l10n_ar_sale_service_order_preprinted.model_res_company
+msgid "Companies"
+msgstr "Empresas"
+
+#. module: l10n_ar_sale_service_order_preprinted
+#: model:ir.model,name:l10n_ar_sale_service_order_preprinted.model_res_config_settings
+msgid "Config Settings"
+msgstr "Ajustes de configuración"
+
+#. module: l10n_ar_sale_service_order_preprinted
+#: model:ir.model.fields,field_description:l10n_ar_sale_service_order_preprinted.field_sale_service_delivery__l10n_ar_picking_type_id
+msgid "Delivery book"
+msgstr "Talonario"
+
+#. module: l10n_ar_sale_service_order_preprinted
+#: model:ir.model.fields,field_description:l10n_ar_sale_service_order_preprinted.field_res_company__display_name
+#: model:ir.model.fields,field_description:l10n_ar_sale_service_order_preprinted.field_res_config_settings__display_name
+#: model:ir.model.fields,field_description:l10n_ar_sale_service_order_preprinted.field_sale_service_delivery__display_name
+#: model:ir.model.fields,field_description:l10n_ar_sale_service_order_preprinted.field_stock_picking_type__display_name
+msgid "Display Name"
+msgstr "Nombre mostrado"
+
+#. module: l10n_ar_sale_service_order_preprinted
+#: model:ir.model.fields,field_description:l10n_ar_sale_service_order_preprinted.field_res_company__id
+#: model:ir.model.fields,field_description:l10n_ar_sale_service_order_preprinted.field_res_config_settings__id
+#: model:ir.model.fields,field_description:l10n_ar_sale_service_order_preprinted.field_sale_service_delivery__id
+#: model:ir.model.fields,field_description:l10n_ar_sale_service_order_preprinted.field_stock_picking_type__id
+msgid "ID"
+msgstr "ID"
+
+#. module: l10n_ar_sale_service_order_preprinted
+#: model:ir.model.fields,help:l10n_ar_sale_service_order_preprinted.field_stock_picking_type__service_delivery_report_id
+msgid ""
+"Layout used to print service deliveries on the pre-printed form of this "
+"delivery book. A new form is a new report, maintained by the developers."
+msgstr "Formato con el que se imprimen los remitos de servicio sobre el formulario preimpreso de este talonario. Un formulario nuevo es un reporte nuevo, que mantienen los desarrolladores."
+
+#. module: l10n_ar_sale_service_order_preprinted
+#: model:ir.model.fields,field_description:l10n_ar_sale_service_order_preprinted.field_stock_picking_type__service_print_margin_left_mm
+msgid "Left offset (mm)"
+msgstr "Desplazamiento izquierdo (mm)"
+
+#. module: l10n_ar_sale_service_order_preprinted
+#: model:ir.model,name:l10n_ar_sale_service_order_preprinted.model_stock_picking_type
+msgid "Picking Type"
+msgstr "Tipo de operación"
+
+#. module: l10n_ar_sale_service_order_preprinted
+#: model:ir.model.fields,help:l10n_ar_sale_service_order_preprinted.field_res_company__service_delivery_picking_type_id
+#: model:ir.model.fields,help:l10n_ar_sale_service_order_preprinted.field_res_config_settings__service_delivery_picking_type_id
+msgid ""
+"Pre-printed delivery book (operation type with delivery guide) proposed for "
+"new service deliveries. Usually the same book as the supplies deliveries "
+"(point of sale 0001)."
+msgstr "Talonario preimpreso (tipo de operación con remito) que se propone en los remitos de servicio nuevos. Por lo general, el mismo talonario que los remitos de insumos (punto de venta 0001)."
+
+#. module: l10n_ar_sale_service_order_preprinted
+#: model:ir.model.fields,help:l10n_ar_sale_service_order_preprinted.field_sale_service_delivery__l10n_ar_picking_type_id
+msgid ""
+"Pre-printed delivery book (operation type with delivery guide) whose "
+"sequence proposes the number. The same book as the supplies deliveries."
+msgstr "Talonario preimpreso (tipo de operación con remito) cuya secuencia propone el número. El mismo talonario que los remitos de insumos."
+
+#. module: l10n_ar_sale_service_order_preprinted
+#: model_terms:ir.ui.view,arch_db:l10n_ar_sale_service_order_preprinted.res_config_settings_view_form_service_delivery_book
+msgid "Pre-printed delivery book proposed for new service deliveries."
+msgstr "Talonario preimpreso que se propone en los remitos de servicio nuevos."
+
+#. module: l10n_ar_sale_service_order_preprinted
+#: model:ir.actions.report,name:l10n_ar_sale_service_order_preprinted.action_report_service_delivery_preprinted_a4
+msgid "Pre-printed service delivery (A4)"
+msgstr "Remito de servicio preimpreso (A4)"
+
+#. module: l10n_ar_sale_service_order_preprinted
+#. odoo-python
+#: code:addons/l10n_ar_sale_service_order_preprinted/models/sale_service_delivery.py:0
+msgid "Print together only service deliveries of the same delivery book."
+msgstr "Imprima juntos solo remitos de servicio del mismo talonario."
+
+#. module: l10n_ar_sale_service_order_preprinted
+#: model_terms:ir.ui.view,arch_db:l10n_ar_sale_service_order_preprinted.sale_service_delivery_view_form_preprinted
+msgid "Proposed by the delivery book when issuing"
+msgstr "Lo propone el talonario al emitir"
+
+#. module: l10n_ar_sale_service_order_preprinted
+#: model:ir.model.fields,field_description:l10n_ar_sale_service_order_preprinted.field_res_company__service_delivery_picking_type_id
+#: model:ir.model.fields,field_description:l10n_ar_sale_service_order_preprinted.field_res_config_settings__service_delivery_picking_type_id
+#: model_terms:ir.ui.view,arch_db:l10n_ar_sale_service_order_preprinted.res_config_settings_view_form_service_delivery_book
+msgid "Service deliveries book"
+msgstr "Talonario de remitos de servicio"
+
+#. module: l10n_ar_sale_service_order_preprinted
+#: model:ir.model,name:l10n_ar_sale_service_order_preprinted.model_sale_service_delivery
+msgid "Service delivery"
+msgstr "Remito de servicio"
+
+#. module: l10n_ar_sale_service_order_preprinted
+#: model:ir.model.fields,field_description:l10n_ar_sale_service_order_preprinted.field_stock_picking_type__service_delivery_report_id
+msgid "Service delivery print format"
+msgstr "Formato de impresión del remito de servicio"
+
+#. module: l10n_ar_sale_service_order_preprinted
+#. odoo-python
+#: code:addons/l10n_ar_sale_service_order_preprinted/models/sale_service_delivery.py:0
+msgid "The delivery book %s isn't pre-printed."
+msgstr "El talonario %s no es preimpreso."
+
+#. module: l10n_ar_sale_service_order_preprinted
+#. odoo-python
+#: code:addons/l10n_ar_sale_service_order_preprinted/models/stock_picking_type.py:0
+msgid "The print offsets must be between -50 and 50 mm."
+msgstr "Los desplazamientos de impresión deben estar entre -50 y 50 mm."
+
+#. module: l10n_ar_sale_service_order_preprinted
+#: model:ir.model.fields,field_description:l10n_ar_sale_service_order_preprinted.field_stock_picking_type__service_print_margin_top_mm
+msgid "Top offset (mm)"
+msgstr "Desplazamiento superior (mm)"
+
+#. module: l10n_ar_sale_service_order_preprinted
+#: model_terms:ir.ui.view,arch_db:l10n_ar_sale_service_order_preprinted.report_service_delivery_preprinted_a4_sheet
+msgid "X"
+msgstr "X"

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="sale_service_delivery_view_form_preprinted" model="ir.ui.view">
+        <field name="name">sale.service.delivery.form.preprinted</field>
+        <field name="model">sale.service.delivery</field>
+        <field name="inherit_id" ref="sale_service_order.sale_service_delivery_view_form"/>
+        <field name="arch" type="xml">
+            <field name="date" position="before">
+                <field name="l10n_ar_picking_type_id" options="{'no_create': True}" readonly="state != 'draft'"/>
+            </field>
+            <field name="name" position="attributes">
+                <attribute name="placeholder">Proposed by the delivery book when issuing</attribute>
+            </field>
+        </field>
+    </record>
+
+    <record id="sale_service_delivery_view_list_preprinted" model="ir.ui.view">
+        <field name="name">sale.service.delivery.list.preprinted</field>
+        <field name="model">sale.service.delivery</field>
+        <field name="inherit_id" ref="sale_service_order.sale_service_delivery_view_list"/>
+        <field name="arch" type="xml">
+            <field name="date" position="after">
+                <field name="l10n_ar_picking_type_id" optional="hide"/>
+            </field>
+        </field>
+    </record>
+</odoo>

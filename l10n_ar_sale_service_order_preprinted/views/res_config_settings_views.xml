@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form_service_delivery_book" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.service.delivery.book</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="sale_service_order.res_config_settings_view_form_service_order"/>
+        <field name="arch" type="xml">
+            <xpath expr="//block[@name='service_order_setting_container']" position="inside">
+                <setting id="service_delivery_book" string="Service deliveries book"
+                         help="Pre-printed delivery book proposed for new service deliveries."
+                         invisible="not service_order_enabled">
+                    <field name="service_delivery_picking_type_id" options="{'no_create': True}"/>
+                </setting>
+            </xpath>
+        </field>
+    </record>
+</odoo>
