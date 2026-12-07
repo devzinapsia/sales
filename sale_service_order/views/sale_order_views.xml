@@ -23,6 +23,9 @@
                         invisible="state != 'sale'"/>
                 <button name="action_generate_service_deliveries" type="object" string="Generate service deliveries"
                         invisible="state != 'sale' or not service_requires_delivery"/>
+                <button name="action_service_traffic_light" type="object" string="Traffic light"
+                        groups="sale_service_order.group_service_order_traffic_light"
+                        invisible="state != 'sale'"/>
                 <button name="action_service_close_from" type="object" string="Close from a period"
                         groups="sale_service_order.group_service_order_close"
                         invisible="state != 'sale'"/>
@@ -45,6 +48,14 @@
                 <field name="service_problem" invisible="1"/>
                 <div class="alert alert-warning" role="alert" invisible="not service_problem">
                     Some periods are pending after their month ended: check the Periods tab.
+                </div>
+                <field name="service_not_renewed" invisible="1"/>
+                <field name="service_unbilled_alert" invisible="1"/>
+                <div class="alert alert-danger" role="alert" invisible="not service_unbilled_alert">
+                    The order has no invoices for several months.
+                </div>
+                <div class="alert alert-secondary" role="alert" invisible="not service_not_renewed">
+                    Not renewed: <field name="service_not_renewed_reason" class="oe_inline" readonly="1"/>
                 </div>
                 <div class="alert alert-info" role="alert" invisible="not service_closed_from">
                     Closed from <field name="service_closed_from" class="oe_inline" readonly="1"/>.
@@ -85,6 +96,11 @@
                         <field name="service_start_date" required="1" readonly="state in ['cancel', 'sale']"/>
                         <field name="service_end_date" required="1" readonly="state in ['cancel', 'sale']"/>
                         <field name="service_months"/>
+                        <field name="traffic_light" widget="badge" invisible="state != 'sale'"
+                               decoration-success="traffic_light == 'green'"
+                               decoration-warning="traffic_light == 'yellow'"
+                               decoration-danger="traffic_light in ('red', 'expired')"/>
+                        <field name="service_days_to_end" invisible="state != 'sale' or traffic_light == 'none'"/>
                         <field name="billing_periodicity" required="1" readonly="state in ['cancel', 'sale']"/>
                         <field name="notify_partner_ids" widget="many2many_tags"/>
                     </group>
@@ -223,6 +239,11 @@
                 <field name="service_start_date"/>
                 <field name="service_end_date"/>
                 <field name="service_months" optional="hide"/>
+                <field name="traffic_light" widget="badge" optional="show"
+                       decoration-success="traffic_light == 'green'"
+                       decoration-warning="traffic_light == 'yellow'"
+                       decoration-danger="traffic_light in ('red', 'expired')"/>
+                <field name="service_days_to_end" optional="hide"/>
                 <field name="user_id" widget="many2one_avatar_user" optional="show"/>
                 <field name="company_id" groups="base.group_multi_company" optional="show" readonly="1"/>
                 <field name="currency_id" column_invisible="True"/>
@@ -255,12 +276,21 @@
                 <filter name="service_confirmed" string="Confirmed" domain="[('state', '=', 'sale')]"/>
                 <separator/>
                 <filter name="service_problem" string="With problems" domain="[('service_problem', '=', True)]"/>
+                <filter name="service_unbilled" string="Unbilled for months" domain="[('service_unbilled_alert', '=', True)]"/>
+                <separator/>
+                <filter name="traffic_green" string="Green" domain="[('traffic_light', '=', 'green')]"/>
+                <filter name="traffic_yellow" string="Yellow" domain="[('traffic_light', '=', 'yellow')]"/>
+                <filter name="traffic_red" string="Red" domain="[('traffic_light', '=', 'red')]"/>
+                <filter name="traffic_expired" string="Expired" domain="[('traffic_light', '=', 'expired')]"/>
+                <filter name="not_renewed" string="Not renewed" domain="[('service_not_renewed', '=', True)]"/>
+                <separator/>
                 <filter name="service_valid" string="Valid"
                         domain="[('state', '=', 'sale'), ('service_start_date', '&lt;=', 'today'), ('service_end_date', '&gt;=', 'today')]"/>
             </filter>
             <filter name="customer" position="after">
                 <filter name="group_service_order_type" string="Order type" context="{'group_by': 'service_order_type_id'}"/>
                 <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                <filter name="group_traffic_light" string="Traffic light" context="{'group_by': 'traffic_light'}"/>
                 <filter name="group_service_end" string="End" context="{'group_by': 'service_end_date'}"/>
             </filter>
         </field>

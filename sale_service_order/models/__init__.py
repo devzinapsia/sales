@@ -7,3 +7,4 @@ from . import sale_order_line
 from . import sale_service_order_period
 from . import sale_service_delivery
 from . import account_move
+from . import sale_order_traffic_light

@@ -10,6 +10,24 @@
                     <setting id="service_order_enabled" help="Contracts with periods, service deliveries, conformity and capped invoicing, for this company only.">
                         <field name="service_order_enabled"/>
                     </setting>
+                    <setting id="service_traffic_light" string="Expiration traffic light"
+                             help="Days left to the end of a service order for each color."
+                             invisible="not service_order_enabled">
+                        <div class="content-group">
+                            <div class="row mt8">
+                                <label for="service_traffic_yellow_days" class="col-lg-6 o_light_label"/>
+                                <field name="service_traffic_yellow_days"/>
+                            </div>
+                            <div class="row">
+                                <label for="service_traffic_red_days" class="col-lg-6 o_light_label"/>
+                                <field name="service_traffic_red_days"/>
+                            </div>
+                            <div class="row">
+                                <label for="service_unbilled_alert_months" class="col-lg-6 o_light_label"/>
+                                <field name="service_unbilled_alert_months"/>
+                            </div>
+                        </div>
+                    </setting>
                     <setting id="service_signature_required"
                              help="The conformity of a service delivery requires who signed it and when."
                              invisible="not service_order_enabled">

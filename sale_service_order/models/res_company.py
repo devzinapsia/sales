@@ -9,6 +9,22 @@ class ResCompany(models.Model):
         help="Enables service orders (contracts with periods, service deliveries and capped "
         "invoicing) for this company.",
     )
+    service_traffic_yellow_days = fields.Integer(
+        string="Yellow traffic light (days)",
+        default=60,
+        help="A service order turns yellow when this many days or fewer are left to its end.",
+    )
+    service_traffic_red_days = fields.Integer(
+        string="Red traffic light (days)",
+        default=30,
+        help="A service order turns red when this many days or fewer are left to its end.",
+    )
+    service_unbilled_alert_months = fields.Integer(
+        string="Alert after months without invoices",
+        default=2,
+        help="A valid service order without invoices for this many months raises an alert. "
+        "Zero disables it.",
+    )
     service_signature_required = fields.Boolean(
         string="Signer and signature date required",
         default=True,
