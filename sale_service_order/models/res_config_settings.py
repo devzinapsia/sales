@@ -17,6 +17,13 @@ class ResConfigSettings(models.TransientModel):
         string="Signer and signature date required",
         help="The conformity of a service delivery requires who signed it and when.",
     )
+    service_block_invoice_without_signature = fields.Boolean(
+        related="company_id.service_block_invoice_without_signature",
+        readonly=False,
+        string="Block invoicing without conformity",
+        help="Periods without signed conformity can't be invoiced, except by users with the "
+        "permission to skip the block. Off: the invoice shows a warning and goes on.",
+    )
     service_location_parent_id = fields.Many2one(
         related="company_id.service_location_parent_id",
         readonly=False,

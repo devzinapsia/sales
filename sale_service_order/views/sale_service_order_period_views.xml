@@ -9,6 +9,8 @@
                   decoration-muted="state in ('closed', 'invoiced_outside')"
                   decoration-success="state == 'ok'">
                 <header>
+                    <button name="action_invoice" type="object" string="Invoice" class="btn-primary"
+                            groups="sale_service_order.group_service_order_invoice"/>
                     <button name="action_mark_outside" type="object" string="Outside the order"
                             groups="sale_service_order.group_service_order_outside"/>
                 </header>
@@ -68,6 +70,8 @@
                             <field name="outside_amount"/>
                             <field name="outside_reference"/>
                             <field name="closed"/>
+                            <field name="invoice_ids" widget="many2many_tags"/>
+                            <field name="delivery_ids" widget="many2many_tags"/>
                             <field name="is_problem"/>
                             <field name="company_id" groups="base.group_multi_company"/>
                         </group>
@@ -91,6 +95,8 @@
                 <filter name="pending_delivery" string="Pending service delivery" domain="[('state', '=', 'pending_delivery')]"/>
                 <filter name="pending_signature" string="Pending conformity" domain="[('state', '=', 'pending_signature')]"/>
                 <filter name="pending_invoice" string="Pending invoice" domain="[('state', '=', 'pending_invoice')]"/>
+                <filter name="ready_to_invoice" string="Ready to invoice"
+                        domain="[('state', 'in', ('pending_invoice', 'pending_delivery', 'pending_signature')), ('date_to', '&lt;', context_today().strftime('%Y-%m-01'))]"/>
                 <filter name="state_ok" string="OK" domain="[('state', 'in', ('ok', 'invoiced_outside'))]"/>
                 <separator/>
                 <filter name="date_from" string="Period" date="date_from"/>

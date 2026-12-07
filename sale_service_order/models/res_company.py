@@ -14,6 +14,11 @@ class ResCompany(models.Model):
         default=True,
         help="The conformity of a service delivery requires who signed it and when.",
     )
+    service_block_invoice_without_signature = fields.Boolean(
+        string="Block invoicing without conformity",
+        help="Periods without signed conformity can't be invoiced, except by users with the "
+        "permission to skip the block. Off: the invoice shows a warning and goes on.",
+    )
     service_location_parent_id = fields.Many2one(
         "stock.location",
         string="Service locations parent",

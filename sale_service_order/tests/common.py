@@ -44,7 +44,18 @@ class ServiceOrderCommon(TransactionCase):
                 "taxes_id": [Command.set(cls._get_sale_vat_tax().ids)],
             }
         )
-        cls.type_traditional = cls.env.ref("sale_service_order.service_order_type_traditional")
+        # A plain sale journal: tests must never reach an electronic invoicing web service
+        # of the database they run on
+        journal_vals = {
+            "name": "Service orders (test)",
+            "code": "SOTST",
+            "type": "sale",
+            "company_id": cls.company.id,
+        }
+        if "l10n_latam_use_documents" in cls.env["account.journal"]._fields:
+            journal_vals["l10n_latam_use_documents"] = False
+        cls.sale_journal = cls.env["account.journal"].create(journal_vals)
+        cls.type_traditional =cls.env.ref("sale_service_order.service_order_type_traditional")
         cls.type_extension = cls.env.ref("sale_service_order.service_order_type_extension")
         cls.type_redetermination = cls.env.ref(
             "sale_service_order.service_order_type_redetermination"
@@ -78,6 +89,7 @@ class ServiceOrderCommon(TransactionCase):
             "partner_id": cls.customer.id,
             "service_order_type_id": (order_type or cls.type_traditional).id,
             "client_order_ref": "100-0001-OC24",
+            "journal_id": cls.sale_journal.id,
             "service_product_id": cls.service_product.id,
             "service_start_date": fields.Date.to_date(start),
             "service_end_date": fields.Date.to_date(end),

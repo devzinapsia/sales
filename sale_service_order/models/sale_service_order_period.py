@@ -1,6 +1,7 @@
 from dateutil.relativedelta import relativedelta
 
 from odoo import _, api, fields, models
+from odoo.exceptions import UserError
 from odoo.tools import format_date
 
 PERIOD_STATE_SELECTION = [
@@ -95,6 +96,17 @@ class SaleServiceOrderPeriod(models.Model):
         string="Service deliveries",
         readonly=True,
     )
+    invoice_line_ids = fields.One2many(
+        "account.move.line",
+        "service_period_id",
+        string="Invoice lines",
+        readonly=True,
+    )
+    invoice_ids = fields.Many2many(
+        "account.move",
+        string="Invoices",
+        compute="_compute_invoice_ids",
+    )
     invoiced_amount = fields.Monetary(
         string="Invoiced",
         compute="_compute_invoiced_amount",
@@ -150,7 +162,20 @@ class SaleServiceOrderPeriod(models.Model):
         for period in self:
             period.period_label = period._get_period_label()
 
-    @api.depends("amount_cap", "outside_amount")
+    @api.depends("invoice_line_ids.move_id")
+    def _compute_invoice_ids(self):
+        for period in self:
+            period.invoice_ids = period.invoice_line_ids.move_id.filtered(
+                lambda m: m.state != "cancel"
+            )
+
+    @api.depends(
+        "amount_cap",
+        "outside_amount",
+        "invoice_line_ids.parent_state",
+        "invoice_line_ids.price_subtotal",
+        "invoice_line_ids.move_id.move_type",
+    )
     def _compute_invoiced_amount(self):
         for period in self:
             period.invoiced_amount = period._get_invoiced_in_order() + period.outside_amount
@@ -194,7 +219,54 @@ class SaleServiceOrderPeriod(models.Model):
             "context": {"default_period_ids": self.ids},
         }
 
+    def action_invoice(self):
+        """Invoice the selected periods (Accounting > periods ready to invoice)."""
+        self.env["sale.order"]._check_service_group("sale_service_order.group_service_order_invoice")
+        periods = self._get_invoiceable()
+        if not periods:
+            raise UserError(_("None of the selected periods has a balance to invoice."))
+        return periods._action_open_invoice_wizard(preselect_past=False)
+
     # === BUSINESS METHODS === #
+
+    def _get_invoiceable(self):
+        today = fields.Date.context_today(self)
+        return self.filtered(
+            lambda p: not p.closed
+            and p.order_id.state == "sale"
+            and p.date_from <= today
+            and p.currency_id.compare_amounts(p.balance, 0.0) > 0
+        )
+
+    def _action_open_invoice_wizard(self, preselect_past=True):
+        return {
+            "type": "ir.actions.act_window",
+            "name": _("Invoice periods"),
+            "res_model": "sale.service.order.invoice.wizard",
+            "view_mode": "form",
+            "target": "new",
+            "context": {
+                "service_period_ids": self.ids,
+                "service_preselect_past": preselect_past,
+            },
+        }
+
+    def _get_conformity_warning(self):
+        """Plain-text warning listing the places of service whose periods have no signed
+        conformity, and the observations of observed deliveries. Empty when all is signed."""
+        lines = []
+        for period in self.filtered("requires_delivery"):
+            label = "%s (%s)" % (period.service_location_id.name, period.date_from.strftime("%m/%Y"))
+            delivery_state = period._get_delivery_state()
+            if delivery_state == "none":
+                lines.append(_("%s: without service delivery", label))
+            elif delivery_state == "issued":
+                lines.append(_("%s: service delivery without conformity", label))
+            for delivery in period.delivery_ids.filtered(lambda d: d.state == "observed"):
+                lines.append(
+                    _("%(label)s: observed - %(observations)s", label=label, observations=delivery.observations)
+                )
+        return "\n".join(dict.fromkeys(lines))
 
     def _get_period_label(self):
         self.ensure_one()
@@ -207,10 +279,12 @@ class SaleServiceOrderPeriod(models.Model):
         )
 
     def _get_invoiced_in_order(self):
-        """Invoiced for the period through the order's own invoices (net of credit notes).
-        Filled in when invoicing is wired to periods."""
+        """Invoiced for the period through the order's own posted invoices, net of credit
+        notes (untaxed)."""
         self.ensure_one()
-        return 0.0
+        return self.invoice_line_ids.filtered(
+            lambda line: line.parent_state == "posted"
+        )._service_signed_amount()
 
     def _get_delivery_state(self):
         """'none', 'issued' or 'signed' for the service deliveries of the period. A period

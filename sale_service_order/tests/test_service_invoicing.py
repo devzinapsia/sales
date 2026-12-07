@@ -1,0 +1,160 @@
+from datetime import date
+
+from odoo.exceptions import AccessError, UserError, ValidationError
+from odoo.tests import Form, new_test_user, tagged
+
+from .common import ServiceOrderCommon
+
+
+@tagged("post_install", "-at_install")
+class TestServiceInvoicing(ServiceOrderCommon):
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.user_invoice = new_test_user(
+            cls.env, login="so_invoice",
+            groups="sale_service_order.group_service_order_invoice,account.group_account_invoice",
+            company_id=cls.company.id,
+        )
+        cls.user_discount = new_test_user(
+            cls.env, login="so_discount",
+            groups="sale_service_order.group_service_order_invoice,sale_service_order.group_service_order_discount",
+            company_id=cls.company.id,
+        )
+        cls.user_complement = new_test_user(
+            cls.env, login="so_complement",
+            groups="sale_service_order.group_service_order_complement,sale_service_order.group_service_order_discount",
+            company_id=cls.company.id,
+        )
+        cls.order = cls._create_service_order()
+        cls.order.action_confirm()
+
+    def _periods(self, month=date(2024, 12, 1)):
+        return self.order.service_period_ids.filtered(lambda p: p.date_from == month)
+
+    def _invoice(self, periods, user, amounts=None, prd=""):
+        action = periods.with_user(user).action_invoice()
+        wizard = self.env[action["res_model"]].with_user(user).with_context(action["context"]).create(
+            {"prd": prd}
+        )
+        for line in wizard.line_ids:
+            if amounts and line.period_id in amounts:
+                line.amount = amounts[line.period_id]
+        result = wizard.action_create_invoices()
+        if result.get("res_id"):
+            return self.env["account.move"].browse(result["res_id"])
+        return self.env["account.move"].search(result["domain"])
+
+    def test_invoice_full_period(self):
+        periods = self._periods()
+        invoice = self._invoice(periods, self.user_invoice, prd="según PRD 5580")
+        self.assertEqual(len(invoice), 1)
+        self.assertEqual(invoice.service_order_id, self.order)
+        self.assertEqual(invoice.partner_id, self.customer)
+        self.assertEqual(invoice.ref, "100-0001-OC24")
+        self.assertEqual(len(invoice.invoice_line_ids), 2)
+        self.assertAlmostEqual(invoice.amount_untaxed, 61826341.50 + 18547902.45, places=2)
+        self.assertEqual(invoice.invoice_line_ids.service_period_id, periods)
+        # No service deliveries: the warning is recorded, invoicing goes on
+        self.assertIn(self.place.name, invoice.service_conformity_warning)
+        self.assertIn("conformity", self.order.message_ids[0].body)
+        invoice.with_user(self.user_invoice).action_post()
+        self.assertEqual(set(periods.mapped("state")), {"ok"})
+        self.assertEqual(sum(periods.mapped("balance")), 0.0)
+        self.assertEqual(self.order.order_line[0].qty_invoiced, 1.0)
+
+    def test_period_cap_blocks_posting(self):
+        period = self._periods()[0]
+        invoice = self._invoice(period, self.user_invoice)
+        invoice.invoice_line_ids.price_unit += 100.0
+        with self.assertRaises(ValidationError):
+            invoice.with_user(self.user_invoice).action_post()
+
+    def test_credit_note_frees_balance(self):
+        period = self._periods()[0]
+        invoice = self._invoice(period, self.user_invoice)
+        invoice.with_user(self.user_invoice).action_post()
+        self.assertEqual(period.state, "ok")
+        reversal = invoice._reverse_moves()
+        self.assertEqual(reversal.invoice_line_ids.service_period_id, period)
+        reversal.action_post()
+        self.assertAlmostEqual(period.balance, period.amount_cap, places=2)
+        # Invoiced again in full: not a complement, the credit note freed the balance
+        again = self._invoice(period, self.user_invoice)
+        again.with_user(self.user_invoice).action_post()
+        self.assertEqual(period.state, "ok")
+
+    def test_credit_note_cannot_exceed_invoiced(self):
+        period = self._periods()[0]
+        invoice = self._invoice(period, self.user_discount, amounts={period: 1000.0})
+        invoice.with_user(self.user_discount).action_post()
+        reversal = invoice._reverse_moves()
+        reversal.invoice_line_ids.price_unit = 5000.0
+        with self.assertRaises(ValidationError):
+            reversal.action_post()
+
+    def test_discount_needs_permission(self):
+        period = self._periods()[0]
+        with self.assertRaises(AccessError):
+            self._invoice(period, self.user_invoice, amounts={period: 1000.0})
+        # Lowering the amount by hand on the draft is also controlled when posting
+        invoice = self._invoice(period, self.user_invoice)
+        invoice.invoice_line_ids.price_unit = 1000.0
+        with self.assertRaises(AccessError):
+            invoice.with_user(self.user_invoice).action_post()
+        invoice.with_user(self.user_discount).action_post()
+        self.assertEqual(period.state, "pending_delivery")
+        self.assertAlmostEqual(period.balance, period.amount_cap - 1000.0, places=2)
+
+    def test_complement_needs_permission(self):
+        period = self._periods()[0]
+        first = self._invoice(period, self.user_discount, amounts={period: 1000.0})
+        first.with_user(self.user_discount).action_post()
+        with self.assertRaises(AccessError):
+            self._invoice(period, self.user_discount)
+        second = self._invoice(period, self.user_complement)
+        second.with_user(self.user_complement).action_post()
+        self.assertAlmostEqual(period.balance, 0.0, places=2)
+
+    def test_item_total_cap(self):
+        line = self.order.order_line[0]
+        periods = line.service_period_ids.sorted("date_from")
+        # Every other period invoiced outside the order, and one period amended up
+        for period in periods[1:]:
+            period.sudo().outside_amount = period.amount_cap
+        first = periods[0]
+        first.sudo().amount_cap = first.amount_cap + 500.0
+        invoice = self._invoice(first, self.user_invoice)
+        with self.assertRaises(ValidationError):
+            invoice.with_user(self.user_invoice).action_post()
+
+    def test_standard_invoicing_is_blocked(self):
+        with self.assertRaises(UserError):
+            self.order._create_invoices()
+
+    def test_block_without_conformity(self):
+        self.company.service_block_invoice_without_signature = True
+        period = self._periods()[0]
+        invoice = self._invoice(period, self.user_invoice)
+        with self.assertRaises(UserError):
+            invoice.with_user(self.user_invoice).action_post()
+        skipper = new_test_user(
+            self.env, login="so_skip",
+            groups="sale_service_order.group_service_order_skip_conformity",
+            company_id=self.company.id,
+        )
+        invoice.with_user(skipper).action_post()
+        self.assertEqual(invoice.state, "posted")
+
+    def test_hint_on_invoice_without_order(self):
+        with Form(self.env["account.move"].with_context(default_move_type="out_invoice")) as move_form:
+            move_form.partner_id = self.customer
+            move_form.journal_id = self.sale_journal
+            with move_form.invoice_line_ids.new() as line:
+                line.product_id = self.service_product
+                line.price_unit = 10.0
+        move = move_form.save()
+        self.assertFalse(move.service_order_hint)  # the order isn't valid today (ended 30/11)
+        self.order.sudo().service_end_date = date(2030, 12, 31)
+        move.invalidate_recordset(["service_order_hint"])
+        self.assertIn(self.order.name, move.service_order_hint)

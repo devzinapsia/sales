@@ -1,0 +1,233 @@
+from collections import defaultdict
+
+from markupsafe import Markup
+
+from odoo import _, api, fields, models
+from odoo.exceptions import AccessError, UserError, ValidationError
+
+
+class AccountMoveLine(models.Model):
+    _inherit = "account.move.line"
+
+    service_period_id = fields.Many2one(
+        "sale.service.order.period",
+        string="Service period",
+        index="btree_not_null",
+        # A credit note made by reversing the invoice keeps the period, so it frees the
+        # balance of the period, the item and the order
+        copy=True,
+        check_company=True,
+    )
+
+    def _service_signed_amount(self):
+        """Untaxed amount of the line for the service caps: invoices add, credit notes
+        subtract."""
+        return sum(
+            line.price_subtotal * (-1 if line.move_id.move_type == "out_refund" else 1)
+            for line in self
+        )
+
+
+class AccountMove(models.Model):
+    _inherit = "account.move"
+
+    service_order_id = fields.Many2one(
+        "sale.order",
+        string="Service order",
+        index="btree_not_null",
+        copy=True,
+        readonly=True,
+        check_company=True,
+        domain="[('is_service_order', '=', True)]",
+    )
+    service_conformity_warning = fields.Text(
+        string="Conformity warning",
+        copy=False,
+        readonly=True,
+        help="Places of service without signed conformity when the invoice was created.",
+    )
+    service_order_hint = fields.Char(
+        compute="_compute_service_order_hint",
+        help="Informative: the customer has a valid service order for a product of this "
+        "invoice, which is invoiced without going through the order.",
+    )
+
+    # === COMPUTE METHODS === #
+
+    @api.depends("partner_id", "invoice_line_ids.product_id", "service_order_id", "move_type", "state")
+    def _compute_service_order_hint(self):
+        for move in self:
+            move.service_order_hint = False
+            if move.move_type != "out_invoice" or move.service_order_id or move.state != "draft":
+                continue
+            products = move.invoice_line_ids.product_id
+            if not move.partner_id or not products:
+                continue
+            today = fields.Date.context_today(move)
+            orders = self.env["sale.order"].search(
+                [
+                    ("is_service_order", "=", True),
+                    ("state", "=", "sale"),
+                    ("company_id", "=", move.company_id.id),
+                    ("partner_id", "child_of", move.partner_id.commercial_partner_id.id),
+                    ("service_start_date", "<=", today),
+                    ("service_end_date", ">=", today),
+                    ("order_line.product_id", "in", products.ids),
+                ],
+                limit=3,
+            )
+            if orders:
+                move.service_order_hint = _(
+                    "The customer has valid service orders with these products (%s): invoice "
+                    "them from the order so the caps are controlled.",
+                    ", ".join(orders.mapped("name")),
+                )
+
+    # === BUSINESS METHODS === #
+
+    def _post(self, soft=True):
+        self._check_service_order_invoicing()
+        return super()._post(soft=soft)
+
+    def _check_service_order_invoicing(self):
+        """Server-side controls of the invoices of service orders, run when posting invoices
+        and credit notes (whatever button or RPC call posts them):
+
+        - caps: per period (its amount), per item (its total) and per order (its total),
+          counting posted invoices minus credit notes plus what was invoiced outside the
+          order. Exceeding any of them blocks the posting;
+        - a credit note can't leave a period below zero;
+        - invoicing again a period that already has invoices (complement) needs permission
+          10; invoicing a period below its balance (discount) needs permission 7;
+        - when the company blocks it, invoicing without signed conformity needs
+          permission 11."""
+        moves = self.filtered(
+            lambda m: m.move_type in ("out_invoice", "out_refund")
+            and m.invoice_line_ids.service_period_id
+        )
+        if not moves:
+            return
+        new_lines = moves.invoice_line_ids.filtered("service_period_id")
+        periods = new_lines.service_period_id
+        Period = self.env["sale.service.order.period"]
+        user = self.env.user
+        su = self.env.su
+
+        def _other_posted(period):
+            return period.invoice_line_ids.filtered(
+                lambda l: l.parent_state == "posted" and l.move_id not in moves
+            )
+
+        period_totals = {}
+        for period in periods:
+            currency = period.currency_id
+            other = _other_posted(period)
+            already = other._service_signed_amount() + period.outside_amount
+            new = new_lines.filtered(lambda l, p=period: l.service_period_id == p)._service_signed_amount()
+            total = already + new
+            period_totals[period] = total
+            if currency.compare_amounts(total, period.amount_cap) > 0:
+                raise ValidationError(
+                    _(
+                        "The invoice exceeds the amount of the period %(period)s: %(total)s "
+                        "invoiced out of %(cap)s.",
+                        period=period.name,
+                        total=total,
+                        cap=period.amount_cap,
+                    )
+                )
+            if currency.compare_amounts(total, 0.0) < 0:
+                raise ValidationError(
+                    _(
+                        "The credit note leaves the period %(period)s below zero: it credits "
+                        "more than what was invoiced.",
+                        period=period.name,
+                    )
+                )
+            if su or currency.compare_amounts(new, 0.0) <= 0:
+                continue
+            if currency.compare_amounts(other._service_signed_amount(), 0.0) > 0 and not user.has_group(
+                "sale_service_order.group_service_order_complement"
+            ):
+                raise AccessError(
+                    _(
+                        "The period %(period)s already has invoices: invoicing a complement "
+                        "needs the permission to invoice complements.",
+                        period=period.name,
+                    )
+                )
+            if currency.compare_amounts(total, period.amount_cap) < 0 and not user.has_group(
+                "sale_service_order.group_service_order_discount"
+            ):
+                raise AccessError(
+                    _(
+                        "The invoice leaves a balance in the period %(period)s (a discount): it "
+                        "needs the permission to authorize discounts.",
+                        period=period.name,
+                    )
+                )
+
+        def _total_of(other_periods):
+            return sum(period_totals.get(p, p.invoiced_amount) for p in other_periods)
+
+        for line in periods.order_line_id:
+            total = _total_of(line.service_period_ids)
+            if line.currency_id.compare_amounts(total, line.price_subtotal) > 0:
+                raise ValidationError(
+                    _(
+                        "The invoice exceeds the total of the item %(item)s of %(order)s: "
+                        "%(total)s invoiced out of %(cap)s.",
+                        item=line.service_item_number or line.product_id.display_name,
+                        order=line.order_id.name,
+                        total=total,
+                        cap=line.price_subtotal,
+                    )
+                )
+        for order in periods.order_id:
+            total = _total_of(Period.search([("order_id", "=", order.id)]))
+            if order.currency_id.compare_amounts(total, order.amount_untaxed) > 0:
+                raise ValidationError(
+                    _(
+                        "The invoice exceeds the total of the service order %(order)s: "
+                        "%(total)s invoiced out of %(cap)s.",
+                        order=order.name,
+                        total=total,
+                        cap=order.amount_untaxed,
+                    )
+                )
+
+        if not su:
+            for move in moves.filtered(lambda m: m.move_type == "out_invoice"):
+                blocked = move.company_id.service_block_invoice_without_signature
+                missing = move.invoice_line_ids.service_period_id.filtered(
+                    lambda p: p.state in ("pending_delivery", "pending_signature")
+                )
+                if blocked and missing and not user.has_group(
+                    "sale_service_order.group_service_order_skip_conformity"
+                ):
+                    raise UserError(
+                        _(
+                            "%(company)s doesn't invoice without signed conformity, and these "
+                            "places of service don't have it: %(places)s.",
+                            company=move.company_id.name,
+                            places=", ".join(missing.service_location_id.mapped("name")),
+                        )
+                    )
+
+    def _service_post_conformity_warning(self, warning):
+        """Leave the conformity warning shown when creating the invoice in the chatter of
+        the invoice and of its service order."""
+        for move in self:
+            move.service_conformity_warning = warning
+            body = Markup("<p>%s</p><p>%s</p>") % (
+                _("Invoice created without signed conformity of every place of service:"),
+                warning,
+            )
+            move.message_post(body=body)
+            if move.service_order_id:
+                move.service_order_id.message_post(
+                    body=Markup("<p>%s</p><p>%s</p>") % (
+                        _("%(invoice)s created with a conformity warning:", invoice=move.display_name),
+                        warning,
+                    )
+                )

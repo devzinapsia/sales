@@ -18,6 +18,9 @@
             </xpath>
 
             <xpath expr="//header" position="inside">
+                <button name="action_service_invoice" type="object" string="Invoice periods" class="btn-primary"
+                        groups="sale_service_order.group_service_order_invoice"
+                        invisible="state != 'sale'"/>
                 <button name="action_generate_service_deliveries" type="object" string="Generate service deliveries"
                         invisible="state != 'sale' or not service_requires_delivery"/>
                 <button name="action_service_close_from" type="object" string="Close from a period"
@@ -28,6 +31,10 @@
                 <button name="action_view_service_deliveries" type="object" class="oe_stat_button"
                         icon="fa-file-text-o" invisible="not service_delivery_count">
                     <field name="service_delivery_count" widget="statinfo" string="Service deliveries"/>
+                </button>
+                <button name="action_view_service_invoices" type="object" class="oe_stat_button"
+                        icon="fa-pencil-square-o" invisible="state != 'sale'">
+                    <span class="o_stat_text">Service invoices</span>
                 </button>
                 <button name="action_view_service_periods" type="object" class="oe_stat_button"
                         icon="fa-calendar" invisible="state != 'sale'">

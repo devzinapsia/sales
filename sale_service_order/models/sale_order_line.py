@@ -102,6 +102,20 @@ class SaleOrderLine(models.Model):
             "prd": prd or "",
         }
 
+    def _adjust_service_period_rounding(self):
+        """Rounded period amounts may add up to a few cents more or less than the item
+        total: the last period absorbs the difference, so invoicing every period in full
+        reaches exactly the total of the purchase order."""
+        for line in self:
+            periods = line.service_period_ids.sorted("date_from")
+            if not periods or sum(periods.mapped("months")) != line.product_uom_qty:
+                continue
+            difference = line.price_subtotal - sum(periods.mapped("amount_cap"))
+            if difference and not line.currency_id.is_zero(difference):
+                last = periods[-1]
+                # sudo: periods are read-only system records
+                last.sudo().amount_cap = last.amount_cap + difference
+
     def _render_service_text(self, text, date_from=False, date_to=False, prd=""):
         self.ensure_one()
         return render_service_text(text, self._get_service_text_values(date_from, date_to, prd))

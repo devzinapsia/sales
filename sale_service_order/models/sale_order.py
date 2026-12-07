@@ -334,6 +334,21 @@ class SaleOrder(models.Model):
         action["context"] = {"default_order_id": self.id, "default_company_id": self.company_id.id}
         return action
 
+    def action_service_invoice(self):
+        self._check_service_group("sale_service_order.group_service_order_invoice")
+        periods = self.service_period_ids._get_invoiceable()
+        if not periods:
+            raise UserError(_("There are no periods with balance to invoice."))
+        return periods._action_open_invoice_wizard()
+
+    def action_view_service_invoices(self):
+        self.ensure_one()
+        invoices = self.env["account.move"].search([("service_order_id", "=", self.id)])
+        action = self.env["ir.actions.act_window"]._for_xml_id("account.action_move_out_invoice_type")
+        action["domain"] = [("id", "in", invoices.ids)]
+        action["context"] = {"create": False}
+        return action
+
     def action_view_service_periods(self):
         self.ensure_one()
         action = self.env["ir.actions.act_window"]._for_xml_id(
@@ -438,12 +453,14 @@ class SaleOrder(models.Model):
                             "date_from": date_from,
                             "date_to": date_to,
                             "months": months,
-                            "amount_cap": line.price_unit * months,
+                            "amount_cap": line.currency_id.round(line.price_reduce_taxexcl * months),
                         }
                     )
         # sudo: periods are system records, read-only for every user group; whoever may
         # confirm (or amend) the order generates them through this method only.
-        return Period.sudo().create(vals_list) if vals_list else Period
+        periods = Period.sudo().create(vals_list) if vals_list else Period
+        periods.order_line_id._adjust_service_period_rounding()
+        return periods
 
     def _generate_service_deliveries(self, date):
         """Create the missing draft service deliveries of the month of `date`: one per order
@@ -483,6 +500,57 @@ class SaleOrder(models.Model):
                     }
                 )
         return Delivery.create(vals_list) if vals_list else Delivery
+
+    def _create_invoices(self, grouped=False, final=False, date=None):
+        if not self.env.context.get("service_order_invoicing") and self.filtered("is_service_order"):
+            raise UserError(
+                _("Service orders are invoiced per period, with the Invoice periods button.")
+            )
+        return super()._create_invoices(grouped=grouped, final=final, date=date)
+
+    def _prepare_service_invoice_values(self, date_from, date_to):
+        """Header of the invoice of a period. Localizations add their own service dates."""
+        self.ensure_one()
+        vals = self._prepare_invoice()
+        vals["service_order_id"] = self.id
+        return vals
+
+    def _create_service_invoices(self, amounts, prd=""):
+        """Create one draft invoice per order and period start, with one line per item.
+
+        :param amounts: {period: untaxed amount to invoice}
+        :param prd: customer's reference enabling the amount ({{prd}} variable)
+        :return: the invoices"""
+        Move = self.env["account.move"]
+        groups = {}
+        for period, amount in amounts.items():
+            groups.setdefault((period.order_id, period.date_from), []).append((period, amount))
+        moves = Move
+        for (order, date_from), items in sorted(groups.items(), key=lambda kv: (kv[0][0].id, kv[0][1])):
+            date_to = max(period.date_to for period, __ in items)
+            vals = order._prepare_service_invoice_values(date_from, date_to)
+            for period, amount in sorted(items, key=lambda i: (i[0].service_item_number or "", i[0].id)):
+                line = period.order_line_id
+                quantity = period.months or 1
+                line_vals = line._prepare_invoice_line(
+                    quantity=quantity,
+                    price_unit=amount / quantity,
+                    discount=0.0,
+                    name=line._render_service_text(
+                        line.invoice_text or line.name, period.date_from, period.date_to, prd
+                    ) or line.name,
+                    service_period_id=period.id,
+                )
+                # Taxes on the order line may be price-included: amounts are untaxed, so the
+                # unit price is set from the untaxed amount through the taxes
+                if line.tax_ids.filtered("price_include"):
+                    line_vals["price_unit"] = line.tax_ids.compute_all(
+                        amount / quantity, currency=order.currency_id, handle_price_include=False
+                    )["total_included"]
+                line._set_analytic_distribution(line_vals)
+                vals["invoice_line_ids"].append(fields.Command.create(line_vals))
+            moves |= Move.with_context(default_move_type="out_invoice").create(vals)
+        return moves
 
     def _sync_service_line_quantities(self):
         """The quantity of each line is the number of months of the validity, so the line
