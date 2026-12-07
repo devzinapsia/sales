@@ -1,0 +1,193 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Access level: read only (management) < user (operations: service deliveries).
+         Every special permission is its own privilege with a single group, so they show as
+         independent choices in the user form and can be combined freely: the cross control
+         between who loads, who signs off and who invoices depends on how they are assigned
+         (the code doesn't check that different people do each step). -->
+    <record id="privilege_service_order_access" model="res.groups.privilege">
+        <field name="name">Service orders</field>
+        <field name="sequence">40</field>
+        <field name="category_id" ref="base.module_category_sales"/>
+    </record>
+
+    <record id="group_service_order_readonly" model="res.groups">
+        <field name="name">Read only</field>
+        <field name="sequence">10</field>
+        <field name="privilege_id" ref="privilege_service_order_access"/>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+        <field name="comment">Consults service orders, their periods, service deliveries and the dashboard, without changing them.</field>
+    </record>
+
+    <record id="group_service_order_user" model="res.groups">
+        <field name="name">User</field>
+        <field name="sequence">20</field>
+        <field name="privilege_id" ref="privilege_service_order_access"/>
+        <field name="implied_ids" eval="[(4, ref('group_service_order_readonly')), (4, ref('sales_team.group_sale_salesman'))]"/>
+        <field name="comment">Works with service orders: generates, prints and cancels service deliveries.</field>
+    </record>
+
+    <record id="privilege_service_order_invoice" model="res.groups.privilege">
+        <field name="name">Service orders: invoicing</field>
+        <field name="sequence">41</field>
+        <field name="category_id" ref="base.module_category_sales"/>
+    </record>
+    <record id="group_service_order_invoice" model="res.groups">
+        <field name="name">Invoice service orders</field>
+        <field name="privilege_id" ref="privilege_service_order_invoice"/>
+        <field name="implied_ids" eval="[(4, ref('group_service_order_user')), (4, ref('account.group_account_invoice'))]"/>
+        <field name="comment">Invoices periods of service orders, from the order or in batch from Accounting.</field>
+    </record>
+
+    <!-- Special permissions (numbered as in the scope document) -->
+    <record id="privilege_service_order_create" model="res.groups.privilege">
+        <field name="name">Service orders: create</field>
+        <field name="sequence">42</field>
+        <field name="category_id" ref="base.module_category_sales"/>
+    </record>
+    <record id="group_service_order_create" model="res.groups">
+        <field name="name">Create service orders</field>
+        <field name="privilege_id" ref="privilege_service_order_create"/>
+        <field name="implied_ids" eval="[(4, ref('group_service_order_user'))]"/>
+        <field name="comment">Special permission 1: creates service orders.</field>
+    </record>
+
+    <record id="privilege_service_order_amend" model="res.groups.privilege">
+        <field name="name">Service orders: amend invoiced orders</field>
+        <field name="sequence">43</field>
+        <field name="category_id" ref="base.module_category_sales"/>
+    </record>
+    <record id="group_service_order_amend" model="res.groups">
+        <field name="name">Amend invoiced service orders</field>
+        <field name="privilege_id" ref="privilege_service_order_amend"/>
+        <field name="implied_ids" eval="[(4, ref('group_service_order_user'))]"/>
+        <field name="comment">Special permission 2: changes amount, months or services of an order with invoices, with reason and addendum reference.</field>
+    </record>
+
+    <record id="privilege_service_order_dates" model="res.groups.privilege">
+        <field name="name">Service orders: change validity</field>
+        <field name="sequence">44</field>
+        <field name="category_id" ref="base.module_category_sales"/>
+    </record>
+    <record id="group_service_order_dates" model="res.groups">
+        <field name="name">Change validity dates</field>
+        <field name="privilege_id" ref="privilege_service_order_dates"/>
+        <field name="implied_ids" eval="[(4, ref('group_service_order_user'))]"/>
+        <field name="comment">Special permission 3: changes the start and end of a confirmed service order.</field>
+    </record>
+
+    <record id="privilege_service_order_traffic_light" model="res.groups.privilege">
+        <field name="name">Service orders: traffic light</field>
+        <field name="sequence">45</field>
+        <field name="category_id" ref="base.module_category_sales"/>
+    </record>
+    <record id="group_service_order_traffic_light" model="res.groups">
+        <field name="name">Manage traffic light and non-renewal</field>
+        <field name="privilege_id" ref="privilege_service_order_traffic_light"/>
+        <field name="implied_ids" eval="[(4, ref('group_service_order_user'))]"/>
+        <field name="comment">Special permission 4: changes the traffic light by hand or marks an order as not renewed.</field>
+    </record>
+
+    <record id="privilege_service_order_outside" model="res.groups.privilege">
+        <field name="name">Service orders: outside the order</field>
+        <field name="sequence">46</field>
+        <field name="category_id" ref="base.module_category_sales"/>
+    </record>
+    <record id="group_service_order_outside" model="res.groups">
+        <field name="name">Mark periods invoiced or delivered outside the order</field>
+        <field name="privilege_id" ref="privilege_service_order_outside"/>
+        <field name="implied_ids" eval="[(4, ref('group_service_order_user'))]"/>
+        <field name="comment">Special permission 5: marks periods already invoiced or delivered outside the order (migration or earlier invoices).</field>
+    </record>
+
+    <record id="privilege_service_order_conformity" model="res.groups.privilege">
+        <field name="name">Service orders: conformity</field>
+        <field name="sequence">47</field>
+        <field name="category_id" ref="base.module_category_sales"/>
+    </record>
+    <record id="group_service_order_conformity" model="res.groups">
+        <field name="name">Register conformity</field>
+        <field name="privilege_id" ref="privilege_service_order_conformity"/>
+        <field name="implied_ids" eval="[(4, ref('group_service_order_user'))]"/>
+        <field name="comment">Special permission 6: registers the signed conformity of a service delivery.</field>
+    </record>
+
+    <record id="privilege_service_order_discount" model="res.groups.privilege">
+        <field name="name">Service orders: discounts</field>
+        <field name="sequence">48</field>
+        <field name="category_id" ref="base.module_category_sales"/>
+    </record>
+    <record id="group_service_order_discount" model="res.groups">
+        <field name="name">Authorize discounts</field>
+        <field name="privilege_id" ref="privilege_service_order_discount"/>
+        <field name="implied_ids" eval="[(4, ref('group_service_order_user'))]"/>
+        <field name="comment">Special permission 7: invoices a period below its balance (deficient service discount, amount set by the customer).</field>
+    </record>
+
+    <record id="privilege_service_order_book" model="res.groups.privilege">
+        <field name="name">Service orders: delivery books</field>
+        <field name="sequence">49</field>
+        <field name="category_id" ref="base.module_category_sales"/>
+    </record>
+    <record id="group_service_order_book" model="res.groups">
+        <field name="name">Manage delivery books and print calibration</field>
+        <field name="privilege_id" ref="privilege_service_order_book"/>
+        <field name="implied_ids" eval="[(4, ref('group_service_order_user'))]"/>
+        <field name="comment">Special permission 8: manages the delivery book and the print calibration of service deliveries, and corrects numbers already printed.</field>
+    </record>
+
+    <record id="privilege_service_order_close" model="res.groups.privilege">
+        <field name="name">Service orders: close from a period</field>
+        <field name="sequence">50</field>
+        <field name="category_id" ref="base.module_category_sales"/>
+    </record>
+    <record id="group_service_order_close" model="res.groups">
+        <field name="name">Close an order from a period</field>
+        <field name="privilege_id" ref="privilege_service_order_close"/>
+        <field name="implied_ids" eval="[(4, ref('group_service_order_user'))]"/>
+        <field name="comment">Special permission 9: closes an extension from a period when the final order arrives.</field>
+    </record>
+
+    <record id="privilege_service_order_complement" model="res.groups.privilege">
+        <field name="name">Service orders: complements</field>
+        <field name="sequence">51</field>
+        <field name="category_id" ref="base.module_category_sales"/>
+    </record>
+    <record id="group_service_order_complement" model="res.groups">
+        <field name="name">Invoice complements of invoiced periods</field>
+        <field name="privilege_id" ref="privilege_service_order_complement"/>
+        <field name="implied_ids" eval="[(4, ref('group_service_order_invoice'))]"/>
+        <field name="comment">Special permission 10: invoices again a period that already has invoices, up to its balance.</field>
+    </record>
+
+    <record id="privilege_service_order_skip_conformity" model="res.groups.privilege">
+        <field name="name">Service orders: skip conformity block</field>
+        <field name="sequence">52</field>
+        <field name="category_id" ref="base.module_category_sales"/>
+    </record>
+    <record id="group_service_order_skip_conformity" model="res.groups">
+        <field name="name">Invoice without conformity when it is blocked</field>
+        <field name="privilege_id" ref="privilege_service_order_skip_conformity"/>
+        <field name="implied_ids" eval="[(4, ref('group_service_order_invoice'))]"/>
+        <field name="comment">Special permission 11: invoices periods without signed conformity when the company blocks it.</field>
+    </record>
+
+    <!-- Role: contracts supervisor = special permissions 1 to 5 -->
+    <record id="privilege_service_order_supervisor" model="res.groups.privilege">
+        <field name="name">Service orders: supervisor</field>
+        <field name="sequence">53</field>
+        <field name="category_id" ref="base.module_category_sales"/>
+    </record>
+    <record id="group_service_order_supervisor" model="res.groups">
+        <field name="name">Contracts supervisor</field>
+        <field name="privilege_id" ref="privilege_service_order_supervisor"/>
+        <field name="implied_ids" eval="[
+            (4, ref('group_service_order_create')),
+            (4, ref('group_service_order_amend')),
+            (4, ref('group_service_order_dates')),
+            (4, ref('group_service_order_traffic_light')),
+            (4, ref('group_service_order_outside')),
+        ]"/>
+        <field name="comment">Special permissions 1 to 5, and the configuration of service order types.</field>
+    </record>
+</odoo>

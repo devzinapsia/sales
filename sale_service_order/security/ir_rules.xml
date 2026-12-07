@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="sale_service_order_type_comp_rule" model="ir.rule">
+            <field name="name">Service order type: multi-company</field>
+            <field name="model_id" ref="model_sale_service_order_type"/>
+            <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+        </record>
+
+        <!-- Group rules are OR-ed: these grant service order users access to every service
+             order (on top of their own quotations as salespeople), and restrict the read-only
+             group, which has no sales group, to service orders only. -->
+        <record id="sale_order_service_order_rule" model="ir.rule">
+            <field name="name">Service orders: all service orders</field>
+            <field name="model_id" ref="sale.model_sale_order"/>
+            <field name="domain_force">[('is_service_order', '=', True)]</field>
+            <field name="groups" eval="[(4, ref('group_service_order_readonly'))]"/>
+        </record>
+        <record id="sale_order_line_service_order_rule" model="ir.rule">
+            <field name="name">Service orders: all service order lines</field>
+            <field name="model_id" ref="sale.model_sale_order_line"/>
+            <field name="domain_force">[('is_service_order', '=', True)]</field>
+            <field name="groups" eval="[(4, ref('group_service_order_readonly'))]"/>
+        </record>
+    </data>
+</odoo>

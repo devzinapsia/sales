@@ -1,0 +1,6 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_sale_service_order_type_readonly,sale.service.order.type readonly,model_sale_service_order_type,group_service_order_readonly,1,0,0,0
+access_sale_service_order_type_supervisor,sale.service.order.type supervisor,model_sale_service_order_type,group_service_order_supervisor,1,1,1,1
+access_sale_service_order_type_sale_manager,sale.service.order.type sale manager,model_sale_service_order_type,sales_team.group_sale_manager,1,1,1,1
+access_sale_order_service_readonly,sale.order service readonly,sale.model_sale_order,group_service_order_readonly,1,0,0,0
+access_sale_order_line_service_readonly,sale.order.line service readonly,sale.model_sale_order_line,group_service_order_readonly,1,0,0,0

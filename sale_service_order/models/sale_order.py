@@ -1,0 +1,332 @@
+from datetime import timedelta
+
+from dateutil.relativedelta import relativedelta
+
+from odoo import _, api, fields, models
+from odoo.exceptions import AccessError, UserError, ValidationError
+
+PERIODICITY_SELECTION = [
+    ("1", "Monthly"),
+    ("2", "Bimonthly"),
+    ("3", "Quarterly"),
+    ("6", "Half-yearly"),
+]
+
+
+def service_months_between(date_from, date_to):
+    """Number of months covered by a validity, rounding a trailing partial month up.
+
+    01/12/2024 - 30/11/2026 (730 days) is 24 months, as the purchase order says; a validity
+    that starts or ends mid-month counts the partial month as a whole one, because it is
+    billed as a (clipped) period of its own."""
+    if not date_from or not date_to or date_to < date_from:
+        return 0
+    delta = relativedelta(date_to + timedelta(days=1), date_from)
+    return delta.years * 12 + delta.months + (1 if delta.days else 0)
+
+
+class SaleOrder(models.Model):
+    _inherit = "sale.order"
+
+    is_service_order = fields.Boolean(
+        string="Is a service order",
+        copy=True,
+        index=True,
+        help="Technical: the order is a service order (a contract), created from the "
+        "Service orders menu.",
+    )
+    service_order_type_id = fields.Many2one(
+        "sale.service.order.type",
+        string="Order type",
+        index=True,
+        tracking=True,
+        check_company=True,
+        domain="[('company_id', 'in', [company_id, False])]",
+    )
+    service_requires_linked_order = fields.Boolean(
+        related="service_order_type_id.requires_linked_order",
+    )
+    service_requires_delivery = fields.Boolean(
+        related="service_order_type_id.requires_delivery",
+    )
+    service_commercial_partner_id = fields.Many2one(
+        related="partner_id.commercial_partner_id",
+        string="Customer entity",
+    )
+    linked_order_id = fields.Many2one(
+        "sale.order",
+        string="Linked order",
+        index="btree_not_null",
+        tracking=True,
+        copy=False,
+        check_company=True,
+        domain="[('is_service_order', '=', True), ('company_id', '=', company_id), "
+        "('id', '!=', id)]",
+        help="The service order this one extends or redetermines.",
+    )
+    linked_order_ref = fields.Char(
+        string="Linked order number",
+        tracking=True,
+        copy=False,
+        help="Number of the purchase order this one extends or redetermines, when the "
+        "original isn't loaded as a service order (the extensions show it as "
+        "'Orden de compra precedente').",
+    )
+    renewed_by_ids = fields.One2many(
+        "sale.order",
+        "linked_order_id",
+        string="Renewed or adjusted by",
+    )
+    procedure_ref = fields.Char(string="Procedure number", tracking=True)
+    file_ref = fields.Char(string="File number", tracking=True)
+    administrative_act = fields.Char(string="Administrative act", tracking=True)
+    perfection_date = fields.Date(string="Contract perfection date", tracking=True)
+    extension_months_accepted = fields.Integer(
+        string="Accepts extension (months)",
+        tracking=True,
+        help="Months of extension the purchase order accepts. Zero means the contract can't "
+        "be extended and must be tendered again.",
+    )
+    expansion_percent_accepted = fields.Float(
+        string="Accepts expansion (%)",
+        tracking=True,
+    )
+    service_product_id = fields.Many2one(
+        "product.product",
+        string="Service",
+        tracking=True,
+        check_company=True,
+        domain="[('type', '=', 'service'), ('sale_ok', '=', True), "
+        "('company_id', 'in', [company_id, False])]",
+        help="Service product billed by the order. It defines the business line and the "
+        "default invoice text.",
+    )
+    service_start_date = fields.Date(string="Start", tracking=True, copy=False)
+    service_end_date = fields.Date(string="End", tracking=True, copy=False)
+    service_months = fields.Integer(
+        string="Months",
+        compute="_compute_service_months",
+        store=True,
+        help="Months of the validity, computed from start and end (730 days are 24 months).",
+    )
+    billing_periodicity = fields.Selection(
+        PERIODICITY_SELECTION,
+        string="Billing periodicity",
+        default="1",
+        tracking=True,
+    )
+    notify_partner_ids = fields.Many2many(
+        "res.partner",
+        "sale_order_service_notify_partner_rel",
+        "order_id",
+        "partner_id",
+        string="Contacts to notify",
+        help="Besides the salesperson, these contacts receive the expiration alerts.",
+    )
+    invoice_text_default = fields.Text(
+        string="Default invoice text",
+        compute="_compute_invoice_text_default",
+        store=True,
+        readonly=False,
+        precompute=True,
+        help="Copied to each line when it is added. Accepts replacement variables such as "
+        "{{periodo}} or {{oc}}.",
+    )
+    delivery_text_default = fields.Text(
+        string="Default service delivery text",
+        help="Copied to each line when it is added. Accepts replacement variables such as "
+        "{{servicio}} or {{periodo}}. Don't use amounts: the service delivery isn't valued.",
+    )
+
+    # === COMPUTE METHODS === #
+
+    @api.depends("service_start_date", "service_end_date")
+    def _compute_service_months(self):
+        for order in self:
+            order.service_months = service_months_between(
+                order.service_start_date, order.service_end_date
+            )
+
+    @api.depends("service_product_id")
+    def _compute_invoice_text_default(self):
+        for order in self:
+            product = order.service_product_id
+            if product:
+                order.invoice_text_default = product.description_sale or product.name
+            elif not order.invoice_text_default:
+                order.invoice_text_default = False
+
+    @api.depends("partner_id", "is_service_order")
+    def _compute_partner_invoice_id(self):
+        """A service order is billed to the customer entity (the parent company) by default,
+        not to an invoice address that address_get() could pick: the tender says otherwise
+        only exceptionally, and then the user picks the child invoice address."""
+        res = super()._compute_partner_invoice_id()
+        for order in self.filtered("is_service_order"):
+            order.partner_invoice_id = order.partner_id.commercial_partner_id
+        return res
+
+    # === CONSTRAINT METHODS === #
+
+    @api.constrains("service_start_date", "service_end_date")
+    def _check_service_dates(self):
+        for order in self:
+            if (
+                order.service_start_date
+                and order.service_end_date
+                and order.service_end_date < order.service_start_date
+            ):
+                raise ValidationError(
+                    _("The end of %(order)s can't be before its start.", order=order.name)
+                )
+
+    @api.constrains("state", "service_order_type_id", "linked_order_id", "linked_order_ref")
+    def _check_service_linked_order(self):
+        for order in self.filtered(lambda o: o.is_service_order and o.state == "sale"):
+            if (
+                order.service_order_type_id.requires_linked_order
+                and not order.linked_order_id
+                and not order.linked_order_ref
+            ):
+                raise ValidationError(
+                    _(
+                        "%(order)s is of type %(type)s, so it needs the order it extends or "
+                        "redetermines: pick a service order or type its number.",
+                        order=order.name,
+                        type=order.service_order_type_id.name,
+                    )
+                )
+
+    # === CRUD METHODS === #
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        for vals in vals_list:
+            if not vals.get("is_service_order"):
+                continue
+            self._check_service_group("sale_service_order.group_service_order_create")
+            if vals.get("name", _("New")) == _("New"):
+                vals["name"] = self.env["ir.sequence"].with_company(
+                    vals.get("company_id")
+                ).next_by_code("sale.service.order") or _("New")
+        orders = super().create(vals_list)
+        orders.filtered("is_service_order")._sync_service_line_quantities()
+        return orders
+
+    def write(self, vals):
+        if "is_service_order" in vals and any(
+            order.is_service_order != bool(vals["is_service_order"]) for order in self
+        ):
+            raise UserError(_("An order can't be turned into a service order or back."))
+        res = super().write(vals)
+        if {"service_start_date", "service_end_date"} & set(vals):
+            self.filtered("is_service_order")._sync_service_line_quantities()
+        return res
+
+    def get_formview_id(self, access_uid=None):
+        """Service orders always open in their own form, also from links outside the
+        Service orders menu (invoices, chatter, many2one fields)."""
+        if len(self) == 1 and self.is_service_order:
+            return self.env.ref("sale_service_order.view_order_form_service_order").id
+        return super().get_formview_id(access_uid=access_uid)
+
+    # === ONCHANGE METHODS === #
+
+    @api.onchange("service_start_date", "service_end_date")
+    def _onchange_service_dates(self):
+        if self.is_service_order:
+            self._sync_service_line_quantities()
+
+    # === ACTION METHODS === #
+
+    def action_confirm(self):
+        for order in self.filtered("is_service_order"):
+            order._check_service_order_ready()
+        return super().action_confirm()
+
+    def action_service_apply_texts(self):
+        """Copy the default invoice and delivery texts of the order to all its lines,
+        overwriting the texts of each line."""
+        self._check_service_group("sale_service_order.group_service_order_user")
+        self.check_access("write")
+        for order in self.filtered("is_service_order"):
+            lines = order.order_line.filtered(lambda line: not line.display_type)
+            lines.write(
+                {
+                    "invoice_text": order.invoice_text_default,
+                    "delivery_text": order.delivery_text_default,
+                }
+            )
+            order.message_post(
+                body=_(
+                    "The default invoice and service delivery texts were applied to all the "
+                    "lines, overwriting their own texts."
+                )
+            )
+        return True
+
+    # === BUSINESS METHODS === #
+
+    @api.model
+    def _check_service_group(self, group_xmlid):
+        """Server-side permission check for service order actions: hiding a button isn't
+        security, every method reachable by RPC calls this."""
+        if self.env.su or self.env.user.has_group(group_xmlid):
+            return
+        group = self.env.ref(group_xmlid, raise_if_not_found=False)
+        raise AccessError(
+            _(
+                "You need the permission '%(group)s' to do this on service orders.",
+                group=group.sudo().full_name if group else group_xmlid,
+            )
+        )
+
+    def _check_service_order_ready(self):
+        self.ensure_one()
+        missing = [
+            label
+            for label, value in (
+                (_("Order type"), self.service_order_type_id),
+                (_("Start"), self.service_start_date),
+                (_("End"), self.service_end_date),
+            )
+            if not value
+        ]
+        if missing:
+            raise UserError(
+                _(
+                    "Complete %(fields)s before confirming the service order %(order)s.",
+                    fields=", ".join(missing),
+                    order=self.name,
+                )
+            )
+        lines = self.order_line.filtered(lambda line: not line.display_type)
+        if not lines:
+            raise UserError(_("The service order %(order)s has no lines.", order=self.name))
+        if lines.filtered(lambda line: not line.service_location_id):
+            raise UserError(
+                _(
+                    "Every line of the service order %(order)s needs its place of service.",
+                    order=self.name,
+                )
+            )
+
+    def _sync_service_line_quantities(self):
+        """The quantity of each line is the number of months of the validity, so the line
+        total is months x monthly price with no rounding differences. Lines cut by an
+        amendment keep the quantity they were cut to."""
+        for order in self:
+            if not order.service_months:
+                continue
+            for line in order.order_line:
+                if (
+                    not line.display_type
+                    and not line.service_cut
+                    and line.product_uom_qty != order.service_months
+                ):
+                    # Writing the price with the quantity keeps the monthly price of the
+                    # purchase order: a quantity change alone recomputes the price from the
+                    # pricelist.
+                    line.write(
+                        {"product_uom_qty": order.service_months, "price_unit": line.price_unit}
+                    )

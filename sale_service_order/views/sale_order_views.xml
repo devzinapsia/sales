@@ -1,0 +1,249 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Service order form: a primary view inheriting the sales order form, so normal sales
+         keep their own form untouched and service orders get the contract fields. -->
+    <record id="view_order_form_service_order" model="ir.ui.view">
+        <field name="name">sale.order.form.service.order</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="mode">primary</field>
+        <field name="priority">100</field>
+        <field name="arch" type="xml">
+            <!-- Service orders are invoiced per period, never with the standard wizard -->
+            <xpath expr="//button[@id='create_invoice']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//button[@id='create_invoice_percentage']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+
+            <field name="partner_invoice_id" position="attributes">
+                <attribute name="groups"></attribute>
+                <attribute name="string">Invoice address</attribute>
+                <attribute name="domain">['|', ('id', '=', service_commercial_partner_id), '&amp;', ('parent_id', '=', service_commercial_partner_id), ('type', '=', 'invoice')]</attribute>
+            </field>
+            <field name="partner_shipping_id" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </field>
+
+            <group name="sale_header" position="after">
+                <field name="is_service_order" invisible="1"/>
+                <field name="service_commercial_partner_id" invisible="1"/>
+                <field name="service_requires_linked_order" invisible="1"/>
+                <group name="service_order_header">
+                    <group name="service_order_contract">
+                        <field name="service_order_type_id" required="1"
+                               options="{'no_create': True}"
+                               readonly="state in ['cancel', 'sale']"/>
+                        <field name="linked_order_id"
+                               invisible="not service_requires_linked_order"
+                               options="{'no_create': True}"
+                               readonly="state == 'cancel' or locked"/>
+                        <field name="linked_order_ref"
+                               invisible="not service_requires_linked_order or linked_order_id"
+                               readonly="state == 'cancel' or locked"/>
+                        <field name="service_product_id"
+                               options="{'no_create': True}"
+                               readonly="state in ['cancel', 'sale']"/>
+                    </group>
+                    <group name="service_order_validity">
+                        <field name="service_start_date" required="1" readonly="state in ['cancel', 'sale']"/>
+                        <field name="service_end_date" required="1" readonly="state in ['cancel', 'sale']"/>
+                        <field name="service_months"/>
+                        <field name="billing_periodicity" required="1" readonly="state in ['cancel', 'sale']"/>
+                        <field name="notify_partner_ids" widget="many2many_tags"/>
+                    </group>
+                </group>
+            </group>
+            <!-- The customer's purchase order number is the standard customer reference: it
+                 already reaches the invoice reference. Shown where the contract data is. -->
+            <xpath expr="//group[@name='service_order_contract']/field[@name='service_order_type_id']" position="after">
+                <xpath expr="//field[@name='client_order_ref']" position="move"/>
+            </xpath>
+            <field name="client_order_ref" position="attributes">
+                <attribute name="string">Purchase order</attribute>
+                <attribute name="placeholder">e.g. 103-4033-OC24, or S/N</attribute>
+                <attribute name="readonly">state == 'cancel' or locked</attribute>
+            </field>
+
+            <!-- Lines: one per item of the purchase order -->
+            <xpath expr="//field[@name='order_line']" position="attributes">
+                <attribute name="context">{'default_product_id': service_product_id}</attribute>
+            </xpath>
+            <xpath expr="//field[@name='order_line']/list/field[@name='product_template_id']" position="before">
+                <field name="service_item_number"/>
+                <field name="service_location_id"
+                       domain="[('is_service_location', '=', True), ('parent_id', '=', parent.service_commercial_partner_id)]"
+                       context="{'default_parent_id': parent.service_commercial_partner_id, 'default_type': 'delivery', 'default_is_service_location': True}"/>
+            </xpath>
+            <xpath expr="//field[@name='order_line']/list/field[@name='product_uom_qty']" position="attributes">
+                <attribute name="string">Months</attribute>
+                <attribute name="readonly">1</attribute>
+            </xpath>
+            <xpath expr="//field[@name='order_line']/list/field[@name='price_unit']" position="attributes">
+                <attribute name="string">Monthly price</attribute>
+            </xpath>
+            <xpath expr="//field[@name='order_line']/list/field[@name='price_unit']" position="after">
+                <field name="invoice_text" optional="hide"/>
+                <field name="delivery_text" optional="hide"/>
+            </xpath>
+            <xpath expr="//field[@name='order_line']/form//label[@for='product_uom_qty']" position="attributes">
+                <attribute name="string">Months</attribute>
+            </xpath>
+            <xpath expr="//field[@name='order_line']/form//field[@name='product_uom_qty']" position="attributes">
+                <attribute name="string">Months</attribute>
+                <attribute name="readonly">1</attribute>
+            </xpath>
+            <xpath expr="//field[@name='order_line']/form//field[@name='price_unit']" position="attributes">
+                <attribute name="string">Monthly price</attribute>
+            </xpath>
+            <xpath expr="//field[@name='order_line']/form//field[@name='product_id']" position="before">
+                <field name="service_item_number"/>
+                <field name="service_location_id"
+                       domain="[('is_service_location', '=', True), ('parent_id', '=', parent.service_commercial_partner_id)]"
+                       context="{'default_parent_id': parent.service_commercial_partner_id, 'default_type': 'delivery', 'default_is_service_location': True}"/>
+            </xpath>
+            <xpath expr="//field[@name='order_line']/form/group" position="after">
+                <group name="service_texts">
+                    <field name="invoice_text"/>
+                    <field name="delivery_text"/>
+                </group>
+            </xpath>
+
+            <xpath expr="//page[@name='order_lines']" position="after">
+                <page string="Purchase order data" name="service_purchase_order">
+                    <group>
+                        <group name="service_procedure">
+                            <field name="procedure_ref"/>
+                            <field name="file_ref"/>
+                            <field name="administrative_act"/>
+                            <field name="perfection_date"/>
+                        </group>
+                        <group name="service_terms">
+                            <field name="extension_months_accepted"/>
+                            <field name="expansion_percent_accepted"/>
+                        </group>
+                    </group>
+                    <field name="renewed_by_ids" readonly="1">
+                        <list>
+                            <field name="name"/>
+                            <field name="service_order_type_id"/>
+                            <field name="client_order_ref" string="Purchase order"/>
+                            <field name="service_start_date"/>
+                            <field name="service_end_date"/>
+                            <field name="state"/>
+                        </list>
+                    </field>
+                </page>
+                <page string="Texts" name="service_texts">
+                    <group>
+                        <field name="invoice_text_default"/>
+                        <field name="delivery_text_default"/>
+                    </group>
+                    <button name="action_service_apply_texts" type="object"
+                            string="Apply texts to all lines"
+                            class="btn-secondary"
+                            confirm="The texts of every line will be overwritten with these defaults. Continue?"
+                            invisible="state == 'cancel' or locked"/>
+                    <div class="text-muted mt-2">
+                        Variables: {{oc}}, {{expediente}}, {{procedimiento}}, {{renglon}}, {{periodo}},
+                        {{servicio}}, {{direccion_servicio}}, {{cliente}}, {{inicio}}, {{fin}},
+                        {{total_os}}, {{total_servicio}}, {{mensual}}, {{prd}}.
+                    </div>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_order_list_service_order" model="ir.ui.view">
+        <field name="name">sale.order.list.service.order</field>
+        <field name="model">sale.order</field>
+        <field name="priority">100</field>
+        <field name="arch" type="xml">
+            <list string="Service orders" sample="1">
+                <field name="name" string="Number" readonly="1" decoration-bf="1"/>
+                <field name="partner_id" readonly="1"/>
+                <field name="service_order_type_id"/>
+                <field name="client_order_ref" string="Purchase order"/>
+                <field name="file_ref" optional="hide"/>
+                <field name="procedure_ref" optional="hide"/>
+                <field name="service_start_date"/>
+                <field name="service_end_date"/>
+                <field name="service_months" optional="hide"/>
+                <field name="user_id" widget="many2one_avatar_user" optional="show"/>
+                <field name="company_id" groups="base.group_multi_company" optional="show" readonly="1"/>
+                <field name="currency_id" column_invisible="True"/>
+                <field name="amount_untaxed" sum="Total" widget="monetary" optional="hide"/>
+                <field name="amount_total" sum="Total" widget="monetary" decoration-bf="1" optional="show"/>
+                <field name="state" decoration-success="state == 'sale'" decoration-info="state == 'draft'" widget="badge" optional="show"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_order_search_service_order" model="ir.ui.view">
+        <field name="name">sale.order.search.service.order</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_sales_order_filter"/>
+        <field name="mode">primary</field>
+        <field name="priority">100</field>
+        <field name="arch" type="xml">
+            <field name="partner_id" position="after">
+                <field name="client_order_ref" string="Purchase order"/>
+                <field name="file_ref"/>
+                <field name="procedure_ref"/>
+                <field name="service_order_type_id"/>
+                <field name="order_line" string="Place of service"
+                       filter_domain="[('order_line.service_location_id', 'ilike', self)]"/>
+                <field name="notify_partner_ids"/>
+            </field>
+            <filter name="my_sale_orders_filter" position="after">
+                <separator/>
+                <filter name="service_draft" string="Draft" domain="[('state', 'in', ('draft', 'sent'))]"/>
+                <filter name="service_confirmed" string="Confirmed" domain="[('state', '=', 'sale')]"/>
+                <separator/>
+                <filter name="service_valid" string="Valid"
+                        domain="[('state', '=', 'sale'), ('service_start_date', '&lt;=', 'today'), ('service_end_date', '&gt;=', 'today')]"/>
+            </filter>
+            <filter name="customer" position="after">
+                <filter name="group_service_order_type" string="Order type" context="{'group_by': 'service_order_type_id'}"/>
+                <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                <filter name="group_service_end" string="End" context="{'group_by': 'service_end_date'}"/>
+            </filter>
+        </field>
+    </record>
+
+    <!-- Normal sales searches: tell service orders and sales apart -->
+    <record id="view_sales_order_filter_service_order" model="ir.ui.view">
+        <field name="name">sale.order.search.inherit.service.order</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_sales_order_filter"/>
+        <field name="arch" type="xml">
+            <filter name="my_sale_orders_filter" position="after">
+                <separator/>
+                <filter name="is_service_order" string="Service orders" domain="[('is_service_order', '=', True)]"/>
+                <filter name="is_not_service_order" string="Sales" domain="[('is_service_order', '=', False)]"/>
+            </filter>
+            <filter name="customer" position="after">
+                <filter name="group_is_service_order" string="Service order" context="{'group_by': 'is_service_order'}"/>
+            </filter>
+        </field>
+    </record>
+
+    <record id="action_service_orders" model="ir.actions.act_window">
+        <field name="name">Service orders</field>
+        <field name="res_model">sale.order</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('is_service_order', '=', True)]</field>
+        <field name="context">{'default_is_service_order': True}</field>
+        <field name="search_view_id" ref="view_order_search_service_order"/>
+        <field name="view_ids" eval="[
+            (5, 0, 0),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('view_order_list_service_order')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('view_order_form_service_order')}),
+        ]"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Create a service order</p>
+            <p>A service order is a contract: a customer's purchase order with its validity, items and monthly prices.</p>
+        </field>
+    </record>
+</odoo>

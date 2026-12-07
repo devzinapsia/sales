@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_service_orders_root"
+              name="Service orders"
+              parent="sale.sale_menu_root"
+              sequence="15"
+              groups="group_service_order_readonly"/>
+
+    <menuitem id="menu_service_orders"
+              name="Service orders"
+              parent="menu_service_orders_root"
+              action="action_service_orders"
+              sequence="10"/>
+
+    <menuitem id="menu_service_order_types"
+              name="Service order types"
+              parent="menu_service_orders_root"
+              action="sale_service_order_type_action"
+              sequence="90"
+              groups="group_service_order_supervisor,sales_team.group_sale_manager"/>
+</odoo>

@@ -1,0 +1,128 @@
+from datetime import date
+
+from odoo.exceptions import AccessError, UserError, ValidationError
+from odoo.tests import tagged
+
+from odoo.addons.sale_service_order.models.sale_order import service_months_between
+
+from .common import ServiceOrderCommon
+
+
+@tagged("post_install", "-at_install")
+class TestServiceOrder(ServiceOrderCommon):
+    def test_service_months(self):
+        self.assertEqual(service_months_between(date(2024, 12, 1), date(2026, 11, 30)), 24)
+        self.assertEqual(service_months_between(date(2026, 12, 1), date(2027, 11, 30)), 12)
+        self.assertEqual(service_months_between(date(2026, 1, 15), date(2026, 3, 14)), 2)
+        self.assertEqual(service_months_between(date(2026, 1, 15), date(2026, 3, 31)), 3)
+        self.assertEqual(service_months_between(date(2026, 3, 1), date(2026, 2, 1)), 0)
+
+    def test_order_lines_months_and_totals(self):
+        order = self._create_service_order()
+        self.assertTrue(order.name.startswith("OS/"))
+        self.assertEqual(order.service_months, 24)
+        self.assertEqual(order.order_line.mapped("product_uom_qty"), [24.0, 24.0])
+        # No rounding differences: total = months x monthly price, as in the purchase order
+        self.assertAlmostEqual(order.amount_untaxed, 1928981854.80, places=2)
+        order.service_end_date = date(2025, 11, 30)
+        self.assertEqual(order.order_line.mapped("product_uom_qty"), [12.0, 12.0])
+
+    def test_defaults_from_order(self):
+        order = self._create_service_order(delivery_text_default="{{servicio}} - {{periodo}}")
+        self.assertEqual(order.partner_invoice_id, self.customer)
+        self.assertEqual(order.invoice_text_default, "Servicio de limpieza hospitalaria")
+        line = order.order_line[0]
+        self.assertEqual(line.invoice_text, "Servicio de limpieza hospitalaria")
+        self.assertEqual(line.delivery_text, "{{servicio}} - {{periodo}}")
+        line.invoice_text = "Own text"
+        order.invoice_text_default = "New default"
+        self.assertEqual(line.invoice_text, "Own text")
+        order.action_service_apply_texts()
+        self.assertEqual(order.order_line.mapped("invoice_text"), ["New default", "New default"])
+
+    def test_dates_constraint(self):
+        with self.assertRaises(ValidationError):
+            self._create_service_order(start="2026-12-01", end="2026-11-30")
+
+    def test_extension_requires_linked_order(self):
+        original = self._create_service_order()
+        extension = self._create_service_order(
+            order_type=self.type_extension, start="2026-12-01", end="2027-11-30"
+        )
+        with self.assertRaises(ValidationError):
+            extension.action_confirm()
+        extension.linked_order_ref = "100-0001-OC24"
+        extension.action_confirm()
+        self.assertEqual(extension.state, "sale")
+        other = self._create_service_order(
+            order_type=self.type_extension, start="2026-12-01", end="2027-11-30",
+            linked_order_id=original.id,
+        )
+        other.action_confirm()
+        self.assertIn(other, original.renewed_by_ids)
+
+    def test_confirm_requires_place_of_service(self):
+        order = self._create_service_order()
+        order.order_line[0].service_location_id = False
+        with self.assertRaises(UserError):
+            order.action_confirm()
+
+    def test_create_requires_permission(self):
+        with self.assertRaises(AccessError):
+            self.env["sale.order"].with_user(self.user_plain).create(
+                {"is_service_order": True, "partner_id": self.customer.id}
+            )
+        order = self.env["sale.order"].with_user(self.user_create).create(
+            {"is_service_order": True, "partner_id": self.customer.id}
+        )
+        self.assertTrue(order.is_service_order)
+        with self.assertRaises(UserError):
+            order.is_service_order = False
+
+    def test_place_of_service_location(self):
+        location = self.place.with_company(self.company).property_stock_customer
+        self.assertEqual(location.location_id, self.parent_location)
+        self.assertEqual(location.usage, "inventory")
+        self.assertEqual(location.name, self.place.name)
+        self.place.name = "Hospital de Prueba - Anexo"
+        self.assertEqual(location.name, "Hospital de Prueba - Anexo")
+        self.place.active = False
+        self.assertFalse(location.active)
+        self.place.active = True
+        self.assertTrue(location.active)
+
+    def test_place_of_service_reuses_location(self):
+        existing = self.env["stock.location"].create(
+            {
+                "name": "Hospital de Prueba - Laboratorio",
+                "location_id": self.parent_location.id,
+                "usage": "inventory",
+                "company_id": self.company.id,
+            }
+        )
+        place = self.env["res.partner"].create(
+            {
+                "name": "Hospital de Prueba - Laboratorio",
+                "parent_id": self.customer.id,
+                "type": "delivery",
+                "is_service_location": True,
+            }
+        )
+        self.assertEqual(place.with_company(self.company).property_stock_customer, existing)
+
+    def test_place_of_service_must_be_delivery_address(self):
+        with self.assertRaises(ValidationError):
+            self.env["res.partner"].create(
+                {"name": "Wrong", "parent_id": self.customer.id, "type": "invoice",
+                 "is_service_location": True}
+            )
+
+    def test_used_place_of_service_cannot_be_deleted(self):
+        self._create_service_order()
+        with self.assertRaises(UserError):
+            self.place.unlink()
+        unused = self.env["res.partner"].create(
+            {"name": "Unused place", "parent_id": self.customer.id, "type": "delivery",
+             "is_service_location": True}
+        )
+        unused.unlink()

@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Standard types. Their behavior flags are data: the pending assumptions of the scope
+         (e.g. "linked order is mandatory in extensions and redeterminations") are changed by
+         editing the type, not the code. -->
+    <data noupdate="1">
+        <record id="service_order_type_traditional" model="sale.service.order.type">
+            <field name="name">Traditional</field>
+            <field name="code">traditional</field>
+            <field name="sequence">10</field>
+            <field name="description">Initial contract, awarded by a tender.</field>
+            <field name="requires_delivery" eval="True"/>
+            <field name="uses_traffic_light" eval="True"/>
+            <field name="requires_linked_order" eval="False"/>
+            <field name="replaces_linked_order" eval="False"/>
+            <field name="invoice_separately" eval="False"/>
+        </record>
+        <record id="service_order_type_extension" model="sale.service.order.type">
+            <field name="name">Extension</field>
+            <field name="code">extension</field>
+            <field name="sequence">20</field>
+            <field name="description">New order that replaces the previous one when it expires: same file and procedure, new number, usually same items and prices.</field>
+            <field name="requires_delivery" eval="True"/>
+            <field name="uses_traffic_light" eval="True"/>
+            <field name="requires_linked_order" eval="True"/>
+            <field name="replaces_linked_order" eval="True"/>
+            <field name="invoice_separately" eval="False"/>
+        </record>
+        <record id="service_order_type_redetermination" model="sale.service.order.type">
+            <field name="name">Redetermination</field>
+            <field name="code">redetermination</field>
+            <field name="sequence">30</field>
+            <field name="description">Amount adjustment of a valid contract. It doesn't change the original order, has no service deliveries and is invoiced apart.</field>
+            <field name="requires_delivery" eval="False"/>
+            <field name="uses_traffic_light" eval="False"/>
+            <field name="requires_linked_order" eval="True"/>
+            <field name="replaces_linked_order" eval="False"/>
+            <field name="invoice_separately" eval="True"/>
+        </record>
+    </data>
+</odoo>
