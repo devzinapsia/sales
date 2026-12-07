@@ -1,0 +1,210 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="sale_service_delivery_view_list" model="ir.ui.view">
+        <field name="name">sale.service.delivery.list</field>
+        <field name="model">sale.service.delivery</field>
+        <field name="arch" type="xml">
+            <list decoration-muted="state == 'cancel'" decoration-info="state == 'draft'"
+                  decoration-warning="state in ('issued', 'observed')" decoration-success="state == 'signed'">
+                <field name="name"/>
+                <field name="date"/>
+                <field name="order_id"/>
+                <field name="partner_id" optional="show"/>
+                <field name="service_location_id"/>
+                <field name="period_start" optional="show"/>
+                <field name="period_end" optional="show"/>
+                <field name="signed_by" optional="hide"/>
+                <field name="signed_date" optional="hide"/>
+                <field name="state" widget="badge"
+                       decoration-info="state == 'draft'"
+                       decoration-warning="state in ('issued', 'observed')"
+                       decoration-success="state == 'signed'"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="sale_service_delivery_view_form" model="ir.ui.view">
+        <field name="name">sale.service.delivery.form</field>
+        <field name="model">sale.service.delivery</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_issue" type="object" string="Issue" class="btn-primary"
+                            invisible="state != 'draft'"/>
+                    <button name="action_print" type="object" string="Print" class="btn-primary"
+                            invisible="state not in ('issued', 'signed', 'observed')"/>
+                    <button name="action_register_conformity" type="object" string="Register conformity"
+                            groups="sale_service_order.group_service_order_conformity"
+                            invisible="state not in ('issued', 'signed', 'observed')"/>
+                    <button name="action_cancel" type="object" string="Cancel"
+                            invisible="state not in ('draft', 'issued')"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,issued,signed"/>
+                </header>
+                <sheet>
+                    <div class="alert alert-warning" role="alert" invisible="state != 'observed'">
+                        Signed with observations: <field name="observations" class="oe_inline" readonly="1"/>
+                    </div>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="0001-00000000" readonly="state not in ('draft', 'issued')"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="company_id" invisible="1"/>
+                            <field name="commercial_partner_id" invisible="1"/>
+                            <field name="order_id" options="{'no_create': True}" readonly="state != 'draft'"/>
+                            <field name="partner_id"/>
+                            <field name="service_location_id" options="{'no_create': True}" readonly="state != 'draft'"/>
+                        </group>
+                        <group>
+                            <field name="date" readonly="state != 'draft'"/>
+                            <label for="period_start" string="Period"/>
+                            <div class="o_row">
+                                <field name="period_start" readonly="state != 'draft'"/>
+                                <span>to</span>
+                                <field name="period_end" readonly="state != 'draft'"/>
+                            </div>
+                            <field name="printed" invisible="state == 'draft'"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Description" name="description">
+                            <field name="description" readonly="state not in ('draft', 'issued')"/>
+                        </page>
+                        <page string="Items" name="items">
+                            <field name="order_line_ids" readonly="1">
+                                <list>
+                                    <field name="service_item_number" string="Item"/>
+                                    <field name="product_id"/>
+                                    <field name="delivery_text"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Conformity" name="conformity" invisible="state in ('draft', 'issued', 'cancel')">
+                            <group>
+                                <group>
+                                    <field name="signed_by"/>
+                                    <field name="signed_date"/>
+                                    <field name="signature_attachment_id"/>
+                                </group>
+                                <group>
+                                    <field name="conformity_user_id"/>
+                                    <field name="conformity_date"/>
+                                </group>
+                            </group>
+                            <field name="observations" readonly="1" placeholder="No observations"/>
+                        </page>
+                        <page string="Cancellation" name="cancellation" invisible="state != 'cancel'">
+                            <field name="cancel_reason" readonly="1"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="sale_service_delivery_view_search" model="ir.ui.view">
+        <field name="name">sale.service.delivery.search</field>
+        <field name="model">sale.service.delivery</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="order_id"/>
+                <field name="partner_id" operator="child_of"/>
+                <field name="service_location_id"/>
+                <field name="signed_by"/>
+                <filter name="draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+                <filter name="issued" string="Without conformity" domain="[('state', '=', 'issued')]"/>
+                <filter name="signed" string="Signed" domain="[('state', '=', 'signed')]"/>
+                <filter name="observed" string="Observed" domain="[('state', '=', 'observed')]"/>
+                <filter name="cancel" string="Cancelled" domain="[('state', '=', 'cancel')]"/>
+                <separator/>
+                <filter name="date" string="Date" date="date"/>
+                <group>
+                    <filter name="group_order" string="Service order" context="{'group_by': 'order_id'}"/>
+                    <filter name="group_partner" string="Customer" context="{'group_by': 'partner_id'}"/>
+                    <filter name="group_location" string="Place of service" context="{'group_by': 'service_location_id'}"/>
+                    <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                    <filter name="group_month" string="Month" context="{'group_by': 'period_start:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_service_deliveries" model="ir.actions.act_window">
+        <field name="name">Service deliveries</field>
+        <field name="res_model">sale.service.delivery</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No service deliveries yet</p>
+            <p>Generate them from the service orders: one per place of service and month.</p>
+        </field>
+    </record>
+
+    <record id="sale_service_delivery_generate_wizard_view_form" model="ir.ui.view">
+        <field name="name">sale.service.delivery.generate.wizard.form</field>
+        <field name="model">sale.service.delivery.generate.wizard</field>
+        <field name="arch" type="xml">
+            <form>
+                <p class="text-muted">Creates the missing draft service deliveries of the month: one per place of service.</p>
+                <group>
+                    <field name="date"/>
+                    <field name="order_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                </group>
+                <footer>
+                    <button name="action_generate" type="object" string="Generate" class="btn-primary"/>
+                    <button special="cancel" string="Cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_service_delivery_generate_wizard" model="ir.actions.act_window">
+        <field name="name">Generate service deliveries</field>
+        <field name="res_model">sale.service.delivery.generate.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <record id="sale_service_delivery_cancel_wizard_view_form" model="ir.ui.view">
+        <field name="name">sale.service.delivery.cancel.wizard.form</field>
+        <field name="model">sale.service.delivery.cancel.wizard</field>
+        <field name="arch" type="xml">
+            <form>
+                <p class="text-muted">The number stays registered as cancelled.</p>
+                <group>
+                    <field name="delivery_id"/>
+                    <field name="reason"/>
+                </group>
+                <footer>
+                    <button name="action_confirm" type="object" string="Cancel service delivery" class="btn-primary"/>
+                    <button special="cancel" string="Discard"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="sale_service_delivery_sign_wizard_view_form" model="ir.ui.view">
+        <field name="name">sale.service.delivery.sign.wizard.form</field>
+        <field name="model">sale.service.delivery.sign.wizard</field>
+        <field name="arch" type="xml">
+            <form>
+                <group>
+                    <field name="delivery_id"/>
+                    <field name="signature_required" invisible="1"/>
+                    <field name="attachment" filename="attachment_name"/>
+                    <field name="attachment_name" invisible="1"/>
+                    <field name="signed_by" required="signature_required"/>
+                    <field name="signed_date" required="signature_required"/>
+                    <field name="observations"/>
+                </group>
+                <footer>
+                    <button name="action_confirm" type="object" string="Register" class="btn-primary"/>
+                    <button special="cancel" string="Cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

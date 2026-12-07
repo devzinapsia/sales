@@ -143,6 +143,12 @@ class SaleOrder(models.Model):
         "order_id",
         string="Periods",
     )
+    service_delivery_ids = fields.One2many(
+        "sale.service.delivery",
+        "order_id",
+        string="Service deliveries",
+    )
+    service_delivery_count = fields.Integer(compute="_compute_service_delivery_count")
     service_problem = fields.Boolean(
         string="With problems",
         compute="_compute_service_problem",
@@ -167,6 +173,11 @@ class SaleOrder(models.Model):
     )
 
     # === COMPUTE METHODS === #
+
+    @api.depends("service_delivery_ids")
+    def _compute_service_delivery_count(self):
+        for order in self:
+            order.service_delivery_count = len(order.service_delivery_ids)
 
     @api.depends("service_period_ids.is_problem")
     def _compute_service_problem(self):
@@ -303,6 +314,26 @@ class SaleOrder(models.Model):
             "context": {"default_order_id": self.id},
         }
 
+    def action_generate_service_deliveries(self):
+        self._check_service_group("sale_service_order.group_service_order_user")
+        return {
+            "type": "ir.actions.act_window",
+            "name": _("Generate service deliveries"),
+            "res_model": "sale.service.delivery.generate.wizard",
+            "view_mode": "form",
+            "target": "new",
+            "context": {"default_order_ids": self.ids},
+        }
+
+    def action_view_service_deliveries(self):
+        self.ensure_one()
+        action = self.env["ir.actions.act_window"]._for_xml_id(
+            "sale_service_order.action_service_deliveries"
+        )
+        action["domain"] = [("order_id", "=", self.id)]
+        action["context"] = {"default_order_id": self.id, "default_company_id": self.company_id.id}
+        return action
+
     def action_view_service_periods(self):
         self.ensure_one()
         action = self.env["ir.actions.act_window"]._for_xml_id(
@@ -413,6 +444,45 @@ class SaleOrder(models.Model):
         # sudo: periods are system records, read-only for every user group; whoever may
         # confirm (or amend) the order generates them through this method only.
         return Period.sudo().create(vals_list) if vals_list else Period
+
+    def _generate_service_deliveries(self, date):
+        """Create the missing draft service deliveries of the month of `date`: one per order
+        that needs them and place of service with items in that month."""
+        Delivery = self.env["sale.service.delivery"]
+        month_start = date.replace(day=1)
+        month_end = date + relativedelta(day=31)
+        vals_list = []
+        for order in self.filtered(
+            lambda o: o.is_service_order
+            and o.state == "sale"
+            and o.service_order_type_id.requires_delivery
+            and o.service_start_date
+            and o.service_end_date
+            and o.service_start_date <= month_end
+            and o.service_end_date >= month_start
+        ):
+            period_start = max(month_start, order.service_start_date)
+            active_lines = order.order_line.filtered(
+                lambda line: not line.display_type
+                and line.service_location_id
+                and any(
+                    p.date_from <= month_end and p.date_to >= month_start and not p.closed
+                    for p in line.service_period_ids
+                )
+            )
+            existing = order.service_delivery_ids.filtered(
+                lambda d: d.state != "cancel" and d.period_start == period_start
+            ).service_location_id
+            for place in active_lines.service_location_id - existing:
+                vals_list.append(
+                    {
+                        "order_id": order.id,
+                        "company_id": order.company_id.id,
+                        "service_location_id": place.id,
+                        "date": date,
+                    }
+                )
+        return Delivery.create(vals_list) if vals_list else Delivery
 
     def _sync_service_line_quantities(self):
         """The quantity of each line is the number of months of the validity, so the line

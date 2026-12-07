@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Plain service delivery, for companies without pre-printed forms. Every value is
+         rendered with t-out, which escapes it. -->
+    <record id="action_report_service_delivery" model="ir.actions.report">
+        <field name="name">Service delivery</field>
+        <field name="model">sale.service.delivery</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">sale_service_order.report_service_delivery</field>
+        <field name="report_file">sale_service_order.report_service_delivery</field>
+        <field name="print_report_name">'Service delivery - %s' % (object.name or '')</field>
+        <field name="binding_model_id" eval="False"/>
+    </record>
+
+    <template id="report_service_delivery_document">
+        <t t-call="web.external_layout">
+            <t t-set="o" t-value="o.with_context(lang=o.partner_id.lang or o.env.lang)"/>
+            <div class="page">
+                <h2>Service delivery <span t-out="o.name"/></h2>
+                <div class="row mt-3 mb-3">
+                    <div class="col-6">
+                        <strong>Customer:</strong> <span t-out="o.partner_id.commercial_partner_id.name"/><br/>
+                        <span t-out="o.partner_id.commercial_partner_id.contact_address"/><br/>
+                        <strong>Tax ID:</strong> <span t-out="o.partner_id.commercial_partner_id.vat"/>
+                    </div>
+                    <div class="col-6">
+                        <strong>Date:</strong> <span t-out="o.date" t-options="{'widget': 'date'}"/><br/>
+                        <strong>Service order:</strong> <span t-out="o.order_id.name"/><br/>
+                        <strong>Place of service:</strong> <span t-out="o.service_location_id.name"/>
+                    </div>
+                </div>
+                <table class="table table-sm">
+                    <thead>
+                        <tr><th class="text-end" style="width: 10%;">Qty</th><th>Description</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="text-end">1</td>
+                            <td><span t-out="o.description" style="white-space: pre-line;"/></td>
+                        </tr>
+                    </tbody>
+                </table>
+                <div class="row mt-5">
+                    <div class="col-6">Signature: ____________________</div>
+                    <div class="col-6">Name: ____________________</div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <template id="report_service_delivery">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="sale_service_order.report_service_delivery_document"/>
+            </t>
+        </t>
+    </template>
+</odoo>

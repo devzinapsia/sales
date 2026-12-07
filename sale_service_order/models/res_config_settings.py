@@ -11,6 +11,12 @@ class ResConfigSettings(models.TransientModel):
         help="Enables service orders (contracts with periods, service deliveries and capped "
         "invoicing) for this company.",
     )
+    service_signature_required = fields.Boolean(
+        related="company_id.service_signature_required",
+        readonly=False,
+        string="Signer and signature date required",
+        help="The conformity of a service delivery requires who signed it and when.",
+    )
     service_location_parent_id = fields.Many2one(
         related="company_id.service_location_parent_id",
         readonly=False,

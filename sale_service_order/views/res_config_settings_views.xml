@@ -10,6 +10,11 @@
                     <setting id="service_order_enabled" help="Contracts with periods, service deliveries, conformity and capped invoicing, for this company only.">
                         <field name="service_order_enabled"/>
                     </setting>
+                    <setting id="service_signature_required"
+                             help="The conformity of a service delivery requires who signed it and when."
+                             invisible="not service_order_enabled">
+                        <field name="service_signature_required"/>
+                    </setting>
                     <setting id="service_location_parent" string="Service locations parent"
                              help="Each place of service gets a consumption location under this one."
                              invisible="not service_order_enabled">

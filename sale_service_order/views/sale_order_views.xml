@@ -18,11 +18,17 @@
             </xpath>
 
             <xpath expr="//header" position="inside">
+                <button name="action_generate_service_deliveries" type="object" string="Generate service deliveries"
+                        invisible="state != 'sale' or not service_requires_delivery"/>
                 <button name="action_service_close_from" type="object" string="Close from a period"
                         groups="sale_service_order.group_service_order_close"
                         invisible="state != 'sale'"/>
             </xpath>
             <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_view_service_deliveries" type="object" class="oe_stat_button"
+                        icon="fa-file-text-o" invisible="not service_delivery_count">
+                    <field name="service_delivery_count" widget="statinfo" string="Service deliveries"/>
+                </button>
                 <button name="action_view_service_periods" type="object" class="oe_stat_button"
                         icon="fa-calendar" invisible="state != 'sale'">
                     <span class="o_stat_text">Periods</span>
@@ -51,6 +57,7 @@
                 <field name="is_service_order" invisible="1"/>
                 <field name="service_commercial_partner_id" invisible="1"/>
                 <field name="service_requires_linked_order" invisible="1"/>
+                <field name="service_requires_delivery" invisible="1"/>
                 <group name="service_order_header">
                     <group name="service_order_contract">
                         <field name="service_order_type_id" required="1"

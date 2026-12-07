@@ -78,6 +78,9 @@ class ResPartner(models.Model):
             self.sudo().env["sale.order.line"].search_count(
                 [("service_location_id", "=", self.id)], limit=1
             )
+            or self.sudo().env["sale.service.delivery"].search_count(
+                [("service_location_id", "=", self.id)], limit=1
+            )
         )
 
     def _sync_service_location(self, raise_if_unconfigured=True):

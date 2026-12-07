@@ -13,6 +13,12 @@
             <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
         </record>
 
+        <record id="sale_service_delivery_comp_rule" model="ir.rule">
+            <field name="name">Service delivery: multi-company</field>
+            <field name="model_id" ref="model_sale_service_delivery"/>
+            <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+        </record>
+
         <!-- Group rules are OR-ed: these grant service order users access to every service
              order (on top of their own quotations as salespeople), and restrict the read-only
              group, which has no sales group, to service orders only. -->

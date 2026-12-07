@@ -1,4 +1,7 @@
-from odoo import api, fields, models
+from odoo import _, api, fields, models
+from odoo.tools import format_amount
+
+from .service_text import render_service_text
 
 
 class SaleOrderLine(models.Model):
@@ -63,6 +66,45 @@ class SaleOrderLine(models.Model):
                 line.invoice_text = order.invoice_text_default
             if not line.delivery_text:
                 line.delivery_text = order.delivery_text_default
+
+    # === BUSINESS METHODS === #
+
+    def _get_service_text_values(self, date_from=False, date_to=False, prd=""):
+        """Values of the replacement variables for this item and period, as plain text."""
+        self.ensure_one()
+        order = self.order_id
+        place = self.service_location_id
+
+        def _date(value):
+            return value.strftime("%d/%m/%Y") if value else ""
+
+        def _amount(value):
+            return format_amount(self.env, value, order.currency_id)
+
+        period = ""
+        if date_from and date_to:
+            period = _("%(date_from)s to %(date_to)s", date_from=_date(date_from), date_to=_date(date_to))
+        address = ", ".join(filter(None, [place.street, place.street2, place.city]))
+        return {
+            "oc": order.client_order_ref or "",
+            "expediente": order.file_ref or "",
+            "procedimiento": order.procedure_ref or "",
+            "renglon": self.service_item_number or "",
+            "periodo": period,
+            "servicio": place.name or "",
+            "direccion_servicio": address,
+            "cliente": order.partner_id.commercial_partner_id.name or "",
+            "inicio": _date(order.service_start_date),
+            "fin": _date(order.service_end_date),
+            "total_os": _amount(order.amount_untaxed),
+            "total_servicio": _amount(self.price_subtotal),
+            "mensual": _amount(self.price_unit),
+            "prd": prd or "",
+        }
+
+    def _render_service_text(self, text, date_from=False, date_to=False, prd=""):
+        self.ensure_one()
+        return render_service_text(text, self._get_service_text_values(date_from, date_to, prd))
 
     # === CRUD METHODS === #
 

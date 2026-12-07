@@ -9,6 +9,11 @@ class ResCompany(models.Model):
         help="Enables service orders (contracts with periods, service deliveries and capped "
         "invoicing) for this company.",
     )
+    service_signature_required = fields.Boolean(
+        string="Signer and signature date required",
+        default=True,
+        help="The conformity of a service delivery requires who signed it and when.",
+    )
     service_location_parent_id = fields.Many2one(
         "stock.location",
         string="Service locations parent",

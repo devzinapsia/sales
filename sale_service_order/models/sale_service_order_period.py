@@ -87,6 +87,14 @@ class SaleServiceOrderPeriod(models.Model):
         string="Outside invoice reference",
         readonly=True,
     )
+    delivery_ids = fields.Many2many(
+        "sale.service.delivery",
+        "sale_service_delivery_period_rel",
+        "period_id",
+        "delivery_id",
+        string="Service deliveries",
+        readonly=True,
+    )
     invoiced_amount = fields.Monetary(
         string="Invoiced",
         compute="_compute_invoiced_amount",
@@ -155,6 +163,7 @@ class SaleServiceOrderPeriod(models.Model):
         "invoiced_amount",
         "amount_cap",
         "order_id.service_order_type_id.requires_delivery",
+        "delivery_ids.state",
     )
     def _compute_state(self):
         for period in self:
@@ -204,10 +213,19 @@ class SaleServiceOrderPeriod(models.Model):
         return 0.0
 
     def _get_delivery_state(self):
-        """'none', 'issued' or 'signed' for the service delivery of the period. Filled in
-        when service deliveries are wired to periods."""
+        """'none', 'issued' or 'signed' for the service deliveries of the period. A period
+        longer than a month (bimonthly, quarterly billing) is signed when every delivery that
+        covers it is; an observed delivery counts as signed (whoever invoices sees the
+        observations)."""
         self.ensure_one()
-        return "signed" if self.outside_delivered else "none"
+        if self.outside_delivered:
+            return "signed"
+        deliveries = self.delivery_ids.filtered(lambda d: d.state in ("issued", "signed", "observed"))
+        if not deliveries:
+            return "none"
+        if all(d.state in ("signed", "observed") for d in deliveries):
+            return "signed"
+        return "issued"
 
     def _get_state(self):
         self.ensure_one()

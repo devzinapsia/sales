@@ -12,6 +12,12 @@
               action="action_service_orders"
               sequence="10"/>
 
+    <menuitem id="menu_service_deliveries"
+              name="Service deliveries"
+              parent="menu_service_orders_root"
+              action="action_service_deliveries"
+              sequence="15"/>
+
     <menuitem id="menu_service_order_periods"
               name="Periods"
               parent="menu_service_orders_root"
