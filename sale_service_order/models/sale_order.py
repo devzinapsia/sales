@@ -445,6 +445,8 @@ class SaleOrder(models.Model):
                 for date_from, date_to, months in ranges:
                     if date_from in existing:
                         continue
+                    if line.service_date_from and date_to < line.service_date_from:
+                        continue
                     if order.service_closed_from and date_from >= order.service_closed_from:
                         continue
                     vals_list.append(
@@ -560,14 +562,19 @@ class SaleOrder(models.Model):
             if not order.service_months:
                 continue
             for line in order.order_line:
+                months = order.service_months
+                if line.service_date_from:
+                    months = service_months_between(
+                        max(line.service_date_from, order.service_start_date), order.service_end_date
+                    )
                 if (
                     not line.display_type
                     and not line.service_cut
-                    and line.product_uom_qty != order.service_months
+                    and line.product_uom_qty != months
                 ):
                     # Writing the price with the quantity keeps the monthly price of the
                     # purchase order: a quantity change alone recomputes the price from the
                     # pricelist.
-                    line.write(
-                        {"product_uom_qty": order.service_months, "price_unit": line.price_unit}
-                    )
+                    # sudo: the quantity is derived from the validity, whose change the
+                    # caller already authorized (permission 3 on confirmed orders)
+                    line.sudo().write({"product_uom_qty": months, "price_unit": line.price_unit})

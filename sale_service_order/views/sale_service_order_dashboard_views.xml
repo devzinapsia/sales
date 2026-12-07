@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="sale_service_order_alert_view_kanban" model="ir.ui.view">
+        <field name="name">sale.service.order.alert.kanban</field>
+        <field name="model">sale.service.order.alert</field>
+        <field name="arch" type="xml">
+            <kanban create="0" edit="0" delete="0" group_create="0" class="o_kanban_small_column">
+                <field name="alert"/>
+                <field name="record_count"/>
+                <templates>
+                    <t t-name="card">
+                        <a name="action_open" type="object" class="d-block text-reset">
+                            <div class="d-flex align-items-center justify-content-between">
+                                <field name="alert" class="fw-bold"/>
+                                <span t-attf-class="badge rounded-pill fs-5 #{record.record_count.raw_value ? 'text-bg-danger' : 'text-bg-success'}">
+                                    <field name="record_count"/>
+                                </span>
+                            </div>
+                            <field name="company_id" class="text-muted small" groups="base.group_multi_company"/>
+                        </a>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="sale_service_order_alert_view_list" model="ir.ui.view">
+        <field name="name">sale.service.order.alert.list</field>
+        <field name="model">sale.service.order.alert</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0">
+                <field name="company_id" groups="base.group_multi_company"/>
+                <field name="alert"/>
+                <field name="record_count" decoration-danger="record_count &gt; 0"/>
+                <button name="action_open" type="object" string="Open" icon="fa-arrow-right"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="sale_service_order_alert_view_search" model="ir.ui.view">
+        <field name="name">sale.service.order.alert.search</field>
+        <field name="model">sale.service.order.alert</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="alert"/>
+                <filter name="with_records" string="With records" domain="[('record_count', '&gt;', 0)]"/>
+                <group>
+                    <filter name="group_company" string="Company" context="{'group_by': 'company_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_service_order_dashboard" model="ir.actions.act_window">
+        <field name="name">Service orders dashboard</field>
+        <field name="res_model">sale.service.order.alert</field>
+        <field name="view_mode">kanban,list</field>
+    </record>
+
+    <record id="sale_service_order_amend_wizard_view_form" model="ir.ui.view">
+        <field name="name">sale.service.order.amend.wizard.form</field>
+        <field name="model">sale.service.order.amend.wizard</field>
+        <field name="arch" type="xml">
+            <form>
+                <p class="text-muted">Amendments of an invoiced order. The total can't go below what was already invoiced.</p>
+                <group>
+                    <field name="order_id"/>
+                    <field name="company_id" invisible="1"/>
+                    <field name="currency_id" invisible="1"/>
+                    <field name="commercial_partner_id" invisible="1"/>
+                    <field name="operation" widget="radio"/>
+                </group>
+                <group invisible="operation == 'add'">
+                    <field name="line_id" options="{'no_create': True}" required="operation != 'add'"/>
+                    <field name="new_price" invisible="operation != 'price'"/>
+                </group>
+                <group invisible="operation != 'add'">
+                    <field name="add_item_number"/>
+                    <field name="add_location_id" options="{'no_create': True}" required="operation == 'add'"/>
+                    <field name="add_product_id" options="{'no_create': True}" required="operation == 'add'"/>
+                    <field name="add_price"/>
+                    <field name="effective_date"/>
+                </group>
+                <group>
+                    <field name="addendum_ref"/>
+                    <field name="reason"/>
+                </group>
+                <footer>
+                    <button name="action_confirm" type="object" string="Amend" class="btn-primary"/>
+                    <button special="cancel" string="Cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

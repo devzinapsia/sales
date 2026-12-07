@@ -6,11 +6,24 @@
               sequence="15"
               groups="group_service_order_readonly"/>
 
+    <menuitem id="menu_service_order_dashboard"
+              name="Dashboard"
+              parent="menu_service_orders_root"
+              action="action_service_order_dashboard"
+              sequence="5"/>
+
     <menuitem id="menu_service_orders"
               name="Service orders"
               parent="menu_service_orders_root"
               action="action_service_orders"
               sequence="10"/>
+
+    <menuitem id="menu_service_delivery_generate"
+              name="Generate service deliveries"
+              parent="menu_service_orders_root"
+              action="action_service_delivery_generate_wizard"
+              sequence="16"
+              groups="group_service_order_user"/>
 
     <menuitem id="menu_service_deliveries"
               name="Service deliveries"

@@ -10,3 +10,5 @@ from . import account_move
 from . import sale_order_traffic_light
 from . import sale_order_analytic
 from . import product_template
+from . import sale_order_lock
+from . import sale_service_order_alert

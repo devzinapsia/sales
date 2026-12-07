@@ -48,6 +48,13 @@ class SaleOrderLine(models.Model):
         "frozen at what was already invoiced.",
     )
 
+    service_date_from = fields.Date(
+        string="Rendered from",
+        copy=False,
+        readonly=True,
+        help="Set on items added by an amendment: the item is rendered (and has periods) "
+        "from this date on, not from the start of the order.",
+    )
     service_period_ids = fields.One2many(
         "sale.service.order.period",
         "order_line_id",

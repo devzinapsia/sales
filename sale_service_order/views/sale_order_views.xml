@@ -23,6 +23,9 @@
                         invisible="state != 'sale'"/>
                 <button name="action_generate_service_deliveries" type="object" string="Generate service deliveries"
                         invisible="state != 'sale' or not service_requires_delivery"/>
+                <button name="action_service_amend" type="object" string="Amend"
+                        groups="sale_service_order.group_service_order_amend"
+                        invisible="state != 'sale'"/>
                 <button name="action_service_traffic_light" type="object" string="Traffic light"
                         groups="sale_service_order.group_service_order_traffic_light"
                         invisible="state != 'sale'"/>
@@ -177,6 +180,11 @@
                         <group name="service_terms">
                             <field name="extension_months_accepted"/>
                             <field name="expansion_percent_accepted"/>
+                            <field name="service_has_invoices" invisible="1"/>
+                            <field name="service_invoiced_amount" invisible="state != 'sale'"/>
+                            <field name="service_progress_invoiced" widget="progressbar" invisible="state != 'sale'"/>
+                            <field name="service_progress_time" widget="progressbar" invisible="state != 'sale'"/>
+                            <field name="service_discount_amount" invisible="state != 'sale'"/>
                         </group>
                     </group>
                     <field name="renewed_by_ids" readonly="1">
@@ -248,6 +256,10 @@
                        decoration-warning="traffic_light == 'yellow'"
                        decoration-danger="traffic_light in ('red', 'expired')"/>
                 <field name="service_days_to_end" optional="hide"/>
+                <field name="service_invoiced_amount" optional="hide"/>
+                <field name="service_progress_invoiced" widget="progressbar" optional="hide"/>
+                <field name="service_progress_time" widget="progressbar" optional="hide"/>
+                <field name="service_discount_amount" optional="hide"/>
                 <field name="user_id" widget="many2one_avatar_user" optional="show"/>
                 <field name="company_id" groups="base.group_multi_company" optional="show" readonly="1"/>
                 <field name="currency_id" column_invisible="True"/>

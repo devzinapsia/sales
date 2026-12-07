@@ -106,6 +106,7 @@ class SaleServiceOrderPeriod(models.Model):
         "account.move",
         string="Invoices",
         compute="_compute_invoice_ids",
+        compute_sudo=True,
     )
     invoiced_amount = fields.Monetary(
         string="Invoiced",
@@ -282,7 +283,9 @@ class SaleServiceOrderPeriod(models.Model):
         """Invoiced for the period through the order's own posted invoices, net of credit
         notes (untaxed)."""
         self.ensure_one()
-        return self.invoice_line_ids.filtered(
+        # sudo: invoiced amounts drive caps and locks, so they can't depend on the
+        # accounting rights of whoever triggers the check
+        return self.sudo().invoice_line_ids.filtered(
             lambda line: line.parent_state == "posted"
         )._service_signed_amount()
 
