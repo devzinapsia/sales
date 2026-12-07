@@ -54,6 +54,7 @@ class SaleServiceOrderInvoiceWizard(models.TransientModel):
         periods.order_id.check_access("read")
         user = self.env.user
         amounts = {}
+        special = []
         for line in lines:
             period = line.period_id
             currency = period.currency_id
@@ -89,10 +90,21 @@ class SaleServiceOrderInvoiceWizard(models.TransientModel):
                         period=period.name,
                     )
                 )
+            if currency.compare_amounts(line.amount, period.balance) < 0:
+                special.append((period, _("discount: %(amount)s invoiced of a balance of %(balance)s",
+                                          amount=line.amount, balance=period.balance)))
+            if period._get_invoiced_in_order():
+                special.append((period, _("complement of an already invoiced period: %(amount)s",
+                                          amount=line.amount)))
             amounts[period] = line.amount
         moves = SaleOrder.with_context(service_order_invoicing=True)._create_service_invoices(
             amounts, prd=self.prd or ""
         )
+        for period, detail in special:
+            period.order_id.message_post(
+                body=_("%(user)s authorized on %(period)s a %(detail)s.",
+                       user=self.env.user.name, period=period.name, detail=detail)
+            )
         for move in moves:
             warning = move.invoice_line_ids.service_period_id._get_conformity_warning()
             if warning:

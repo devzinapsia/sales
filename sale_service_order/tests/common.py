@@ -19,6 +19,10 @@ class ServiceOrderCommon(TransactionCase):
                 "service_location_parent_id": cls.parent_location.id,
             }
         )
+        # The core tests describe the behaviour without a pre-printed delivery book; a
+        # localization module may have set one as the company default in this database
+        if "service_delivery_picking_type_id" in cls.company._fields:
+            cls.company.service_delivery_picking_type_id = False
         cls.customer = cls.env["res.partner"].create(
             {"name": "Hospital de Prueba", "is_company": True, "vat": False}
         )

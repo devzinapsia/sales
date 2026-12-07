@@ -2,7 +2,7 @@
     "name": "Órdenes de servicios",
     "summary": "Contratos de servicio con períodos, remitos de servicio, conformidad, "
     "facturación con tope y semáforo de vencimiento",
-    "version": "19.0.1.0.6",
+    "version": "19.0.1.0.7",
     "category": "Sales/Sales",
     "license": "AGPL-3",
     "author": "Zinapsia",
@@ -35,6 +35,9 @@
         "views/res_partner_views.xml",
         "views/res_config_settings_views.xml",
         "views/menus.xml",
+    ],
+    "demo": [
+        "demo/sale_service_order_demo.xml",
     ],
     "auto_install": False,
     "application": False,

@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Fictitious data with the structure of the first real case: an original order of 24
+         months with two items for the same hospital, and its 12-month extension. -->
+    <record id="demo_location_services" model="stock.location">
+        <field name="name">Services to customers</field>
+        <field name="usage">view</field>
+        <field name="company_id" ref="base.main_company"/>
+    </record>
+
+    <record id="base.main_company" model="res.company">
+        <field name="service_order_enabled" eval="True"/>
+        <field name="service_location_parent_id" ref="demo_location_services"/>
+    </record>
+
+    <record id="demo_customer" model="res.partner">
+        <field name="name">Ministerio de Salud de Ejemplo</field>
+        <field name="is_company" eval="True"/>
+        <field name="street">Calle 51 N° 1000</field>
+        <field name="city">La Plata</field>
+    </record>
+
+    <record id="demo_place_hospital" model="res.partner">
+        <field name="name">Hospital de Niños de Ejemplo</field>
+        <field name="parent_id" ref="demo_customer"/>
+        <field name="type">delivery</field>
+        <field name="street">Calle 14 N° 1600</field>
+        <field name="city">La Plata</field>
+        <field name="is_service_location" eval="True"/>
+    </record>
+
+    <record id="demo_product_cleaning" model="product.product">
+        <field name="name">Hospital cleaning service</field>
+        <field name="type">service</field>
+        <field name="sale_ok" eval="True"/>
+        <field name="invoice_policy">order</field>
+        <field name="list_price">1.0</field>
+        <field name="description_sale">Servicio de limpieza hospitalaria</field>
+    </record>
+
+    <record id="demo_order_original" model="sale.order">
+        <field name="is_service_order" eval="True"/>
+        <field name="partner_id" ref="demo_customer"/>
+        <field name="service_order_type_id" ref="service_order_type_traditional"/>
+        <field name="client_order_ref">999-0001-OC24</field>
+        <field name="procedure_ref">999-0100-LPU24</field>
+        <field name="file_ref">EX-2023-00000001- -GDEBA-DEMO</field>
+        <field name="administrative_act">RESO-2024-0001-GDEBA-DEMO</field>
+        <field name="perfection_date" eval="'2024-12-17'"/>
+        <field name="extension_months_accepted">12</field>
+        <field name="expansion_percent_accepted">100</field>
+        <field name="service_product_id" ref="demo_product_cleaning"/>
+        <field name="service_start_date" eval="'2024-12-01'"/>
+        <field name="service_end_date" eval="'2026-11-30'"/>
+        <field name="delivery_text_default">Servicio de limpieza hospitalaria
+- {{servicio}}, {{direccion_servicio}}
+N° de Orden de Compra: {{oc}}
+N° de Expediente: {{expediente}}
+Período: {{periodo}}</field>
+    </record>
+    <record id="demo_order_original_line_1" model="sale.order.line">
+        <field name="order_id" ref="demo_order_original"/>
+        <field name="service_item_number">1</field>
+        <field name="service_location_id" ref="demo_place_hospital"/>
+        <field name="product_id" ref="demo_product_cleaning"/>
+        <field name="price_unit">61826341.50</field>
+    </record>
+    <record id="demo_order_original_line_2" model="sale.order.line">
+        <field name="order_id" ref="demo_order_original"/>
+        <field name="service_item_number">2</field>
+        <field name="service_location_id" ref="demo_place_hospital"/>
+        <field name="product_id" ref="demo_product_cleaning"/>
+        <field name="price_unit">18547902.45</field>
+    </record>
+    <function model="sale.order" name="action_confirm" eval="[[ref('demo_order_original')]]"/>
+
+    <record id="demo_order_extension" model="sale.order">
+        <field name="is_service_order" eval="True"/>
+        <field name="partner_id" ref="demo_customer"/>
+        <field name="service_order_type_id" ref="service_order_type_extension"/>
+        <field name="linked_order_id" ref="demo_order_original"/>
+        <field name="client_order_ref">999-0002-OC26</field>
+        <field name="procedure_ref">999-0100-LPU24</field>
+        <field name="file_ref">EX-2023-00000001- -GDEBA-DEMO</field>
+        <field name="administrative_act">RESO-2026-0002-GDEBA-DEMO</field>
+        <field name="perfection_date" eval="'2026-09-23'"/>
+        <field name="expansion_percent_accepted">100</field>
+        <field name="service_product_id" ref="demo_product_cleaning"/>
+        <field name="service_start_date" eval="'2026-12-01'"/>
+        <field name="service_end_date" eval="'2027-11-30'"/>
+        <field name="delivery_text_default">Servicio de limpieza hospitalaria
+- {{servicio}}, {{direccion_servicio}}
+N° de Orden de Compra: {{oc}}
+N° de Expediente: {{expediente}}
+Período: {{periodo}}</field>
+    </record>
+    <record id="demo_order_extension_line_1" model="sale.order.line">
+        <field name="order_id" ref="demo_order_extension"/>
+        <field name="service_item_number">1</field>
+        <field name="service_location_id" ref="demo_place_hospital"/>
+        <field name="product_id" ref="demo_product_cleaning"/>
+        <field name="price_unit">61826341.50</field>
+    </record>
+    <record id="demo_order_extension_line_2" model="sale.order.line">
+        <field name="order_id" ref="demo_order_extension"/>
+        <field name="service_item_number">2</field>
+        <field name="service_location_id" ref="demo_place_hospital"/>
+        <field name="product_id" ref="demo_product_cleaning"/>
+        <field name="price_unit">18547902.45</field>
+    </record>
+    <function model="sale.order" name="action_confirm" eval="[[ref('demo_order_extension')]]"/>
+</odoo>

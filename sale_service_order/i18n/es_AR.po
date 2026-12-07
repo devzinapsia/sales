@@ -1,0 +1,3263 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* sale_service_order
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0+e\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-07 14:57+0000\n"
+"PO-Revision-Date: 2026-12-07 14:57+0000\n"
+"Last-Translator: \n"
+"Language: es_AR\n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: sale_service_order
+#. odoo-python
+#: code:addons/sale_service_order/models/account_move.py:0
+msgid ""
+"%(company)s doesn't invoice without signed conformity, and these places of "
+"service don't have it: %(places)s."
+msgstr "%(company)s no factura sin conformidad firmada, y estos lugares de prestación no la tienen: %(places)s."
+
+#. module: sale_service_order
+#. odoo-python
+#: code:addons/sale_service_order/models/sale_order_line.py:0
+#: code:addons/sale_service_order/models/sale_service_order_period.py:0
+msgid "%(date_from)s to %(date_to)s"
+msgstr "%(date_from)s al %(date_to)s"
+
+#. module: sale_service_order
+#. odoo-python
+#: code:addons/sale_service_order/models/sale_service_delivery.py:0
+msgid ""
+"%(delivery)s has a number: cancel it instead, so the number stays "
+"registered."
+msgstr "%(delivery)s tiene número: anúlelo en lugar de borrarlo, así el número queda registrado."
+
+#. module: sale_service_order
+#. odoo-python
+#: code:addons/sale_service_order/models/sale_service_delivery.py:0
+msgid "%(delivery)s is %(state)s: it can't be changed."
+msgstr "%(delivery)s está %(state)s: no se puede modificar."
+
+#. module: sale_service_order
+#. odoo-python
+#: code:addons/sale_service_order/models/account_move.py:0
+msgid "%(invoice)s created with a conformity warning:"
+msgstr "%(invoice)s creada con advertencia de conformidad:"
+
+#. module: sale_service_order
+#. odoo-python
+#: code:addons/sale_service_order/models/sale_service_order_period.py:0
+msgid "%(label)s: observed - %(observations)s"
+msgstr "%(label)s: observado - %(observations)s"
+
+#. module: sale_service_order
+#. odoo-python
+#: code:addons/sale_service_order/models/sale_order_traffic_light.py:0
+msgid "%(order)s has no invoices for %(months)s months."
+msgstr "%(order)s no tiene facturas hace %(months)s meses."
+
+#. module: sale_service_order
+#. odoo-python
+#: code:addons/sale_service_order/models/sale_order.py:0
+msgid ""
+"%(order)s is of type %(type)s, so it needs the order it extends or "
+"redetermines: pick a service order or type its number."
+msgstr "%(order)s es de tipo %(type)s, así que necesita la orden que prorroga o redetermina: elija una orden de servicio o escriba su número."
+
+#. module: sale_service_order
+#. odoo-python
+#: code:addons/sale_service_order/models/sale_service_delivery.py:0
+msgid "%(order)s is of type %(type)s, which has no service deliveries."
+msgstr "%(order)s es de tipo %(type)s, que no lleva remitos de servicio."
+
+#. module: sale_service_order
+#. odoo-python
+#: code:addons/sale_service_order/models/sale_order_traffic_light.py:0
+msgid "%(order)s: traffic light %(color)s (%(days)s days to end)"
+msgstr "%(order)s: semáforo %(color)s (%(days)s días para el fin)"
+
+#. module: sale_service_order
+#. odoo-python
+#: code:addons/sale_service_order/models/sale_order_lock.py:0
+msgid ""
+"%(orders)s already has invoices: its amount, months and services change only"
+" with an amendment (special permission), which records the reason."
+msgstr "%(orders)s ya tiene facturas: su monto, meses y servicios solo cambian con una modificación (permiso especial), que registra el motivo."
+
+#. module: sale_service_order
+#. odoo-python
+#: code:addons/sale_service_order/models/res_partner.py:0
+msgid ""
+"%(partner)s can't be a place of service: a place of service must be a "
+"delivery address of a customer."
+msgstr "%(partner)s no puede ser un lugar de prestación: un lugar de prestación debe ser una dirección de entrega de un cliente."
+
+#. module: sale_service_order
+#. odoo-python
+#: code:addons/sale_service_order/wizard/sale_service_order_invoice_wizard.py:0
+msgid ""
+"%(period)s already has invoices: invoicing a complement needs the permission"
+" to invoice complements."
+msgstr "%(period)s ya tiene facturas: facturar un complemento requiere el permiso para facturar complementos."
+
+#. module: sale_service_order
+#. odoo-python
+#: code:addons/sale_service_order/wizard/sale_service_order_invoice_wizard.py:0
+msgid ""
+"%(period)s: invoicing less than the balance (a discount) needs the "
+"permission to authorize discounts."
+msgstr "%(period)s: facturar menos que el saldo (un descuento) requiere el permiso para autorizar descuentos."
+
+#. module: sale_service_order
+#. odoo-python
+#: code:addons/sale_service_order/wizard/sale_service_period_outside_wizard.py:0
+msgid ""
+"%(period)s: the amount invoiced outside the order can't exceed the balance "
+"of the period (%(limit)s)."
+msgstr "%(period)s: el importe facturado fuera de la orden no puede superar el saldo del período (%(limit)s)."
+
+#. module: sale_service_order
+#. odoo-python
+#: code:addons/sale_service_order/wizard/sale_service_order_invoice_wizard.py:0
+msgid ""
+"%(period)s: the amount to invoice can't exceed its balance (%(balance)s)."
+msgstr "%(period)s: el importe a facturar no puede superar su saldo (%(balance)s)."
+
+#. module: sale_service_order
+#. odoo-python
+#: code:addons/sale_service_order/models/sale_service_delivery.py:0
+msgid "%(place)s isn't a place of service of %(order)s."
+msgstr "%(place)s no es un lugar de prestación de %(order)s."
+
+#. module: sale_service_order
+#. odoo-python
+#: code:addons/sale_service_order/wizard/sale_service_order_amend_wizard.py:0
+msgid "%(user)s amended the order: %(detail)s"
+msgstr "%(user)s modificó la orden: %(detail)s"
+
+#. module: sale_service_order
+#. odoo-python
+#: code:addons/sale_service_order/wizard/sale_service_order_invoice_wizard.py:0
+msgid "%(user)s authorized on %(period)s a %(detail)s."
+msgstr "%(user)s autorizó en %(period)s un %(detail)s."
+
+#. module: sale_service_order
+#. odoo-python
+#: code:addons/sale_service_order/models/sale_service_delivery.py:0
+msgid ""
+"%(user)s cancelled the service delivery %(number)s; the number stays "
+"registered."
+msgstr "%(user)s anuló el remito de servicio %(number)s; el número queda registrado."
+
+#. module: sale_service_order
+#. odoo-python
+#: code:addons/sale_service_order/wizard/sale_service_order_traffic_wizard.py:0
+msgid "%(user)s changed the traffic light: %(detail)s."
+msgstr "%(user)s cambió el semáforo: %(detail)s."
+
+#. module: sale_service_order
+#. odoo-python
+#: code:addons/sale_service_order/wizard/sale_service_order_close_wizard.py:0
+msgid ""
+"%(user)s closed the order from %(month)s: %(count)s pending periods were "
+"discarded, the periods already invoiced stay as they are."
+msgstr "%(user)s cerró la orden desde %(month)s: se descartaron %(count)s períodos pendientes; los períodos ya facturados quedan como están."
+
+#. module: sale_service_order
+#. odoo-python
+#: code:addons/sale_service_order/wizard/sale_service_period_outside_wizard.py:0
+msgid ""
+"%(user)s marked periods outside the order: delivered %(delivered)s, invoiced"
+" %(amount)s %(reference)s."
+msgstr "%(user)s marcó períodos fuera de la orden: remitido %(delivered)s, facturado %(amount)s %(reference)s."
+
+#. module: sale_service_order
+#. odoo-python
+#: code:addons/sale_service_order/models/account_move.py:0
+msgid ""
+"%(user)s posted the invoice skipping the conformity block; places without "
+"conformity: %(places)s."
+msgstr "%(user)s publicó la factura salteando el bloqueo de conformidad; lugares sin conformidad: %(places)s."
+
+#. module: sale_service_order
+#. odoo-python
+#: code:addons/sale_service_order/models/sale_service_delivery.py:0
+msgid ""
+"%(user)s registered the conformity: %(state)s, signed by %(signer)s on "
+"%(date)s."
+msgstr "%(user)s registró la conformidad: %(state)s, firmado por %(signer)s el %(date)s."
+
+#. module: sale_service_order
+#. odoo-python
+#: code:addons/sale_service_order/models/sale_service_order_period.py:0
+msgid "%s: service delivery without conformity"
+msgstr "%s: remito de servicio sin conformidad"
+
+#. module: sale_service_order
+#. odoo-python
+#: code:addons/sale_service_order/models/sale_service_order_period.py:0
+msgid "%s: without service delivery"
+msgstr "%s: sin remito de servicio"
+
+#. module: sale_service_order
+#: model:ir.actions.report,print_report_name:sale_service_order.action_report_service_delivery
+msgid "'Service delivery - %s' % (object.name or '')"
+msgstr "'Remito de servicio - %s' % (object.name or '')"
+
+#. module: sale_service_order
+#: model_terms:ir.ui.view,arch_db:sale_service_order.report_service_delivery_document
+msgid ""
+"<br/>\n"
+"                        <strong>Place of service:</strong>"
+msgstr ""
+"<br/>\n"
+"                        <strong>Lugar de prestación:</strong>"
+
+#. module: sale_service_order
+#: model_terms:ir.ui.view,arch_db:sale_service_order.report_service_delivery_document
+msgid ""
+"<br/>\n"
+"                        <strong>Service order:</strong>"
+msgstr ""
+"<br/>\n"
+"                        <strong>Orden de servicio:</strong>"
+
+#. module: sale_service_order
+#: model_terms:ir.ui.view,arch_db:sale_service_order.report_service_delivery_document
+msgid ""
+"<br/>\n"
+"                        <strong>Tax ID:</strong>"
+msgstr ""
+"<br/>\n"
+"                        <strong>CUIT:</strong>"
+
+#. module: sale_service_order
+#: model_terms:ir.ui.view,arch_db:sale_service_order.view_order_form_service_order
+msgid "<span class=\"o_stat_text\">Periods</span>"
+msgstr "<span class=\"o_stat_text\">Períodos</span>"
+
+#. module: sale_service_order
+#: model_terms:ir.ui.view,arch_db:sale_service_order.view_order_form_service_order
+msgid "<span class=\"o_stat_text\">Service invoices</span>"
+msgstr "<span class=\"o_stat_text\">Facturas del servicio</span>"
+
+#. module: sale_service_order
+#: model_terms:ir.ui.view,arch_db:sale_service_order.sale_service_delivery_view_form
+msgid "<span>to</span>"
+msgstr "<span>al</span>"
+
+#. module: sale_service_order
+#: model_terms:ir.ui.view,arch_db:sale_service_order.report_service_delivery_document
+msgid "<strong>Customer:</strong>"
+msgstr "<strong>Cliente:</strong>"
+
+#. module: sale_service_order
+#: model_terms:ir.ui.view,arch_db:sale_service_order.report_service_delivery_document
+msgid "<strong>Date:</strong>"
+msgstr "<strong>Fecha:</strong>"
+
+#. module: sale_service_order
+#: model_terms:ir.ui.view,arch_db:sale_service_order.view_move_form_service_order
+msgid ""
+"<strong>Invoiced without signed conformity of every place of "
+"service:</strong>"
+msgstr "<strong>Facturada sin conformidad firmada de todos los lugares de prestación:</strong>"
+
+#. module: sale_service_order
+#: model_terms:ir.ui.view,arch_db:sale_service_order.sale_service_order_invoice_wizard_view_form
+msgid "<strong>Without signed conformity:</strong>"
+msgstr "<strong>Sin conformidad firmada:</strong>"
+
+#. module: sale_service_order
+#: model:ir.model.fields,help:sale_service_order.field_sale_order__service_renewed
+msgid ""
+"A confirmed order that replaces this one points to it as its linked order."
+msgstr "Una orden confirmada que reemplaza a esta la tiene como orden vinculada."
+
+#. module: sale_service_order
+#: model:ir.model.fields,help:sale_service_order.field_sale_service_order_period__is_problem
+msgid ""
+"A period before the current month that is still pending (service delivery, "
+"conformity or invoice), or the current month reaching its last day without "
+"service delivery. Refreshed every day."
+msgstr "Un período anterior al mes en curso que sigue pendiente (remito, conformidad o factura), o el mes en curso que llega a su último día sin remito de servicio. Se actualiza todos los días."
+
+#. module: sale_service_order
+#: model:ir.model.constraint,message:sale_service_order.constraint_sale_service_order_period_dates_order
+msgid "A period can't end before it starts."
+msgstr "Un período no puede terminar antes de empezar."
+
+#. module: sale_service_order
+#: model_terms:ir.actions.act_window,help:sale_service_order.action_service_orders
+msgid ""
+"A service order is a contract: a customer's purchase order with its "
+"validity, items and monthly prices."
+msgstr "Una orden de servicio es un contrato: la orden de compra del cliente, con su vigencia, renglones y precios mensuales."
+
+#. module: sale_service_order
+#: model:ir.model.fields,help:sale_service_order.field_res_company__service_traffic_red_days
+#: model:ir.model.fields,help:sale_service_order.field_res_config_settings__service_traffic_red_days
+msgid ""
+"A service order turns red when this many days or fewer are left to its end."
+msgstr "Una orden de servicio pasa a rojo cuando le quedan esta cantidad de días o menos para el fin."
+
+#. module: sale_service_order
+#: model:ir.model.fields,help:sale_service_order.field_res_company__service_traffic_yellow_days
+#: model:ir.model.fields,help:sale_service_order.field_res_config_settings__service_traffic_yellow_days
+msgid ""
+"A service order turns yellow when this many days or fewer are left to its "
+"end."
+msgstr "Una orden de servicio pasa a amarillo cuando le quedan esta cantidad de días o menos para el fin."
+
+#. module: sale_service_order
+#. odoo-python
+#: code:addons/sale_service_order/wizard/sale_service_delivery_wizards.py:0
+msgid "A signed service delivery can't be cancelled."
+msgstr "Un remito de servicio firmado no se puede anular."
+
+#. module: sale_service_order
+#: model:ir.model.fields,help:sale_service_order.field_res_company__service_unbilled_alert_months
+#: model:ir.model.fields,help:sale_service_order.field_res_config_settings__service_unbilled_alert_months
+msgid ""
+"A valid service order without invoices for this many months raises an alert."
+" Zero disables it."
+msgstr "Una orden de servicio vigente sin facturas durante esta cantidad de meses genera una alerta. Cero la desactiva."
+
+#. module: sale_service_order
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_order__expansion_percent_accepted
+msgid "Accepts expansion (%)"
+msgstr "Acepta ampliación (%)"
+
+#. module: sale_service_order
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_order__extension_months_accepted
+msgid "Accepts extension (months)"
+msgstr "Acepta prórroga (meses)"
+
+#. module: sale_service_order
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_order_traffic_wizard__action
+msgid "Action"
+msgstr "Acción"
+
+#. module: sale_service_order
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_delivery__message_needaction
+msgid "Action Needed"
+msgstr "Acción requerida"
+
+#. module: sale_service_order
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_order_type__active
+msgid "Active"
+msgstr "Activo"
+
+#. module: sale_service_order
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_delivery__activity_ids
+msgid "Activities"
+msgstr "Actividades"
+
+#. module: sale_service_order
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_delivery__activity_exception_decoration
+msgid "Activity Exception Decoration"
+msgstr "Decoración de excepción de actividad"
+
+#. module: sale_service_order
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_delivery__activity_state
+msgid "Activity State"
+msgstr "Estado de la actividad"
+
+#. module: sale_service_order
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_delivery__activity_type_icon
+msgid "Activity Type Icon"
+msgstr "Ícono del tipo de actividad"
+
+#. module: sale_service_order
+#: model:ir.model.fields.selection,name:sale_service_order.selection__sale_service_order_amend_wizard__operation__add
+msgid "Add an item"
+msgstr "Agregar un renglón"
+
+#. module: sale_service_order
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_order_amend_wizard__addendum_ref
+msgid "Addendum reference"
+msgstr "Referencia de la adenda"
+
+#. module: sale_service_order
+#. odoo-python
+#: code:addons/sale_service_order/wizard/sale_service_order_amend_wizard.py:0
+msgid "Addendum: %s"
+msgstr "Adenda: %s"
+
+#. module: sale_service_order
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_order__administrative_act
+msgid "Administrative act"
+msgstr "Acto administrativo"
+
+#. module: sale_service_order
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_order_alert__alert
+msgid "Alert"
+msgstr "Alerta"
+
+#. module: sale_service_order
+#: model:ir.model.fields,field_description:sale_service_order.field_res_company__service_unbilled_alert_months
+#: model:ir.model.fields,field_description:sale_service_order.field_res_config_settings__service_unbilled_alert_months
+msgid "Alert after months without invoices"
+msgstr "Alertar después de meses sin facturas"
+
+#. module: sale_service_order
+#: model_terms:ir.ui.view,arch_db:sale_service_order.sale_service_order_amend_wizard_view_form
+#: model_terms:ir.ui.view,arch_db:sale_service_order.view_order_form_service_order
+msgid "Amend"
+msgstr "Modificar"
+
+#. module: sale_service_order
+#: model:ir.model,name:sale_service_order.model_sale_service_order_amend_wizard
+msgid "Amend a service order"
+msgstr "Modificar una orden de servicio"
+
+#. module: sale_service_order
+#: model:res.groups,name:sale_service_order.group_service_order_amend
+msgid "Amend invoiced service orders"
+msgstr "Modificar órdenes de servicio facturadas"
+
+#. module: sale_service_order
+#. odoo-python
+#: code:addons/sale_service_order/models/sale_order_lock.py:0
+msgid "Amend service order"
+msgstr "Modificar orden de servicio"
+
+#. module: sale_service_order
+#: model_terms:ir.ui.view,arch_db:sale_service_order.sale_service_order_amend_wizard_view_form
+msgid ""
+"Amendments of an invoiced order. The total can't go below what was already "
+"invoiced."
+msgstr "Modificaciones de una orden facturada. El total no puede quedar por debajo de lo ya facturado."
+
+#. module: sale_service_order
+#: model:sale.service.order.type,description:sale_service_order.service_order_type_redetermination
+msgid ""
+"Amount adjustment of a valid contract. It doesn't change the original order,"
+" has no service deliveries and is invoiced apart."
+msgstr "Ajuste de importe de un contrato vigente. No modifica la orden original, no lleva remitos de servicio y se factura aparte."
+
+#. module: sale_service_order
+#: model:ir.model.fields,help:sale_service_order.field_sale_service_period_outside_wizard__outside_amount
+msgid ""
+"Amount already invoiced for EACH selected period outside the order. Zero "
+"removes the mark."
+msgstr "Importe ya facturado fuera de la orden para CADA período seleccionado. Cero quita la marca."
+
+#. module: sale_service_order
+#: model:ir.model.fields,help:sale_service_order.field_sale_service_order_period__outside_amount
+msgid ""
+"Amount already invoiced for the period outside the order (by hand, before "
+"loading it). It counts for the caps."
+msgstr "Importe ya facturado para el período fuera de la orden (a mano, antes de cargarla). Cuenta para los topes."
+
+#. module: sale_service_order
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_order_invoice_wizard_line__amount
+msgid "Amount to invoice"
+msgstr "Importe a facturar"
+
+#. module: sale_service_order
+#: model:ir.model.constraint,message:sale_service_order.constraint_sale_service_order_period_line_date_uniq
+msgid "An item can't have two periods starting the same day."
+msgstr "Un renglón no puede tener dos períodos que empiecen el mismo día."
+
+#. module: sale_service_order
+#. odoo-python
+#: code:addons/sale_service_order/models/sale_order.py:0
+msgid "An order can't be turned into a service order or back."
+msgstr "Una orden no se puede convertir en orden de servicio ni al revés."
+
+#. module: sale_service_order
+#: model:ir.model.fields,help:sale_service_order.field_product_product__service_business_line_id
+#: model:ir.model.fields,help:sale_service_order.field_product_template__service_business_line_id
+msgid ""
+"Analytic sub-plan of the cost center plan where this service belongs (e.g. "
+"Limpieza Integral). Service orders of this service find or create the cost "
+"center of the customer in it."
+msgstr "Subplan analítico del plan de centros de costos al que pertenece este servicio (por ejemplo, Limpieza Integral). Las órdenes de servicio de este servicio buscan o crean ahí el centro de costos del cliente."
+
+#. module: sale_service_order
+#: model:ir.model.fields,help:sale_service_order.field_sale_service_order_amend_wizard__new_price
+msgid ""
+"Applies to the periods without invoices; the invoiced ones keep their "
+"amount."
+msgstr "Se aplica a los períodos sin facturas; los facturados conservan su importe."
+
+#. module: sale_service_order
+#: model_terms:ir.ui.view,arch_db:sale_service_order.view_order_form_service_order
+msgid "Apply texts to all lines"
+msgstr "Aplicar textos a todas las líneas"
+
+#. module: sale_service_order
+#: model_terms:ir.ui.view,arch_db:sale_service_order.sale_service_order_type_view_form
+#: model_terms:ir.ui.view,arch_db:sale_service_order.sale_service_order_type_view_search
+msgid "Archived"
+msgstr "Archivado"
+
+#. module: sale_service_order
+#. odoo-python
+#: code:addons/sale_service_order/wizard/sale_service_delivery_wizards.py:0
+msgid "Attach the signed service delivery."
+msgstr "Adjunte el remito de servicio firmado."
+
+#. module: sale_service_order
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_delivery__message_attachment_count
+msgid "Attachment Count"
+msgstr "Cantidad de adjuntos"
+
+#. module: sale_service_order
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_delivery_sign_wizard__attachment_name
+msgid "Attachment Name"
+msgstr "Nombre del adjunto"
+
+#. module: sale_service_order
+#: model:res.groups,name:sale_service_order.group_service_order_discount
+msgid "Authorize discounts"
+msgstr "Autorizar descuentos"
+
+#. module: sale_service_order
+#: model:ir.model.fields.selection,name:sale_service_order.selection__sale_service_order_traffic_wizard__action__automatic
+msgid "Back to the automatic color"
+msgstr "Volver al color automático"
+
+#. module: sale_service_order
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_order_invoice_wizard_line__balance
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_order_period__balance
+msgid "Balance"
+msgstr "Saldo"
+
+#. module: sale_service_order
+#: model:ir.model.fields,help:sale_service_order.field_sale_order__service_discount_amount
+msgid "Balance left in past periods that were invoiced below their amount."
+msgstr "Saldo que quedó en períodos pasados facturados por debajo de su importe."
+
+#. module: sale_service_order
+#: model_terms:ir.ui.view,arch_db:sale_service_order.sale_service_order_type_view_form
+msgid "Behavior"
+msgstr "Comportamiento"
+
+#. module: sale_service_order
+#: model:ir.model.fields,help:sale_service_order.field_sale_order__notify_partner_ids
+msgid "Besides the salesperson, these contacts receive the expiration alerts."
+msgstr "Además del responsable, estos contactos reciben las alertas de vencimiento."
+
+#. module: sale_service_order
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_order__billing_periodicity
+msgid "Billing periodicity"
+msgstr "Periodicidad de facturación"
+
+#. module: sale_service_order
+#: model:ir.model.fields.selection,name:sale_service_order.selection__sale_order__billing_periodicity__2
+msgid "Bimonthly"
+msgstr "Bimestral"
+
+#. module: sale_service_order
+#: model:ir.model.fields,field_description:sale_service_order.field_res_company__service_block_invoice_without_signature
+#: model:ir.model.fields,field_description:sale_service_order.field_res_config_settings__service_block_invoice_without_signature
+msgid "Block invoicing without conformity"
+msgstr "Bloquear la facturación sin conformidad"
+
+#. module: sale_service_order
+#: model:ir.model.fields,field_description:sale_service_order.field_product_product__service_business_line_id
+#: model:ir.model.fields,field_description:sale_service_order.field_product_template__service_business_line_id
+msgid "Business line"
+msgstr "Línea de negocio"
+
+#. module: sale_service_order
+#: model:ir.model.fields,help:sale_service_order.field_sale_service_delivery__date
+msgid ""
+"By default the last day of the current month. The period is the month of the"
+" date, clipped by the validity of the order."
+msgstr "Por defecto, el último día del mes en curso. El período es el mes de la fecha, recortado por la vigencia de la orden."
+
+#. module: sale_service_order
+#: model:ir.model.fields,help:sale_service_order.field_sale_service_order_period__months
+msgid "Calendar months of the validity covered by the period."
+msgstr "Meses calendario de la vigencia que cubre el período."
+
+#. module: sale_service_order
+#: model_terms:ir.ui.view,arch_db:sale_service_order.sale_service_delivery_generate_wizard_view_form
+#: model_terms:ir.ui.view,arch_db:sale_service_order.sale_service_delivery_sign_wizard_view_form
+#: model_terms:ir.ui.view,arch_db:sale_service_order.sale_service_delivery_view_form
+#: model_terms:ir.ui.view,arch_db:sale_service_order.sale_service_order_amend_wizard_view_form
+#: model_terms:ir.ui.view,arch_db:sale_service_order.sale_service_order_close_wizard_view_form
+#: model_terms:ir.ui.view,arch_db:sale_service_order.sale_service_order_invoice_wizard_view_form
+#: model_terms:ir.ui.view,arch_db:sale_service_order.sale_service_order_traffic_wizard_view_form
+#: model_terms:ir.ui.view,arch_db:sale_service_order.sale_service_period_outside_wizard_view_form
+msgid "Cancel"
+msgstr "Cancelar"
+
+#. module: sale_service_order
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_delivery__cancel_reason
+msgid "Cancel Reason"
+msgstr "Motivo de anulación"
+
+#. module: sale_service_order
+#: model:ir.model,name:sale_service_order.model_sale_service_delivery_cancel_wizard
+msgid "Cancel a service delivery"
+msgstr "Anular un remito de servicio"
+
+#. module: sale_service_order
+#. odoo-python
+#: code:addons/sale_service_order/models/sale_service_delivery.py:0
+#: model_terms:ir.ui.view,arch_db:sale_service_order.sale_service_delivery_cancel_wizard_view_form
+msgid "Cancel service delivery"
+msgstr "Anular remito de servicio"
+
+#. module: sale_service_order
+#: model_terms:ir.ui.view,arch_db:sale_service_order.sale_service_delivery_view_form
+msgid "Cancellation"
+msgstr "Anulación"
+
+#. module: sale_service_order
+#: model:ir.model.fields.selection,name:sale_service_order.selection__sale_service_delivery__state__cancel
+#: model_terms:ir.ui.view,arch_db:sale_service_order.sale_service_delivery_view_search
+msgid "Cancelled"
+msgstr "Anulado"
+
+#. module: sale_service_order
+#: model:ir.model.fields.selection,name:sale_service_order.selection__sale_service_order_amend_wizard__operation__price
+msgid "Change the monthly price of an item"
+msgstr "Cambiar el precio mensual de un renglón"
+
+#. module: sale_service_order
+#: model:ir.model,name:sale_service_order.model_sale_service_order_traffic_wizard
+msgid "Change the traffic light of a service order"
+msgstr "Cambiar el semáforo de una orden de servicio"
+
+#. module: sale_service_order
+#: model:res.groups,name:sale_service_order.group_service_order_dates
+msgid "Change validity dates"
+msgstr "Cambiar las fechas de vigencia"
+
+#. module: sale_service_order
+#. odoo-python
+#: code:addons/sale_service_order/wizard/sale_service_order_traffic_wizard.py:0
+msgid "Choose the color."
+msgstr "Elija el color."
+
+#. module: sale_service_order
+#. odoo-python
+#: code:addons/sale_service_order/wizard/sale_service_order_amend_wizard.py:0
+msgid "Choose the item."
+msgstr "Elija el renglón."
+
+#. module: sale_service_order
+#: model_terms:ir.ui.view,arch_db:sale_service_order.sale_service_order_close_wizard_view_form
+msgid "Close"
+msgstr "Cerrar"
+
+#. module: sale_service_order
+#: model:ir.model,name:sale_service_order.model_sale_service_order_close_wizard
+msgid "Close a service order from a period"
+msgstr "Cerrar una orden de servicio desde un período"
+
+#. module: sale_service_order
+#: model:res.groups,name:sale_service_order.group_service_order_close
+msgid "Close an order from a period"
+msgstr "Cerrar una orden desde un período"
+
+#. module: sale_service_order
+#. odoo-python
+#: code:addons/sale_service_order/models/sale_order.py:0
+#: model_terms:ir.ui.view,arch_db:sale_service_order.view_order_form_service_order
+msgid "Close from a period"
+msgstr "Cerrar desde un período"
+
+#. module: sale_service_order
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_order_close_wizard__period_id
+msgid "Close from the period"
+msgstr "Cerrar desde el período"
+
+#. module: sale_service_order
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_order_period__closed
+#: model:ir.model.fields.selection,name:sale_service_order.selection__sale_service_order_period__state__closed
+msgid "Closed"
+msgstr "Cerrado"
+
+#. module: sale_service_order
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_order__service_closed_from
+#: model_terms:ir.ui.view,arch_db:sale_service_order.view_order_form_service_order
+msgid "Closed from"
+msgstr "Cerrada desde"
+
+#. module: sale_service_order
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_order_type__code
+msgid "Code"
+msgstr "Código"
+
+#. module: sale_service_order
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_order_traffic_wizard__color
+msgid "Color"
+msgstr "Color"
+
+#. module: sale_service_order
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_order_amend_wizard__commercial_partner_id
+msgid "Commercial Entity"
+msgstr "Entidad comercial"
+
+#. module: sale_service_order
+#: model:ir.model,name:sale_service_order.model_res_company
+msgid "Companies"
+msgstr "Empresas"
+
+#. module: sale_service_order
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_delivery__company_id
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_order_alert__company_id
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_order_amend_wizard__company_id
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_order_period__company_id
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_order_type__company_id
+#: model_terms:ir.ui.view,arch_db:sale_service_order.sale_service_order_alert_view_search
+msgid "Company"
+msgstr "Empresa"
+
+#. module: sale_service_order
+#. odoo-python
+#: code:addons/sale_service_order/models/sale_order.py:0
+msgid "Complete %(fields)s before confirming the service order %(order)s."
+msgstr "Complete %(fields)s antes de confirmar la orden de servicio %(order)s."
+
+#. module: sale_service_order
+#. odoo-python
+#: code:addons/sale_service_order/wizard/sale_service_order_amend_wizard.py:0
+msgid "Complete the place of service and the product of the new item."
+msgstr "Complete el lugar de prestación y el producto del renglón nuevo."
+
+#. module: sale_service_order
+#. odoo-python
+#: code:addons/sale_service_order/wizard/sale_service_delivery_wizards.py:0
+msgid "Complete who signed the service delivery and when."
+msgstr "Complete quién firmó el remito de servicio y cuándo."
+
+#. module: sale_service_order
+#: model:ir.model,name:sale_service_order.model_res_config_settings
+msgid "Config Settings"
+msgstr "Ajustes de configuración"
+
+#. module: sale_service_order
+#: model_terms:ir.ui.view,arch_db:sale_service_order.sale_service_order_traffic_wizard_view_form
+#: model_terms:ir.ui.view,arch_db:sale_service_order.sale_service_period_outside_wizard_view_form
+msgid "Confirm"
+msgstr "Confirmar"
+
+#. module: sale_service_order
+#: model_terms:ir.ui.view,arch_db:sale_service_order.view_order_search_service_order
+msgid "Confirmed"
+msgstr "Confirmada"
+
+#. module: sale_service_order
+#: model_terms:ir.ui.view,arch_db:sale_service_order.sale_service_delivery_view_form
+msgid "Conformity"
+msgstr "Conformidad"
+
+#. module: sale_service_order
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_order_invoice_wizard__conformity_warning
+msgid "Conformity Warning"
+msgstr "Advertencia de conformidad"
+
+#. module: sale_service_order
+#. odoo-python
+#: code:addons/sale_service_order/models/sale_service_delivery.py:0
+msgid "Conformity of %(delivery)s (%(place)s, %(period)s): %(state)s."
+msgstr "Conformidad de %(delivery)s (%(place)s, %(period)s): %(state)s."
+
+#. module: sale_service_order
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_delivery__conformity_user_id
+msgid "Conformity registered by"
+msgstr "Conformidad registrada por"
+
+#. module: sale_service_order
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_delivery__conformity_date
+msgid "Conformity registered on"
+msgstr "Conformidad registrada el"
+
+#. module: sale_service_order
+#: model:ir.model.fields,field_description:sale_service_order.field_account_bank_statement_line__service_conformity_warning
+#: model:ir.model.fields,field_description:sale_service_order.field_account_move__service_conformity_warning
+msgid "Conformity warning"
+msgstr "Advertencia de conformidad"
+
+#. module: sale_service_order
+#: model:res.groups,comment:sale_service_order.group_service_order_readonly
+msgid ""
+"Consults service orders, their periods, service deliveries and the "
+"dashboard, without changing them."
+msgstr "Consulta las órdenes de servicio, sus períodos, remitos de servicio y el tablero, sin modificarlos."
+
+#. module: sale_service_order
+#: model:ir.model,name:sale_service_order.model_res_partner
+msgid "Contact"
+msgstr "Contacto"
+
+#. module: sale_service_order
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_order__notify_partner_ids
+msgid "Contacts to notify"
+msgstr "Contactos a avisar"
+
+#. module: sale_service_order
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_order__perfection_date
+msgid "Contract perfection date"
+msgstr "Fecha de perfeccionamiento del contrato"
+
+#. module: sale_service_order
+#: model:res.groups,name:sale_service_order.group_service_order_supervisor
+msgid "Contracts supervisor"
+msgstr "Supervisor de contratos"
+
+#. module: sale_service_order
+#: model_terms:ir.ui.view,arch_db:sale_service_order.res_config_settings_view_form_service_order
+msgid ""
+"Contracts with periods, service deliveries, conformity and capped invoicing,"
+" for this company only."
+msgstr "Contratos con períodos, remitos de servicio, conformidad y facturación con tope, solo para esta empresa."
+
+#. module: sale_service_order
+#: model:ir.model.fields,help:sale_service_order.field_sale_order__invoice_text_default
+msgid ""
+"Copied to each line when it is added. Accepts replacement variables such as "
+"{{periodo}} or {{oc}}."
+msgstr "Se copia a cada línea al agregarla. Admite variables de reemplazo como {{periodo}} o {{oc}}."
+
+#. module: sale_service_order
+#: model:ir.model.fields,help:sale_service_order.field_sale_order__delivery_text_default
+msgid ""
+"Copied to each line when it is added. Accepts replacement variables such as "
+"{{servicio}} or {{periodo}}. Don't use amounts: the service delivery isn't "
+"valued."
+msgstr "Se copia a cada línea al agregarla. Admite variables de reemplazo como {{servicio}} o {{periodo}}. No use montos: el remito de servicio no es valorizado."
+
+#. module: sale_service_order
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_order__cost_center_account_id
+msgid "Cost center"
+msgstr "Centro de costos"
+
+#. module: sale_service_order
+#. odoo-python
+#: code:addons/sale_service_order/models/sale_order_analytic.py:0
+msgid "Cost center %(account)s created for %(customer)s in %(line)s."
+msgstr "Centro de costos %(account)s creado para %(customer)s en %(line)s."
+
+#. module: sale_service_order
+#: model:ir.model.fields,field_description:sale_service_order.field_res_company__service_cost_center_plan_id
+#: model:ir.model.fields,field_description:sale_service_order.field_res_config_settings__service_cost_center_plan_id
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_order__service_cost_center_plan_id
+msgid "Cost center plan"
+msgstr "Plan de centros de costos"
+
+#. module: sale_service_order
+#: model_terms:ir.ui.view,arch_db:sale_service_order.res_config_settings_view_form_service_order
+msgid "Cost centers"
+msgstr "Centros de costos"
+
+#. module: sale_service_order
+#: model_terms:ir.actions.act_window,help:sale_service_order.action_service_orders
+msgid "Create a service order"
+msgstr "Cree una orden de servicio"
+
+#. module: sale_service_order
+#: model:ir.model.fields,field_description:sale_service_order.field_res_company__service_cost_center_auto_create
+#: model:ir.model.fields,field_description:sale_service_order.field_res_config_settings__service_cost_center_auto_create
+msgid "Create cost centers automatically"
+msgstr "Crear centros de costos automáticamente"
+
+#. module: sale_service_order
+#: model_terms:ir.ui.view,arch_db:sale_service_order.sale_service_order_invoice_wizard_view_form
+msgid "Create invoices"
+msgstr "Crear facturas"
+
+#. module: sale_service_order
+#: model:res.groups,name:sale_service_order.group_service_order_create
+msgid "Create service orders"
+msgstr "Crear órdenes de servicio"
+
+#. module: sale_service_order
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_delivery__create_uid
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_delivery_cancel_wizard__create_uid
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_delivery_generate_wizard__create_uid
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_delivery_sign_wizard__create_uid
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_order_amend_wizard__create_uid
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_order_close_wizard__create_uid
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_order_invoice_wizard__create_uid
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_order_invoice_wizard_line__create_uid
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_order_period__create_uid
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_order_traffic_wizard__create_uid
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_order_type__create_uid
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_period_outside_wizard__create_uid
+msgid "Created by"
+msgstr "Creado por"
+
+#. module: sale_service_order
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_delivery__create_date
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_delivery_cancel_wizard__create_date
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_delivery_generate_wizard__create_date
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_delivery_sign_wizard__create_date
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_order_amend_wizard__create_date
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_order_close_wizard__create_date
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_order_invoice_wizard__create_date
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_order_invoice_wizard_line__create_date
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_order_period__create_date
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_order_traffic_wizard__create_date
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_order_type__create_date
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_period_outside_wizard__create_date
+msgid "Created on"
+msgstr "Creado el"
+
+#. module: sale_service_order
+#: model_terms:ir.ui.view,arch_db:sale_service_order.sale_service_delivery_generate_wizard_view_form
+msgid ""
+"Creates the missing draft service deliveries of the month: one per place of "
+"service."
+msgstr "Crea los remitos de servicio en borrador que faltan del mes: uno por lugar de prestación."
+
+#. module: sale_service_order
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_order_amend_wizard__currency_id
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_order_invoice_wizard_line__currency_id
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_order_period__currency_id
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_period_outside_wizard__currency_id
+msgid "Currency"
+msgstr "Moneda"
+
+#. module: sale_service_order
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_delivery__partner_id
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_order_period__partner_id
+#: model_terms:ir.ui.view,arch_db:sale_service_order.sale_service_delivery_view_search
+#: model_terms:ir.ui.view,arch_db:sale_service_order.sale_service_order_period_view_search
+msgid "Customer"
+msgstr "Cliente"
+
+#. module: sale_service_order
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_order__service_commercial_partner_id
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_delivery__commercial_partner_id
+msgid "Customer entity"
+msgstr "Entidad del cliente"
+
+#. module: sale_service_order
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_order_invoice_wizard__prd
+msgid "Customer reference (PRD)"
+msgstr "Referencia del cliente (PRD)"
+
+#. module: sale_service_order
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_order_line__service_cut
+msgid "Cut"
+msgstr "Cortado"
+
+#. module: sale_service_order
+#: model:ir.ui.menu,name:sale_service_order.menu_service_order_dashboard
+msgid "Dashboard"
+msgstr "Tablero"
+
+#. module: sale_service_order
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_delivery__date
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_delivery_generate_wizard__date
+#: model_terms:ir.ui.view,arch_db:sale_service_order.sale_service_delivery_view_search
+msgid "Date"
+msgstr "Fecha"
+
+#. module: sale_service_order
+#: model:ir.model.fields,help:sale_service_order.field_sale_service_delivery_generate_wizard__date
+msgid "Date of the service deliveries; the period is its month."
+msgstr "Fecha de los remitos de servicio; el período es su mes."
+
+#. module: sale_service_order
+#: model_terms:ir.ui.view,arch_db:sale_service_order.res_config_settings_view_form_service_order
+msgid "Days left to the end of a service order for each color."
+msgstr "Días hasta el fin de una orden de servicio para cada color."
+
+#. module: sale_service_order
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_order__service_days_to_end
+msgid "Days to end"
+msgstr "Días para el fin"
+
+#. module: sale_service_order
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_order__invoice_text_default
+msgid "Default invoice text"
+msgstr "Texto de factura por defecto"
+
+#. module: sale_service_order
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_order__delivery_text_default
+msgid "Default service delivery text"
+msgstr "Texto de remito de servicio por defecto"
+
+#. module: sale_service_order
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_order_period__outside_delivered
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_period_outside_wizard__outside_delivered
+msgid "Delivered outside the order"
+msgstr "Remitido fuera de la orden"
+
+#. module: sale_service_order
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_delivery_cancel_wizard__delivery_id
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_delivery_sign_wizard__delivery_id
+msgid "Delivery"
+msgstr "Entrega"
+
+#. module: sale_service_order
+#: model:ir.model.fields,help:sale_service_order.field_sale_order_line__service_location_id
+#: model:ir.model.fields,help:sale_service_order.field_sale_service_order_invoice_wizard_line__service_location_id
+#: model:ir.model.fields,help:sale_service_order.field_sale_service_order_period__service_location_id
+msgid ""
+"Delivery address of the customer where the service is rendered. A place can "
+"have several items."
+msgstr "Dirección de entrega del cliente donde se presta el servicio. Un lugar puede tener varios renglones."
+
+#. module: sale_service_order
+#: model:ir.model.fields,help:sale_service_order.field_sale_service_delivery__description
+msgid ""
+"Delivery texts of the items, with the variables replaced. Editable: changes "
+"here don't modify the defaults of the order."
+msgstr "Textos de remito de los renglones, con las variables reemplazadas. Editable: los cambios acá no modifican los textos por defecto de la orden."
+
+#. module: sale_service_order
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_delivery__description
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_order_type__description
+#: model_terms:ir.ui.view,arch_db:sale_service_order.report_service_delivery_document
+#: model_terms:ir.ui.view,arch_db:sale_service_order.sale_service_delivery_view_form
+msgid "Description"
+msgstr "Descripción"
+
+#. module: sale_service_order
+#: model_terms:ir.ui.view,arch_db:sale_service_order.sale_service_delivery_cancel_wizard_view_form
+msgid "Discard"
+msgstr "Descartar"
+
+#. module: sale_service_order
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_order__service_discount_amount
+msgid "Discounts"
+msgstr "Descuentos"
+
+#. module: sale_service_order
+#: model:ir.model.fields,field_description:sale_service_order.field_account_move__display_name
+#: model:ir.model.fields,field_description:sale_service_order.field_account_move_line__display_name
+#: model:ir.model.fields,field_description:sale_service_order.field_product_template__display_name
+#: model:ir.model.fields,field_description:sale_service_order.field_res_company__display_name
+#: model:ir.model.fields,field_description:sale_service_order.field_res_config_settings__display_name
+#: model:ir.model.fields,field_description:sale_service_order.field_res_partner__display_name
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_order__display_name
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_order_line__display_name
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_delivery__display_name
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_delivery_cancel_wizard__display_name
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_delivery_generate_wizard__display_name
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_delivery_sign_wizard__display_name
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_order_alert__display_name
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_order_amend_wizard__display_name
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_order_close_wizard__display_name
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_order_invoice_wizard__display_name
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_order_invoice_wizard_line__display_name
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_order_period__display_name
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_order_traffic_wizard__display_name
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_order_type__display_name
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_period_outside_wizard__display_name
+msgid "Display Name"
+msgstr "Nombre mostrado"
+
+#. module: sale_service_order
+#: model:ir.model.fields.selection,name:sale_service_order.selection__sale_service_delivery__state__draft
+#: model_terms:ir.ui.view,arch_db:sale_service_order.sale_service_delivery_view_search
+#: model_terms:ir.ui.view,arch_db:sale_service_order.view_order_search_service_order
+msgid "Draft"
+msgstr "Borrador"
+
+#. module: sale_service_order
+#. odoo-python
+#: code:addons/sale_service_order/models/sale_service_delivery.py:0
+msgid "Draft service delivery"
+msgstr "Remito de servicio en borrador"
+
+#. module: sale_service_order
+#: model:ir.model.fields,help:sale_service_order.field_sale_service_order_close_wizard__reason
+msgid "E.g. the final order 103-4509-OC26 starts in this month."
+msgstr "Por ejemplo, la orden definitiva 103-4509-OC26 empieza este mes."
+
+#. module: sale_service_order
+#: model:ir.model.fields,help:sale_service_order.field_sale_service_delivery_cancel_wizard__reason
+msgid "E.g. the form was torn while printing."
+msgstr "Por ejemplo, el formulario se rompió al imprimir."
+
+#. module: sale_service_order
+#: model:ir.model.fields,help:sale_service_order.field_sale_service_order_traffic_wizard__reason
+msgid "E.g. the tender was lost."
+msgstr "Por ejemplo, se perdió la licitación."
+
+#. module: sale_service_order
+#: model_terms:ir.ui.view,arch_db:sale_service_order.res_config_settings_view_form_service_order
+msgid "Each place of service gets a consumption location under this one."
+msgstr "Cada lugar de prestación tiene una ubicación de consumo bajo esta."
+
+#. module: sale_service_order
+#: model:ir.model.fields,help:sale_service_order.field_sale_order__service_requires_delivery
+#: model:ir.model.fields,help:sale_service_order.field_sale_service_order_period__requires_delivery
+#: model:ir.model.fields,help:sale_service_order.field_sale_service_order_type__requires_delivery
+msgid ""
+"Each place of service needs a service delivery per period, and the period "
+"needs its signed conformity. Redeterminations don't."
+msgstr "Cada lugar de prestación necesita un remito de servicio por período, y el período necesita su conformidad firmada. Las redeterminaciones no."
+
+#. module: sale_service_order
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_order__service_progress_time
+msgid "Elapsed (%)"
+msgstr "Transcurrido (%)"
+
+#. module: sale_service_order
+#: model:ir.model.fields,help:sale_service_order.field_sale_order__service_progress_time
+msgid ""
+"Elapsed time of the validity. Well below the invoiced percentage means late "
+"invoicing; close to 100% invoiced means the order is reaching its cap."
+msgstr "Tiempo transcurrido de la vigencia. Muy por debajo del porcentaje facturado indica facturación atrasada; cerca del 100 % facturado indica que la orden llega a su tope."
+
+#. module: sale_service_order
+#: model:ir.model.fields,help:sale_service_order.field_res_company__service_order_enabled
+#: model:ir.model.fields,help:sale_service_order.field_res_config_settings__service_order_enabled
+msgid ""
+"Enables service orders (contracts with periods, service deliveries and "
+"capped invoicing) for this company."
+msgstr "Habilita las órdenes de servicio (contratos con períodos, remitos de servicio y facturación con tope) para esta empresa."
+
+#. module: sale_service_order
+#. odoo-python
+#: code:addons/sale_service_order/models/sale_order.py:0
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_order__service_end_date
+#: model_terms:ir.ui.view,arch_db:sale_service_order.view_order_search_service_order
+msgid "End"
+msgstr "Fin"
+
+#. module: sale_service_order
+#. odoo-python
+#: code:addons/sale_service_order/models/sale_order.py:0
+msgid "Every line of the service order %(order)s needs its place of service."
+msgstr "Cada línea de la orden de servicio %(order)s necesita su lugar de prestación."
+
+#. module: sale_service_order
+#. odoo-python
+#: code:addons/sale_service_order/wizard/sale_service_delivery_wizards.py:0
+msgid ""
+"Every place of service already has its service delivery for that month."
+msgstr "Cada lugar de prestación ya tiene su remito de servicio para ese mes."
+
+#. module: sale_service_order
+#: model:ir.model.fields,help:sale_service_order.field_sale_order__traffic_light
+msgid ""
+"Expiration of the order: green with more days left than the yellow "
+"threshold, yellow and red below their thresholds, expired (bordeaux) when it"
+" ended without renewal. Renewed and not renewed orders, and "
+"redeterminations, aren't followed. Refreshed every day."
+msgstr "Vencimiento de la orden: verde con más días que el umbral de amarillo, amarillo y rojo por debajo de sus umbrales, vencida (bordó) cuando terminó sin renovarse. Las órdenes renovadas o no renovadas, y las redeterminaciones, no se siguen. Se actualiza todos los días."
+
+#. module: sale_service_order
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_order_type__uses_traffic_light
+#: model_terms:ir.ui.view,arch_db:sale_service_order.res_config_settings_view_form_service_order
+msgid "Expiration traffic light"
+msgstr "Semáforo de vencimiento"
+
+#. module: sale_service_order
+#: model:ir.model.fields.selection,name:sale_service_order.selection__sale_order__traffic_light__expired
+#: model:ir.model.fields.selection,name:sale_service_order.selection__sale_order__traffic_light_manual__expired
+#: model:ir.model.fields.selection,name:sale_service_order.selection__sale_order__traffic_light_notified__expired
+#: model:ir.model.fields.selection,name:sale_service_order.selection__sale_service_order_traffic_wizard__color__expired
+#: model_terms:ir.ui.view,arch_db:sale_service_order.view_order_search_service_order
+msgid "Expired"
+msgstr "Vencida"
+
+#. module: sale_service_order
+#: model:ir.model.fields.selection,name:sale_service_order.selection__sale_service_order_alert__alert__traffic_expired
+msgid "Expired orders without renewal"
+msgstr "Órdenes vencidas sin renovar"
+
+#. module: sale_service_order
+#: model:sale.service.order.type,name:sale_service_order.service_order_type_extension
+msgid "Extension"
+msgstr "Prórroga"
+
+#. module: sale_service_order
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_order__file_ref
+msgid "File number"
+msgstr "N° de expediente"
+
+#. module: sale_service_order
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_delivery__message_follower_ids
+msgid "Followers"
+msgstr "Seguidores"
+
+#. module: sale_service_order
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_delivery__message_partner_ids
+msgid "Followers (Partners)"
+msgstr "Seguidores (contactos)"
+
+#. module: sale_service_order
+#: model:ir.model.fields,help:sale_service_order.field_sale_service_delivery__activity_type_icon
+msgid "Font awesome icon e.g. fa-tasks"
+msgstr "Ícono de Font Awesome, por ejemplo fa-tasks"
+
+#. module: sale_service_order
+#: model_terms:ir.ui.view,arch_db:sale_service_order.sale_service_period_outside_wizard_view_form
+msgid ""
+"For periods invoiced or delivered before loading the order. What is marked "
+"isn't requested again, and the amount counts for the caps."
+msgstr "Para períodos facturados o remitidos antes de cargar la orden. Lo marcado no se vuelve a pedir, y el importe cuenta para los topes."
+
+#. module: sale_service_order
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_order_amend_wizard__effective_date
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_order_invoice_wizard_line__date_from
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_order_period__date_from
+msgid "From"
+msgstr "Desde"
+
+#. module: sale_service_order
+#: model_terms:ir.ui.view,arch_db:sale_service_order.view_account_invoice_filter_service_order
+msgid "From service orders"
+msgstr "De órdenes de servicio"
+
+#. module: sale_service_order
+#: model_terms:ir.ui.view,arch_db:sale_service_order.sale_service_delivery_generate_wizard_view_form
+msgid "Generate"
+msgstr "Generar"
+
+#. module: sale_service_order
+#. odoo-python
+#: code:addons/sale_service_order/models/sale_order.py:0
+#: model:ir.actions.act_window,name:sale_service_order.action_service_delivery_generate_wizard
+#: model:ir.model,name:sale_service_order.model_sale_service_delivery_generate_wizard
+#: model:ir.ui.menu,name:sale_service_order.menu_service_delivery_generate
+#: model_terms:ir.ui.view,arch_db:sale_service_order.view_order_form_service_order
+msgid "Generate service deliveries"
+msgstr "Generar remitos de servicio"
+
+#. module: sale_service_order
+#: model_terms:ir.actions.act_window,help:sale_service_order.action_service_deliveries
+msgid ""
+"Generate them from the service orders: one per place of service and month."
+msgstr "Genérelos desde las órdenes de servicio: uno por lugar de prestación y mes."
+
+#. module: sale_service_order
+#: model:ir.model.fields.selection,name:sale_service_order.selection__sale_order__traffic_light__green
+#: model:ir.model.fields.selection,name:sale_service_order.selection__sale_order__traffic_light_manual__green
+#: model:ir.model.fields.selection,name:sale_service_order.selection__sale_order__traffic_light_notified__green
+#: model:ir.model.fields.selection,name:sale_service_order.selection__sale_service_order_traffic_wizard__color__green
+#: model_terms:ir.ui.view,arch_db:sale_service_order.view_order_search_service_order
+msgid "Green"
+msgstr "Verde"
+
+#. module: sale_service_order
+#: model:ir.model.fields.selection,name:sale_service_order.selection__sale_order__billing_periodicity__6
+msgid "Half-yearly"
+msgstr "Semestral"
+
+#. module: sale_service_order
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_delivery__has_message
+msgid "Has Message"
+msgstr "Tiene mensaje"
+
+#. module: sale_service_order
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_order__service_has_invoices
+msgid "Has invoices"
+msgstr "Tiene facturas"
+
+#. module: sale_service_order
+#: model:ir.model.fields,field_description:sale_service_order.field_account_move__id
+#: model:ir.model.fields,field_description:sale_service_order.field_account_move_line__id
+#: model:ir.model.fields,field_description:sale_service_order.field_product_template__id
+#: model:ir.model.fields,field_description:sale_service_order.field_res_company__id
+#: model:ir.model.fields,field_description:sale_service_order.field_res_config_settings__id
+#: model:ir.model.fields,field_description:sale_service_order.field_res_partner__id
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_order__id
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_order_line__id
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_delivery__id
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_delivery_cancel_wizard__id
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_delivery_generate_wizard__id
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_delivery_sign_wizard__id
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_order_alert__id
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_order_amend_wizard__id
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_order_close_wizard__id
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_order_invoice_wizard__id
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_order_invoice_wizard_line__id
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_order_period__id
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_order_traffic_wizard__id
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_order_type__id
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_period_outside_wizard__id
+msgid "ID"
+msgstr "ID"
+
+#. module: sale_service_order
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_delivery__activity_exception_icon
+msgid "Icon"
+msgstr "Ícono"
+
+#. module: sale_service_order
+#: model:ir.model.fields,help:sale_service_order.field_sale_service_delivery__activity_exception_icon
+msgid "Icon to indicate an exception activity."
+msgstr "Ícono para indicar una actividad de excepción."
+
+#. module: sale_service_order
+#: model:ir.model.fields,help:sale_service_order.field_sale_service_delivery__message_needaction
+msgid "If checked, new messages require your attention."
+msgstr "Si está marcado, hay mensajes nuevos que requieren su atención."
+
+#. module: sale_service_order
+#: model:ir.model.fields,help:sale_service_order.field_sale_service_delivery__message_has_error
+#: model:ir.model.fields,help:sale_service_order.field_sale_service_delivery__message_has_sms_error
+msgid "If checked, some messages have a delivery error."
+msgstr "Si está marcado, algunos mensajes tienen un error de entrega."
+
+#. module: sale_service_order
+#: model:ir.model.fields,help:sale_service_order.field_account_bank_statement_line__service_order_hint
+#: model:ir.model.fields,help:sale_service_order.field_account_move__service_order_hint
+msgid ""
+"Informative: the customer has a valid service order for a product of this "
+"invoice, which is invoiced without going through the order."
+msgstr "Informativo: el cliente tiene una orden de servicio vigente para un producto de esta factura, que se factura sin pasar por la orden."
+
+#. module: sale_service_order
+#: model:ir.model.fields,help:sale_service_order.field_sale_service_order_type__invoice_separately
+msgid ""
+"Informative: the order adjusts the amount of another contract and is "
+"invoiced on its own invoices, apart from the contract it adjusts."
+msgstr "Informativo: la orden ajusta el importe de otro contrato y se factura en sus propias facturas, aparte del contrato que ajusta."
+
+#. module: sale_service_order
+#: model:sale.service.order.type,description:sale_service_order.service_order_type_traditional
+msgid "Initial contract, awarded by a tender."
+msgstr "Contrato inicial, adjudicado en una licitación."
+
+#. module: sale_service_order
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_order_invoice_wizard_line__to_invoice
+#: model_terms:ir.ui.view,arch_db:sale_service_order.sale_service_order_period_view_list
+msgid "Invoice"
+msgstr "Facturar"
+
+#. module: sale_service_order
+#: model_terms:ir.ui.view,arch_db:sale_service_order.view_order_form_service_order
+msgid "Invoice address"
+msgstr "Dirección de facturación"
+
+#. module: sale_service_order
+#: model:res.groups,name:sale_service_order.group_service_order_complement
+msgid "Invoice complements of invoiced periods"
+msgstr "Facturar complementos de períodos facturados"
+
+#. module: sale_service_order
+#. odoo-python
+#: code:addons/sale_service_order/models/account_move.py:0
+msgid "Invoice created without signed conformity of every place of service:"
+msgstr "Factura creada sin conformidad firmada de todos los lugares de prestación:"
+
+#. module: sale_service_order
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_order_period__invoice_line_ids
+msgid "Invoice lines"
+msgstr "Líneas de factura"
+
+#. module: sale_service_order
+#. odoo-python
+#: code:addons/sale_service_order/models/sale_service_order_period.py:0
+#: model_terms:ir.ui.view,arch_db:sale_service_order.view_order_form_service_order
+msgid "Invoice periods"
+msgstr "Facturar períodos"
+
+#. module: sale_service_order
+#: model:ir.model,name:sale_service_order.model_sale_service_order_invoice_wizard
+msgid "Invoice periods of service orders"
+msgstr "Facturar períodos de órdenes de servicio"
+
+#. module: sale_service_order
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_period_outside_wizard__outside_reference
+msgid "Invoice reference"
+msgstr "Referencia de la factura"
+
+#. module: sale_service_order
+#: model:res.groups,name:sale_service_order.group_service_order_invoice
+msgid "Invoice service orders"
+msgstr "Facturar órdenes de servicio"
+
+#. module: sale_service_order
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_order_line__invoice_text
+msgid "Invoice text"
+msgstr "Texto de factura"
+
+#. module: sale_service_order
+#: model:res.groups,name:sale_service_order.group_service_order_skip_conformity
+msgid "Invoice without conformity when it is blocked"
+msgstr "Facturar sin conformidad cuando está bloqueado"
+
+#. module: sale_service_order
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_order__service_invoiced_amount
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_order_period__invoiced_amount
+msgid "Invoiced"
+msgstr "Facturado"
+
+#. module: sale_service_order
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_order__service_progress_invoiced
+msgid "Invoiced (%)"
+msgstr "Facturado (%)"
+
+#. module: sale_service_order
+#: model:ir.model.fields,help:sale_service_order.field_sale_order__service_progress_invoiced
+msgid "Invoiced amount over the total of the order."
+msgstr "Importe facturado sobre el total de la orden."
+
+#. module: sale_service_order
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_order_period__outside_amount
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_period_outside_wizard__outside_amount
+#: model:ir.model.fields.selection,name:sale_service_order.selection__sale_service_order_period__state__invoiced_outside
+msgid "Invoiced outside the order"
+msgstr "Facturado fuera de la orden"
+
+#. module: sale_service_order
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_order_type__invoice_separately
+msgid "Invoiced separately"
+msgstr "Se factura aparte"
+
+#. module: sale_service_order
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_order_period__invoice_ids
+msgid "Invoices"
+msgstr "Facturas"
+
+#. module: sale_service_order
+#: model:res.groups,comment:sale_service_order.group_service_order_invoice
+msgid ""
+"Invoices periods of service orders, from the order or in batch from "
+"Accounting."
+msgstr "Factura períodos de órdenes de servicio, desde la orden o en lote desde Contabilidad."
+
+#. module: sale_service_order
+#: model:ir.model.fields.selection,name:sale_service_order.selection__sale_service_order_alert__alert__conformity_warning
+msgid "Invoices with conformity warning"
+msgstr "Facturas con advertencia de conformidad"
+
+#. module: sale_service_order
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_delivery__message_is_follower
+msgid "Is Follower"
+msgstr "Es seguidor"
+
+#. module: sale_service_order
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_order__is_service_order
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_order_line__is_service_order
+msgid "Is a service order"
+msgstr "Es una orden de servicio"
+
+#. module: sale_service_order
+#: model_terms:ir.ui.view,arch_db:sale_service_order.sale_service_delivery_view_form
+msgid "Issue"
+msgstr "Emitir"
+
+#. module: sale_service_order
+#. odoo-python
+#: code:addons/sale_service_order/models/sale_service_delivery.py:0
+msgid "Issue the service delivery before printing it."
+msgstr "Emita el remito de servicio antes de imprimirlo."
+
+#. module: sale_service_order
+#. odoo-python
+#: code:addons/sale_service_order/models/sale_service_delivery.py:0
+#: code:addons/sale_service_order/wizard/sale_service_delivery_wizards.py:0
+msgid "Issue the service delivery before registering its conformity."
+msgstr "Emita el remito de servicio antes de registrar su conformidad."
+
+#. module: sale_service_order
+#: model:ir.model.fields.selection,name:sale_service_order.selection__sale_service_delivery__state__issued
+msgid "Issued"
+msgstr "Emitido"
+
+#. module: sale_service_order
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_order_line__service_item_number
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_order_amend_wizard__line_id
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_order_period__order_line_id
+#: model_terms:ir.ui.view,arch_db:sale_service_order.sale_service_delivery_view_form
+#: model_terms:ir.ui.view,arch_db:sale_service_order.sale_service_order_invoice_wizard_view_form
+#: model_terms:ir.ui.view,arch_db:sale_service_order.sale_service_order_period_view_list
+#: model_terms:ir.ui.view,arch_db:sale_service_order.view_order_form_service_order
+msgid "Item"
+msgstr "Renglón"
+
+#. module: sale_service_order
+#. odoo-python
+#: code:addons/sale_service_order/models/sale_service_order_period.py:0
+msgid "Item %s"
+msgstr "Renglón %s"
+
+#. module: sale_service_order
+#: model:ir.model.fields,help:sale_service_order.field_sale_order_line__service_item_number
+#: model:ir.model.fields,help:sale_service_order.field_sale_service_order_invoice_wizard_line__service_item_number
+#: model:ir.model.fields,help:sale_service_order.field_sale_service_order_period__service_item_number
+msgid "Item (renglón) of the customer's purchase order."
+msgstr "Renglón de la orden de compra del cliente."
+
+#. module: sale_service_order
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_order_amend_wizard__add_item_number
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_order_invoice_wizard_line__service_item_number
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_order_period__service_item_number
+msgid "Item number"
+msgstr "N° de renglón"
+
+#. module: sale_service_order
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_delivery__order_line_ids
+#: model_terms:ir.ui.view,arch_db:sale_service_order.sale_service_delivery_view_form
+msgid "Items"
+msgstr "Renglones"
+
+#. module: sale_service_order
+#: model:ir.model.fields,help:sale_service_order.field_sale_service_delivery__order_line_ids
+msgid ""
+"Items of the order for this place of service. They are printed with quantity"
+" 1."
+msgstr "Renglones de la orden para este lugar de prestación. Se imprimen con cantidad 1."
+
+#. module: sale_service_order
+#: model:ir.model,name:sale_service_order.model_account_move
+msgid "Journal Entry"
+msgstr "Asiento contable"
+
+#. module: sale_service_order
+#: model:ir.model,name:sale_service_order.model_account_move_line
+msgid "Journal Item"
+msgstr "Apunte contable"
+
+#. module: sale_service_order
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_delivery__write_uid
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_delivery_cancel_wizard__write_uid
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_delivery_generate_wizard__write_uid
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_delivery_sign_wizard__write_uid
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_order_amend_wizard__write_uid
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_order_close_wizard__write_uid
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_order_invoice_wizard__write_uid
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_order_invoice_wizard_line__write_uid
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_order_period__write_uid
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_order_traffic_wizard__write_uid
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_order_type__write_uid
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_period_outside_wizard__write_uid
+msgid "Last Updated by"
+msgstr "Última actualización por"
+
+#. module: sale_service_order
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_delivery__write_date
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_delivery_cancel_wizard__write_date
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_delivery_generate_wizard__write_date
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_delivery_sign_wizard__write_date
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_order_amend_wizard__write_date
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_order_close_wizard__write_date
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_order_invoice_wizard__write_date
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_order_invoice_wizard_line__write_date
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_order_period__write_date
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_order_traffic_wizard__write_date
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_order_type__write_date
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_period_outside_wizard__write_date
+msgid "Last Updated on"
+msgstr "Última actualización el"
+
+#. module: sale_service_order
+#: model:ir.model.fields,help:sale_service_order.field_sale_service_order_type__company_id
+msgid "Leave empty to share the type among all companies."
+msgstr "Déjelo vacío para compartir el tipo entre todas las empresas."
+
+#. module: sale_service_order
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_order__linked_order_id
+msgid "Linked order"
+msgstr "OC vinculada"
+
+#. module: sale_service_order
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_order__linked_order_ref
+msgid "Linked order number"
+msgstr "N° de OC vinculada"
+
+#. module: sale_service_order
+#: model:res.groups,name:sale_service_order.group_service_order_book
+msgid "Manage delivery books and print calibration"
+msgstr "Administrar talonarios y calibración de impresión"
+
+#. module: sale_service_order
+#: model:res.groups,name:sale_service_order.group_service_order_traffic_light
+msgid "Manage traffic light and non-renewal"
+msgstr "Administrar semáforo y no renovación"
+
+#. module: sale_service_order
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_order__traffic_light_manual
+msgid "Manual traffic light"
+msgstr "Semáforo manual"
+
+#. module: sale_service_order
+#: model:ir.model.fields.selection,name:sale_service_order.selection__sale_service_order_traffic_wizard__action__not_renewed
+msgid "Mark as not renewed"
+msgstr "Marcar como no renovada"
+
+#. module: sale_service_order
+#: model:ir.model,name:sale_service_order.model_sale_service_period_outside_wizard
+#: model:res.groups,name:sale_service_order.group_service_order_outside
+msgid "Mark periods invoiced or delivered outside the order"
+msgstr "Marcar períodos facturados o remitidos fuera de la orden"
+
+#. module: sale_service_order
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_delivery__message_has_error
+msgid "Message Delivery error"
+msgstr "Error de entrega del mensaje"
+
+#. module: sale_service_order
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_delivery__message_ids
+msgid "Messages"
+msgstr "Mensajes"
+
+#. module: sale_service_order
+#: model_terms:ir.ui.view,arch_db:sale_service_order.sale_service_delivery_view_search
+#: model_terms:ir.ui.view,arch_db:sale_service_order.sale_service_order_period_view_search
+msgid "Month"
+msgstr "Mes"
+
+#. module: sale_service_order
+#: model:ir.model.fields,help:sale_service_order.field_sale_service_order_amend_wizard__effective_date
+msgid "Month from which the added item is rendered."
+msgstr "Mes desde el que se presta el renglón agregado."
+
+#. module: sale_service_order
+#: model:ir.model.fields.selection,name:sale_service_order.selection__sale_order__billing_periodicity__1
+msgid "Monthly"
+msgstr "Mensual"
+
+#. module: sale_service_order
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_order_amend_wizard__add_price
+#: model_terms:ir.ui.view,arch_db:sale_service_order.view_order_form_service_order
+msgid "Monthly price"
+msgstr "Precio mensual"
+
+#. module: sale_service_order
+#: model:ir.model.fields,help:sale_service_order.field_sale_service_order_period__amount_cap
+msgid ""
+"Monthly price of the item times the months of the period: the most that can "
+"be invoiced for it. Changing the monthly price of an amended order only "
+"updates the pending periods."
+msgstr "Precio mensual del renglón por los meses del período: lo máximo que se puede facturar en él. Cambiar el precio mensual de una orden modificada solo actualiza los períodos pendientes."
+
+#. module: sale_service_order
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_order__service_months
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_order_period__months
+#: model_terms:ir.ui.view,arch_db:sale_service_order.view_order_form_service_order
+msgid "Months"
+msgstr "Meses"
+
+#. module: sale_service_order
+#: model:ir.model.fields,help:sale_service_order.field_sale_order__extension_months_accepted
+msgid ""
+"Months of extension the purchase order accepts. Zero means the contract "
+"can't be extended and must be tendered again."
+msgstr "Meses de prórroga que acepta la orden de compra. Cero significa que el contrato no se puede prorrogar y hay que volver a licitar."
+
+#. module: sale_service_order
+#: model:ir.model.fields,help:sale_service_order.field_sale_order__service_months
+msgid ""
+"Months of the validity, computed from start and end (730 days are 24 "
+"months)."
+msgstr "Meses de la vigencia, calculados desde el inicio y el fin (730 días son 24 meses)."
+
+#. module: sale_service_order
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_delivery__my_activity_date_deadline
+msgid "My Activity Deadline"
+msgstr "Vencimiento de mi actividad"
+
+#. module: sale_service_order
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_order_period__name
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_order_type__name
+msgid "Name"
+msgstr "Nombre"
+
+#. module: sale_service_order
+#: model_terms:ir.ui.view,arch_db:sale_service_order.report_service_delivery_document
+msgid "Name: ____________________"
+msgstr "Aclaración: ____________________"
+
+#. module: sale_service_order
+#. odoo-python
+#: code:addons/sale_service_order/models/sale_order.py:0
+msgid "New"
+msgstr "Nuevo"
+
+#. module: sale_service_order
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_order_amend_wizard__new_price
+msgid "New monthly price"
+msgstr "Nuevo precio mensual"
+
+#. module: sale_service_order
+#: model:sale.service.order.type,description:sale_service_order.service_order_type_extension
+msgid ""
+"New order that replaces the previous one when it expires: same file and "
+"procedure, new number, usually same items and prices."
+msgstr "Orden nueva que reemplaza a la anterior cuando vence: mismo expediente y procedimiento, número nuevo y, por lo general, mismos renglones y precios."
+
+#. module: sale_service_order
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_delivery__activity_calendar_event_id
+msgid "Next Activity Calendar Event"
+msgstr "Evento de calendario de la próxima actividad"
+
+#. module: sale_service_order
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_delivery__activity_date_deadline
+msgid "Next Activity Deadline"
+msgstr "Vencimiento de la próxima actividad"
+
+#. module: sale_service_order
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_delivery__activity_summary
+msgid "Next Activity Summary"
+msgstr "Resumen de la próxima actividad"
+
+#. module: sale_service_order
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_delivery__activity_type_id
+msgid "Next Activity Type"
+msgstr "Tipo de la próxima actividad"
+
+#. module: sale_service_order
+#. odoo-python
+#: code:addons/sale_service_order/models/sale_order_analytic.py:0
+msgid ""
+"No cost center is linked to %(customer)s in %(line)s, but these accounts "
+"without customer look similar: %(accounts)s. Link the right one to the "
+"customer and pick it on the order, instead of creating a duplicate."
+msgstr "No hay centro de costos vinculado a %(customer)s en %(line)s, pero estas cuentas sin cliente parecen similares: %(accounts)s. Vincule la correcta al cliente y elíjala en la orden, en lugar de crear un duplicado."
+
+#. module: sale_service_order
+#: model_terms:ir.ui.view,arch_db:sale_service_order.sale_service_delivery_view_form
+msgid "No observations"
+msgstr "Sin observaciones"
+
+#. module: sale_service_order
+#: model_terms:ir.actions.act_window,help:sale_service_order.action_service_deliveries
+msgid "No service deliveries yet"
+msgstr "Todavía no hay remitos de servicio"
+
+#. module: sale_service_order
+#: model_terms:ir.actions.act_window,help:sale_service_order.action_service_periods_to_invoice
+msgid "No service periods to invoice"
+msgstr "No hay períodos de servicio para facturar"
+
+#. module: sale_service_order
+#. odoo-python
+#: code:addons/sale_service_order/models/sale_service_order_period.py:0
+msgid "None of the selected periods has a balance to invoice."
+msgstr "Ninguno de los períodos seleccionados tiene saldo para facturar."
+
+#. module: sale_service_order
+#: model:ir.model.fields.selection,name:sale_service_order.selection__sale_order__traffic_light__none
+#: model:ir.model.fields.selection,name:sale_service_order.selection__sale_order__traffic_light_manual__none
+#: model:ir.model.fields.selection,name:sale_service_order.selection__sale_order__traffic_light_notified__none
+msgid "Not followed"
+msgstr "Sin seguimiento"
+
+#. module: sale_service_order
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_order__service_not_renewed
+#: model_terms:ir.ui.view,arch_db:sale_service_order.view_order_search_service_order
+msgid "Not renewed"
+msgstr "No renovada"
+
+#. module: sale_service_order
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_order__service_not_renewed_reason
+msgid "Not renewed reason"
+msgstr "Motivo de no renovación"
+
+#. module: sale_service_order
+#: model_terms:ir.ui.view,arch_db:sale_service_order.view_order_form_service_order
+msgid "Not renewed:"
+msgstr "No renovada:"
+
+#. module: sale_service_order
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_delivery__name
+#: model_terms:ir.ui.view,arch_db:sale_service_order.view_order_list_service_order
+msgid "Number"
+msgstr "Número"
+
+#. module: sale_service_order
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_delivery__message_needaction_counter
+msgid "Number of Actions"
+msgstr "Número de acciones"
+
+#. module: sale_service_order
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_delivery__message_has_error_counter
+msgid "Number of errors"
+msgstr "Número de errores"
+
+#. module: sale_service_order
+#: model:ir.model.fields,help:sale_service_order.field_sale_service_delivery__message_needaction_counter
+msgid "Number of messages requiring action"
+msgstr "Número de mensajes que requieren una acción"
+
+#. module: sale_service_order
+#: model:ir.model.fields,help:sale_service_order.field_sale_service_delivery__message_has_error_counter
+msgid "Number of messages with delivery error"
+msgstr "Número de mensajes con error de entrega"
+
+#. module: sale_service_order
+#: model:ir.model.fields,help:sale_service_order.field_sale_service_period_outside_wizard__outside_reference
+msgid "Number of the invoice issued outside the order, if known."
+msgstr "Número de la factura emitida fuera de la orden, si se conoce."
+
+#. module: sale_service_order
+#: model:ir.model.fields,help:sale_service_order.field_sale_service_delivery__name
+msgid ""
+"Number of the pre-printed form. It can be corrected until the delivery is "
+"printed."
+msgstr "Número del formulario preimpreso. Se puede corregir hasta que el remito se imprime."
+
+#. module: sale_service_order
+#: model:ir.model.fields,help:sale_service_order.field_sale_order__linked_order_ref
+msgid ""
+"Number of the purchase order this one extends or redetermines, when the "
+"original isn't loaded as a service order (the extensions show it as 'Orden "
+"de compra precedente')."
+msgstr "Número de la orden de compra que esta prorroga o redetermina, cuando la original no está cargada como orden de servicio (las prórrogas lo traen como 'Orden de compra precedente')."
+
+#. module: sale_service_order
+#: model:ir.model.fields.selection,name:sale_service_order.selection__sale_service_order_period__state__ok
+#: model_terms:ir.ui.view,arch_db:sale_service_order.sale_service_order_period_view_search
+msgid "OK"
+msgstr "OK"
+
+#. module: sale_service_order
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_delivery__observations
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_delivery_sign_wizard__observations
+msgid "Observations"
+msgstr "Observaciones"
+
+#. module: sale_service_order
+#: model:ir.model.fields,help:sale_service_order.field_sale_service_delivery_sign_wizard__observations
+msgid ""
+"Observations written by the customer when signing. Filled in, the delivery "
+"stays Observed and whoever invoices sees them."
+msgstr "Observaciones que escribe el cliente al firmar. Si se completan, el remito queda Observado y quien factura las ve."
+
+#. module: sale_service_order
+#. odoo-python
+#: code:addons/sale_service_order/models/sale_service_delivery.py:0
+msgid "Observations: %s"
+msgstr "Observaciones: %s"
+
+#. module: sale_service_order
+#: model:ir.model.fields.selection,name:sale_service_order.selection__sale_service_delivery__state__observed
+#: model_terms:ir.ui.view,arch_db:sale_service_order.sale_service_delivery_view_search
+msgid "Observed"
+msgstr "Observado"
+
+#. module: sale_service_order
+#: model_terms:ir.ui.view,arch_db:sale_service_order.res_config_settings_view_form_service_order
+msgid "Off: invoicing without signed conformity shows a warning and goes on."
+msgstr "Apagado: facturar sin conformidad firmada muestra una advertencia y deja continuar."
+
+#. module: sale_service_order
+#: model_terms:ir.ui.view,arch_db:sale_service_order.sale_service_order_invoice_wizard_view_form
+msgid ""
+"One invoice per service order and period, with a line per item. Untaxed "
+"amounts."
+msgstr "Una factura por orden de servicio y período, con una línea por renglón. Importes sin impuestos."
+
+#. module: sale_service_order
+#. odoo-python
+#: code:addons/sale_service_order/wizard/sale_service_order_amend_wizard.py:0
+msgid "Only confirmed service orders are amended."
+msgstr "Solo se modifican órdenes de servicio confirmadas."
+
+#. module: sale_service_order
+#. odoo-python
+#: code:addons/sale_service_order/models/sale_service_delivery.py:0
+msgid "Only draft service deliveries can be issued."
+msgstr "Solo se pueden emitir remitos de servicio en borrador."
+
+#. module: sale_service_order
+#. odoo-python
+#: code:addons/sale_service_order/models/sale_service_delivery.py:0
+msgid "Only draft service deliveries can change their order, place or period."
+msgstr "Solo los remitos de servicio en borrador pueden cambiar su orden, lugar o período."
+
+#. module: sale_service_order
+#: model_terms:ir.ui.view,arch_db:sale_service_order.sale_service_order_alert_view_list
+msgid "Open"
+msgstr "Abrir"
+
+#. module: sale_service_order
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_order_amend_wizard__operation
+msgid "Operation"
+msgstr "Operación"
+
+#. module: sale_service_order
+#. odoo-python
+#: code:addons/sale_service_order/models/sale_order.py:0
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_order__service_order_type_id
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_order_period__service_order_type_id
+#: model_terms:ir.ui.view,arch_db:sale_service_order.sale_service_order_period_view_search
+#: model_terms:ir.ui.view,arch_db:sale_service_order.view_order_search_service_order
+msgid "Order type"
+msgstr "Tipo de orden"
+
+#. module: sale_service_order
+#: model:ir.model.fields.selection,name:sale_service_order.selection__sale_service_order_alert__alert__traffic_red
+msgid "Orders in red"
+msgstr "Órdenes en rojo"
+
+#. module: sale_service_order
+#: model:ir.model.fields.selection,name:sale_service_order.selection__sale_service_order_alert__alert__traffic_yellow
+msgid "Orders in yellow"
+msgstr "Órdenes en amarillo"
+
+#. module: sale_service_order
+#: model:ir.model.fields.selection,name:sale_service_order.selection__sale_service_order_alert__alert__unbilled
+msgid "Orders without invoices for months"
+msgstr "Órdenes sin facturas hace meses"
+
+#. module: sale_service_order
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_order_period__outside_reference
+msgid "Outside invoice reference"
+msgstr "Referencia de la factura fuera de la orden"
+
+#. module: sale_service_order
+#. odoo-python
+#: code:addons/sale_service_order/models/sale_service_order_period.py:0
+#: model_terms:ir.ui.view,arch_db:sale_service_order.sale_service_order_period_view_form
+#: model_terms:ir.ui.view,arch_db:sale_service_order.sale_service_order_period_view_list
+msgid "Outside the order"
+msgstr "Fuera de la orden"
+
+#. module: sale_service_order
+#: model:ir.model.fields,help:sale_service_order.field_res_company__service_location_parent_id
+#: model:ir.model.fields,help:sale_service_order.field_res_config_settings__service_location_parent_id
+msgid ""
+"Parent location under which the consumption location of each service (place "
+"of service) is created. Each service gets an inventory loss location: "
+"whatever is shipped to it is consumed on arrival."
+msgstr "Ubicación padre bajo la que se crea la ubicación de consumo de cada servicio (lugar de prestación). Cada servicio tiene una ubicación de pérdida de inventario: lo que se le envía queda consumido al llegar."
+
+#. module: sale_service_order
+#: model:ir.model.fields.selection,name:sale_service_order.selection__sale_service_order_period__state__pending_signature
+#: model_terms:ir.ui.view,arch_db:sale_service_order.sale_service_order_period_view_search
+msgid "Pending conformity"
+msgstr "Pendiente de conformidad"
+
+#. module: sale_service_order
+#: model:ir.model.fields.selection,name:sale_service_order.selection__sale_service_order_period__state__pending_invoice
+#: model_terms:ir.ui.view,arch_db:sale_service_order.sale_service_order_period_view_search
+msgid "Pending invoice"
+msgstr "Pendiente de factura"
+
+#. module: sale_service_order
+#: model:ir.model.fields.selection,name:sale_service_order.selection__sale_service_order_period__state__pending_delivery
+#: model_terms:ir.ui.view,arch_db:sale_service_order.sale_service_order_period_view_search
+msgid "Pending service delivery"
+msgstr "Pendiente de remito"
+
+#. module: sale_service_order
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_order_invoice_wizard_line__period_id
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_order_period__period_label
+#: model_terms:ir.ui.view,arch_db:sale_service_order.sale_service_delivery_view_form
+#: model_terms:ir.ui.view,arch_db:sale_service_order.sale_service_order_invoice_wizard_view_form
+#: model_terms:ir.ui.view,arch_db:sale_service_order.sale_service_order_period_view_search
+msgid "Period"
+msgstr "Período"
+
+#. module: sale_service_order
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_delivery__period_end
+msgid "Period End"
+msgstr "Fin del período"
+
+#. module: sale_service_order
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_delivery__period_start
+msgid "Period Start"
+msgstr "Inicio del período"
+
+#. module: sale_service_order
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_order_period__amount_cap
+msgid "Period amount"
+msgstr "Importe del período"
+
+#. module: sale_service_order
+#: model:ir.model.constraint,message:sale_service_order.constraint_sale_service_order_period_amounts_positive
+msgid "Period amounts can't be negative."
+msgstr "Los importes del período no pueden ser negativos."
+
+#. module: sale_service_order
+#: model:ir.model,name:sale_service_order.model_sale_service_order_invoice_wizard_line
+msgid "Period to invoice"
+msgstr "Período a facturar"
+
+#. module: sale_service_order
+#: model:ir.actions.act_window,name:sale_service_order.action_service_order_periods
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_order__service_period_ids
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_order_line__service_period_ids
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_delivery__period_ids
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_order_invoice_wizard__line_ids
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_period_outside_wizard__period_ids
+#: model:ir.ui.menu,name:sale_service_order.menu_service_order_periods
+#: model_terms:ir.ui.view,arch_db:sale_service_order.view_order_form_service_order
+msgid "Periods"
+msgstr "Períodos"
+
+#. module: sale_service_order
+#: model:ir.model.fields,help:sale_service_order.field_res_company__service_block_invoice_without_signature
+#: model:ir.model.fields,help:sale_service_order.field_res_config_settings__service_block_invoice_without_signature
+msgid ""
+"Periods without signed conformity can't be invoiced, except by users with "
+"the permission to skip the block. Off: the invoice shows a warning and goes "
+"on."
+msgstr "Los períodos sin conformidad firmada no se pueden facturar, salvo usuarios con el permiso para saltear el bloqueo. Apagado: la factura muestra una advertencia y deja continuar."
+
+#. module: sale_service_order
+#. odoo-python
+#: code:addons/sale_service_order/wizard/sale_service_period_outside_wizard.py:0
+msgid "Periods: %s"
+msgstr "Períodos: %s"
+
+#. module: sale_service_order
+#: model:ir.model.fields,help:sale_service_order.field_sale_order__cost_center_account_id
+msgid ""
+"Permanent business relation with the customer within a business line. Filled"
+" in when the order is confirmed (found or created from the customer and the "
+"business line of the service); it can be chosen by hand before."
+msgstr "Relación comercial permanente con el cliente dentro de una línea de negocio. Se completa al confirmar la orden (se busca o se crea a partir del cliente y la línea de negocio del servicio); se puede elegir a mano antes."
+
+#. module: sale_service_order
+#: model:ir.model.fields,field_description:sale_service_order.field_res_partner__is_service_location
+#: model:ir.model.fields,field_description:sale_service_order.field_res_users__is_service_location
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_order_line__service_location_id
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_delivery__service_location_id
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_order_amend_wizard__add_location_id
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_order_invoice_wizard_line__service_location_id
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_order_period__service_location_id
+#: model_terms:ir.ui.view,arch_db:sale_service_order.sale_service_delivery_view_search
+#: model_terms:ir.ui.view,arch_db:sale_service_order.sale_service_order_period_view_search
+#: model_terms:ir.ui.view,arch_db:sale_service_order.view_order_search_service_order
+msgid "Place of service"
+msgstr "Lugar de prestación"
+
+#. module: sale_service_order
+#: model_terms:ir.ui.view,arch_db:sale_service_order.view_res_partner_filter_service_location
+msgid "Places of service"
+msgstr "Lugares de prestación"
+
+#. module: sale_service_order
+#: model:ir.model.fields,help:sale_service_order.field_account_bank_statement_line__service_conformity_warning
+#: model:ir.model.fields,help:sale_service_order.field_account_move__service_conformity_warning
+msgid ""
+"Places of service without signed conformity when the invoice was created."
+msgstr "Lugares de prestación sin conformidad firmada al crear la factura."
+
+#. module: sale_service_order
+#: model:ir.model.fields.selection,name:sale_service_order.selection__sale_service_order_alert__alert__pending_delivery
+msgid "Places without service delivery"
+msgstr "Lugares sin remito de servicio"
+
+#. module: sale_service_order
+#: model:ir.model.fields,help:sale_service_order.field_sale_service_order_period__invoiced_amount
+msgid ""
+"Posted invoices of the order for this period, net of credit notes, plus what"
+" was invoiced outside the order."
+msgstr "Facturas publicadas de la orden para este período, netas de notas de crédito, más lo facturado fuera de la orden."
+
+#. module: sale_service_order
+#: model_terms:ir.ui.view,arch_db:sale_service_order.sale_service_delivery_view_form
+msgid "Print"
+msgstr "Imprimir"
+
+#. module: sale_service_order
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_delivery__printed
+msgid "Printed"
+msgstr "Impreso"
+
+#. module: sale_service_order
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_order__procedure_ref
+msgid "Procedure number"
+msgstr "N° de procedimiento"
+
+#. module: sale_service_order
+#: model:ir.model,name:sale_service_order.model_product_template
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_order_amend_wizard__add_product_id
+msgid "Product"
+msgstr "Producto"
+
+#. module: sale_service_order
+#: model_terms:ir.ui.view,arch_db:sale_service_order.view_order_form_service_order
+msgid "Project"
+msgstr "Proyecto"
+
+#. module: sale_service_order
+#: model_terms:ir.ui.view,arch_db:sale_service_order.view_order_form_service_order
+#: model_terms:ir.ui.view,arch_db:sale_service_order.view_order_list_service_order
+#: model_terms:ir.ui.view,arch_db:sale_service_order.view_order_search_service_order
+msgid "Purchase order"
+msgstr "Orden de compra"
+
+#. module: sale_service_order
+#: model_terms:ir.ui.view,arch_db:sale_service_order.view_order_form_service_order
+msgid "Purchase order data"
+msgstr "Datos de la orden de compra"
+
+#. module: sale_service_order
+#: model_terms:ir.ui.view,arch_db:sale_service_order.report_service_delivery_document
+msgid "Qty"
+msgstr "Cant."
+
+#. module: sale_service_order
+#: model:ir.model.fields.selection,name:sale_service_order.selection__sale_order__billing_periodicity__3
+msgid "Quarterly"
+msgstr "Trimestral"
+
+#. module: sale_service_order
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_delivery__rating_ids
+msgid "Ratings"
+msgstr "Calificaciones"
+
+#. module: sale_service_order
+#: model:res.groups,name:sale_service_order.group_service_order_readonly
+msgid "Read only"
+msgstr "Solo lectura"
+
+#. module: sale_service_order
+#: model_terms:ir.ui.view,arch_db:sale_service_order.sale_service_order_period_view_search
+msgid "Ready to invoice"
+msgstr "Listos para facturar"
+
+#. module: sale_service_order
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_delivery_cancel_wizard__reason
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_order_amend_wizard__reason
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_order_close_wizard__reason
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_order_traffic_wizard__reason
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_period_outside_wizard__reason
+msgid "Reason"
+msgstr "Motivo"
+
+#. module: sale_service_order
+#. odoo-python
+#: code:addons/sale_service_order/models/sale_service_delivery.py:0
+#: code:addons/sale_service_order/wizard/sale_service_order_amend_wizard.py:0
+#: code:addons/sale_service_order/wizard/sale_service_order_close_wizard.py:0
+#: code:addons/sale_service_order/wizard/sale_service_order_traffic_wizard.py:0
+#: code:addons/sale_service_order/wizard/sale_service_period_outside_wizard.py:0
+msgid "Reason: %s"
+msgstr "Motivo: %s"
+
+#. module: sale_service_order
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_order_alert__record_count
+msgid "Records"
+msgstr "Registros"
+
+#. module: sale_service_order
+#: model:ir.model.fields.selection,name:sale_service_order.selection__sale_order__traffic_light__red
+#: model:ir.model.fields.selection,name:sale_service_order.selection__sale_order__traffic_light_manual__red
+#: model:ir.model.fields.selection,name:sale_service_order.selection__sale_order__traffic_light_notified__red
+#: model:ir.model.fields.selection,name:sale_service_order.selection__sale_service_order_traffic_wizard__color__red
+#: model_terms:ir.ui.view,arch_db:sale_service_order.view_order_search_service_order
+msgid "Red"
+msgstr "Rojo"
+
+#. module: sale_service_order
+#: model:ir.model.fields,field_description:sale_service_order.field_res_company__service_traffic_red_days
+#: model:ir.model.fields,field_description:sale_service_order.field_res_config_settings__service_traffic_red_days
+msgid "Red traffic light (days)"
+msgstr "Semáforo rojo (días)"
+
+#. module: sale_service_order
+#: model:sale.service.order.type,name:sale_service_order.service_order_type_redetermination
+msgid "Redetermination"
+msgstr "Redeterminación"
+
+#. module: sale_service_order
+#: model:ir.model.fields,help:sale_service_order.field_sale_service_order_invoice_wizard__prd
+msgid ""
+"Reference sent by the customer to enable the amount, e.g. 'según PRD 5580'. "
+"Replaces the {{prd}} variable of the invoice texts."
+msgstr "Referencia que envía el cliente para habilitar el importe, por ejemplo 'según PRD 5580'. Reemplaza la variable {{prd}} de los textos de factura."
+
+#. module: sale_service_order
+#: model_terms:ir.ui.view,arch_db:sale_service_order.sale_service_delivery_sign_wizard_view_form
+msgid "Register"
+msgstr "Registrar"
+
+#. module: sale_service_order
+#. odoo-python
+#: code:addons/sale_service_order/models/sale_service_delivery.py:0
+#: model:res.groups,name:sale_service_order.group_service_order_conformity
+#: model_terms:ir.ui.view,arch_db:sale_service_order.sale_service_delivery_view_form
+msgid "Register conformity"
+msgstr "Registrar conformidad"
+
+#. module: sale_service_order
+#: model:ir.model,name:sale_service_order.model_sale_service_delivery_sign_wizard
+msgid "Register the conformity of a service delivery"
+msgstr "Registrar la conformidad de un remito de servicio"
+
+#. module: sale_service_order
+#: model:ir.model.fields.selection,name:sale_service_order.selection__sale_service_order_amend_wizard__operation__cut
+msgid "Remove an item (cut it at what was invoiced)"
+msgstr "Quitar un renglón (cortarlo en lo facturado)"
+
+#. module: sale_service_order
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_order_line__service_date_from
+msgid "Rendered from"
+msgstr "Se presta desde"
+
+#. module: sale_service_order
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_order__service_renewed
+msgid "Renewed"
+msgstr "Renovada"
+
+#. module: sale_service_order
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_order__renewed_by_ids
+msgid "Renewed or adjusted by"
+msgstr "Renovada o ajustada por"
+
+#. module: sale_service_order
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_order_type__replaces_linked_order
+msgid "Replaces linked order"
+msgstr "Reemplaza a la OC vinculada"
+
+#. module: sale_service_order
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_order__service_requires_linked_order
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_order_type__requires_linked_order
+msgid "Requires linked order"
+msgstr "Requiere OC vinculada"
+
+#. module: sale_service_order
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_order__service_requires_delivery
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_order_type__requires_delivery
+msgid "Requires service deliveries"
+msgstr "Requiere remitos de servicio"
+
+#. module: sale_service_order
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_order_period__requires_delivery
+msgid "Requires service delivery"
+msgstr "Requiere remito de servicio"
+
+#. module: sale_service_order
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_delivery__activity_user_id
+msgid "Responsible User"
+msgstr "Usuario responsable"
+
+#. module: sale_service_order
+#: model:ir.model.fields,help:sale_service_order.field_res_company__service_cost_center_plan_id
+#: model:ir.model.fields,help:sale_service_order.field_res_config_settings__service_cost_center_plan_id
+#: model:ir.model.fields,help:sale_service_order.field_sale_order__service_cost_center_plan_id
+msgid ""
+"Root analytic plan of the cost centers. Its sub-plans are the business units"
+" and lines; each customer has a cost center account in a business line."
+msgstr "Plan analítico raíz de los centros de costos. Sus subplanes son las unidades y líneas de negocio; cada cliente tiene una cuenta de centro de costos en una línea de negocio."
+
+#. module: sale_service_order
+#: model_terms:ir.ui.view,arch_db:sale_service_order.res_config_settings_view_form_service_order
+msgid ""
+"Root plan of the cost centers, and whether confirmed orders create the "
+"missing ones."
+msgstr "Plan raíz de los centros de costos, y si las órdenes confirmadas crean los que faltan."
+
+#. module: sale_service_order
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_delivery__message_has_sms_error
+msgid "SMS Delivery error"
+msgstr "Error de entrega del SMS"
+
+#. module: sale_service_order
+#: model_terms:ir.ui.view,arch_db:sale_service_order.view_sales_order_filter_service_order
+msgid "Sales"
+msgstr "Ventas"
+
+#. module: sale_service_order
+#: model:ir.model,name:sale_service_order.model_sale_order
+msgid "Sales Order"
+msgstr "Orden de venta"
+
+#. module: sale_service_order
+#: model:ir.model,name:sale_service_order.model_sale_order_line
+msgid "Sales Order Line"
+msgstr "Línea de orden de venta"
+
+#. module: sale_service_order
+#: model_terms:ir.actions.act_window,help:sale_service_order.action_service_periods_to_invoice
+msgid ""
+"Select periods and use Invoice: one invoice per service order and period."
+msgstr "Seleccione períodos y use Facturar: una factura por orden de servicio y período."
+
+#. module: sale_service_order
+#. odoo-python
+#: code:addons/sale_service_order/wizard/sale_service_order_invoice_wizard.py:0
+msgid "Select the periods to invoice."
+msgstr "Seleccione los períodos a facturar."
+
+#. module: sale_service_order
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_order_alert__sequence
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_order_type__sequence
+msgid "Sequence"
+msgstr "Secuencia"
+
+#. module: sale_service_order
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_order__service_product_id
+msgid "Service"
+msgstr "Servicio"
+
+#. module: sale_service_order
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_order__service_delivery_count
+msgid "Service Delivery Count"
+msgstr "Cantidad de remitos de servicio"
+
+#. module: sale_service_order
+#: model:ir.model.fields,field_description:sale_service_order.field_account_bank_statement_line__service_order_hint
+#: model:ir.model.fields,field_description:sale_service_order.field_account_move__service_order_hint
+msgid "Service Order Hint"
+msgstr "Aviso de orden de servicio"
+
+#. module: sale_service_order
+#. odoo-python
+#: code:addons/sale_service_order/wizard/sale_service_delivery_wizards.py:0
+#: model:ir.actions.act_window,name:sale_service_order.action_service_deliveries
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_order__service_delivery_ids
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_order_period__delivery_ids
+#: model:ir.ui.menu,name:sale_service_order.menu_service_deliveries
+#: model_terms:ir.ui.view,arch_db:sale_service_order.view_order_form_service_order
+msgid "Service deliveries"
+msgstr "Remitos de servicio"
+
+#. module: sale_service_order
+#. odoo-python
+#: code:addons/sale_service_order/models/sale_service_delivery.py:0
+msgid "Service deliveries are created as drafts."
+msgstr "Los remitos de servicio se crean en borrador."
+
+#. module: sale_service_order
+#: model:ir.model.fields.selection,name:sale_service_order.selection__sale_service_order_alert__alert__pending_signature
+msgid "Service deliveries without conformity"
+msgstr "Remitos de servicio sin conformidad"
+
+#. module: sale_service_order
+#: model:ir.actions.report,name:sale_service_order.action_report_service_delivery
+#: model:ir.model,name:sale_service_order.model_sale_service_delivery
+#: model_terms:ir.ui.view,arch_db:sale_service_order.report_service_delivery_document
+msgid "Service delivery"
+msgstr "Remito de servicio"
+
+#. module: sale_service_order
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_order_line__delivery_text
+msgid "Service delivery text"
+msgstr "Texto del remito de servicio"
+
+#. module: sale_service_order
+#: model:ir.model.fields,field_description:sale_service_order.field_res_company__service_location_parent_id
+#: model:ir.model.fields,field_description:sale_service_order.field_res_config_settings__service_location_parent_id
+#: model_terms:ir.ui.view,arch_db:sale_service_order.res_config_settings_view_form_service_order
+msgid "Service locations parent"
+msgstr "Ubicación padre de los servicios"
+
+#. module: sale_service_order
+#: model:ir.model.fields,field_description:sale_service_order.field_account_bank_statement_line__service_order_id
+#: model:ir.model.fields,field_description:sale_service_order.field_account_move__service_order_id
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_delivery__order_id
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_order_amend_wizard__order_id
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_order_close_wizard__order_id
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_order_invoice_wizard_line__order_id
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_order_period__order_id
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_order_traffic_wizard__order_id
+#: model_terms:ir.ui.view,arch_db:sale_service_order.sale_service_delivery_view_search
+#: model_terms:ir.ui.view,arch_db:sale_service_order.sale_service_order_period_view_search
+#: model_terms:ir.ui.view,arch_db:sale_service_order.view_account_invoice_filter_service_order
+#: model_terms:ir.ui.view,arch_db:sale_service_order.view_sales_order_filter_service_order
+msgid "Service order"
+msgstr "Orden de servicio"
+
+#. module: sale_service_order
+#: model:ir.model,name:sale_service_order.model_sale_service_order_alert
+msgid "Service order alert"
+msgstr "Alerta de órdenes de servicio"
+
+#. module: sale_service_order
+#: model:ir.model,name:sale_service_order.model_sale_service_order_period
+msgid "Service order period"
+msgstr "Período de orden de servicio"
+
+#. module: sale_service_order
+#: model:ir.model,name:sale_service_order.model_sale_service_order_type
+msgid "Service order type"
+msgstr "Tipo de orden de servicio"
+
+#. module: sale_service_order
+#: model:ir.actions.act_window,name:sale_service_order.sale_service_order_type_action
+#: model:ir.ui.menu,name:sale_service_order.menu_service_order_types
+msgid "Service order types"
+msgstr "Tipos de orden de servicio"
+
+#. module: sale_service_order
+#: model:ir.actions.act_window,name:sale_service_order.action_service_orders
+#: model:ir.model.fields,field_description:sale_service_order.field_res_company__service_order_enabled
+#: model:ir.model.fields,field_description:sale_service_order.field_res_config_settings__service_order_enabled
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_delivery_generate_wizard__order_ids
+#: model:ir.ui.menu,name:sale_service_order.menu_service_orders
+#: model:ir.ui.menu,name:sale_service_order.menu_service_orders_root
+#: model:res.groups.privilege,name:sale_service_order.privilege_service_order_access
+#: model_terms:ir.ui.view,arch_db:sale_service_order.res_config_settings_view_form_service_order
+#: model_terms:ir.ui.view,arch_db:sale_service_order.view_order_list_service_order
+#: model_terms:ir.ui.view,arch_db:sale_service_order.view_sales_order_filter_service_order
+msgid "Service orders"
+msgstr "Órdenes de servicios"
+
+#. module: sale_service_order
+#. odoo-python
+#: code:addons/sale_service_order/models/sale_order.py:0
+msgid ""
+"Service orders are invoiced per period, with the Invoice periods button."
+msgstr "Las órdenes de servicio se facturan por período, con el botón Facturar períodos."
+
+#. module: sale_service_order
+#: model:ir.actions.act_window,name:sale_service_order.action_service_order_dashboard
+msgid "Service orders dashboard"
+msgstr "Tablero de órdenes de servicios"
+
+#. module: sale_service_order
+#: model:res.groups.privilege,name:sale_service_order.privilege_service_order_amend
+msgid "Service orders: amend invoiced orders"
+msgstr "Órdenes de servicios: modificar órdenes facturadas"
+
+#. module: sale_service_order
+#: model:res.groups.privilege,name:sale_service_order.privilege_service_order_dates
+msgid "Service orders: change validity"
+msgstr "Órdenes de servicios: cambiar vigencia"
+
+#. module: sale_service_order
+#: model:res.groups.privilege,name:sale_service_order.privilege_service_order_close
+msgid "Service orders: close from a period"
+msgstr "Órdenes de servicios: cerrar desde un período"
+
+#. module: sale_service_order
+#: model:res.groups.privilege,name:sale_service_order.privilege_service_order_complement
+msgid "Service orders: complements"
+msgstr "Órdenes de servicios: complementos"
+
+#. module: sale_service_order
+#: model:res.groups.privilege,name:sale_service_order.privilege_service_order_conformity
+msgid "Service orders: conformity"
+msgstr "Órdenes de servicios: conformidad"
+
+#. module: sale_service_order
+#: model:res.groups.privilege,name:sale_service_order.privilege_service_order_create
+msgid "Service orders: create"
+msgstr "Órdenes de servicios: crear"
+
+#. module: sale_service_order
+#: model:res.groups.privilege,name:sale_service_order.privilege_service_order_book
+msgid "Service orders: delivery books"
+msgstr "Órdenes de servicios: talonarios"
+
+#. module: sale_service_order
+#: model:res.groups.privilege,name:sale_service_order.privilege_service_order_discount
+msgid "Service orders: discounts"
+msgstr "Órdenes de servicios: descuentos"
+
+#. module: sale_service_order
+#: model:res.groups.privilege,name:sale_service_order.privilege_service_order_invoice
+msgid "Service orders: invoicing"
+msgstr "Órdenes de servicios: facturación"
+
+#. module: sale_service_order
+#: model:res.groups.privilege,name:sale_service_order.privilege_service_order_outside
+msgid "Service orders: outside the order"
+msgstr "Órdenes de servicios: fuera de la orden"
+
+#. module: sale_service_order
+#: model:res.groups.privilege,name:sale_service_order.privilege_service_order_skip_conformity
+msgid "Service orders: skip conformity block"
+msgstr "Órdenes de servicios: saltear bloqueo de conformidad"
+
+#. module: sale_service_order
+#: model:res.groups.privilege,name:sale_service_order.privilege_service_order_supervisor
+msgid "Service orders: supervisor"
+msgstr "Órdenes de servicios: supervisor"
+
+#. module: sale_service_order
+#: model:res.groups.privilege,name:sale_service_order.privilege_service_order_traffic_light
+msgid "Service orders: traffic light"
+msgstr "Órdenes de servicios: semáforo"
+
+#. module: sale_service_order
+#: model:ir.actions.server,name:sale_service_order.ir_cron_service_order_alerts_ir_actions_server
+msgid "Service orders: traffic light and alerts"
+msgstr "Órdenes de servicios: semáforo y alertas"
+
+#. module: sale_service_order
+#: model:ir.model.fields,field_description:sale_service_order.field_account_move_line__service_period_id
+msgid "Service period"
+msgstr "Período de servicio"
+
+#. module: sale_service_order
+#: model:ir.actions.act_window,name:sale_service_order.action_service_periods_to_invoice
+#: model:ir.ui.menu,name:sale_service_order.menu_service_periods_to_invoice
+msgid "Service periods to invoice"
+msgstr "Períodos de servicio a facturar"
+
+#. module: sale_service_order
+#: model:ir.model.fields,help:sale_service_order.field_sale_order__service_product_id
+msgid ""
+"Service product billed by the order. It defines the business line and the "
+"default invoice text."
+msgstr "Producto de servicio que factura la orden. Define la línea de negocio y el texto de factura por defecto."
+
+#. module: sale_service_order
+#: model:ir.model.fields,help:sale_service_order.field_sale_order__traffic_light_manual
+msgid "Set by hand (special permission 4); empty means automatic."
+msgstr "Fijado a mano (permiso especial 4); vacío significa automático."
+
+#. module: sale_service_order
+#: model:ir.model.fields,help:sale_service_order.field_sale_order_line__service_date_from
+msgid ""
+"Set on items added by an amendment: the item is rendered (and has periods) "
+"from this date on, not from the start of the order."
+msgstr "Se completa en los renglones agregados por una modificación: el renglón se presta (y tiene períodos) desde esta fecha, no desde el inicio de la orden."
+
+#. module: sale_service_order
+#: model:ir.model.fields.selection,name:sale_service_order.selection__sale_service_order_traffic_wizard__action__manual
+msgid "Set the color by hand"
+msgstr "Fijar el color a mano"
+
+#. module: sale_service_order
+#. odoo-python
+#: code:addons/sale_service_order/models/res_partner.py:0
+msgid ""
+"Set the service locations parent in Sales settings for %(company)s before "
+"creating places of service."
+msgstr "Configure la ubicación padre de los servicios en los ajustes de Ventas de %(company)s antes de crear lugares de prestación."
+
+#. module: sale_service_order
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_delivery_sign_wizard__signature_required
+msgid "Signature Required"
+msgstr "Firma requerida"
+
+#. module: sale_service_order
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_delivery__signed_date
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_delivery_sign_wizard__signed_date
+msgid "Signature date"
+msgstr "Fecha de firma"
+
+#. module: sale_service_order
+#: model_terms:ir.ui.view,arch_db:sale_service_order.report_service_delivery_document
+msgid "Signature: ____________________"
+msgstr "Firma: ____________________"
+
+#. module: sale_service_order
+#: model:ir.model.fields.selection,name:sale_service_order.selection__sale_service_delivery__state__signed
+#: model_terms:ir.ui.view,arch_db:sale_service_order.sale_service_delivery_view_search
+msgid "Signed"
+msgstr "Firmado"
+
+#. module: sale_service_order
+#. odoo-python
+#: code:addons/sale_service_order/wizard/sale_service_delivery_wizards.py:0
+msgid "Signed %s"
+msgstr "%s firmado"
+
+#. module: sale_service_order
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_delivery__signed_by
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_delivery_sign_wizard__signed_by
+msgid "Signed by"
+msgstr "Firmado por"
+
+#. module: sale_service_order
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_delivery__signature_attachment_id
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_delivery_sign_wizard__attachment
+msgid "Signed delivery"
+msgstr "Remito firmado"
+
+#. module: sale_service_order
+#: model:ir.model.fields.selection,name:sale_service_order.selection__sale_service_order_alert__alert__signed_not_invoiced
+msgid "Signed periods not invoiced"
+msgstr "Períodos firmados sin facturar"
+
+#. module: sale_service_order
+#: model_terms:ir.ui.view,arch_db:sale_service_order.sale_service_delivery_view_form
+msgid "Signed with observations:"
+msgstr "Firmado con observaciones:"
+
+#. module: sale_service_order
+#: model:ir.model.fields,field_description:sale_service_order.field_res_company__service_signature_required
+#: model:ir.model.fields,field_description:sale_service_order.field_res_config_settings__service_signature_required
+msgid "Signer and signature date required"
+msgstr "Firmante y fecha de firma obligatorios"
+
+#. module: sale_service_order
+#: model:ir.model.fields,help:sale_service_order.field_sale_order__service_problem
+msgid ""
+"Some period is pending (service delivery, conformity or invoice) after its "
+"month ended."
+msgstr "Algún período quedó pendiente (remito, conformidad o factura) después de terminar su mes."
+
+#. module: sale_service_order
+#: model_terms:ir.ui.view,arch_db:sale_service_order.view_order_form_service_order
+msgid ""
+"Some periods are pending after their month ended: check the Periods tab."
+msgstr "Hay períodos pendientes después de terminar su mes: revise la pestaña Períodos."
+
+#. module: sale_service_order
+#: model:res.groups,comment:sale_service_order.group_service_order_complement
+msgid ""
+"Special permission 10: invoices again a period that already has invoices, up"
+" to its balance."
+msgstr "Permiso especial 10: vuelve a facturar un período que ya tiene facturas, hasta su saldo."
+
+#. module: sale_service_order
+#: model:res.groups,comment:sale_service_order.group_service_order_skip_conformity
+msgid ""
+"Special permission 11: invoices periods without signed conformity when the "
+"company blocks it."
+msgstr "Permiso especial 11: factura períodos sin conformidad firmada cuando la empresa lo bloquea."
+
+#. module: sale_service_order
+#: model:res.groups,comment:sale_service_order.group_service_order_create
+msgid "Special permission 1: creates service orders."
+msgstr "Permiso especial 1: crea órdenes de servicio."
+
+#. module: sale_service_order
+#: model:res.groups,comment:sale_service_order.group_service_order_amend
+msgid ""
+"Special permission 2: changes amount, months or services of an order with "
+"invoices, with reason and addendum reference."
+msgstr "Permiso especial 2: cambia monto, meses o servicios de una orden con facturas, con motivo y referencia de adenda."
+
+#. module: sale_service_order
+#: model:res.groups,comment:sale_service_order.group_service_order_dates
+msgid ""
+"Special permission 3: changes the start and end of a confirmed service "
+"order."
+msgstr "Permiso especial 3: cambia el inicio y el fin de una orden de servicio confirmada."
+
+#. module: sale_service_order
+#: model:res.groups,comment:sale_service_order.group_service_order_traffic_light
+msgid ""
+"Special permission 4: changes the traffic light by hand or marks an order as"
+" not renewed."
+msgstr "Permiso especial 4: cambia el semáforo a mano o marca una orden como no renovada."
+
+#. module: sale_service_order
+#: model:res.groups,comment:sale_service_order.group_service_order_outside
+msgid ""
+"Special permission 5: marks periods already invoiced or delivered outside "
+"the order (migration or earlier invoices)."
+msgstr "Permiso especial 5: marca períodos ya facturados o remitidos fuera de la orden (migración o facturas previas)."
+
+#. module: sale_service_order
+#: model:res.groups,comment:sale_service_order.group_service_order_conformity
+msgid ""
+"Special permission 6: registers the signed conformity of a service delivery."
+msgstr "Permiso especial 6: registra la conformidad firmada de un remito de servicio."
+
+#. module: sale_service_order
+#: model:res.groups,comment:sale_service_order.group_service_order_discount
+msgid ""
+"Special permission 7: invoices a period below its balance (deficient service"
+" discount, amount set by the customer)."
+msgstr "Permiso especial 7: factura un período por debajo de su saldo (descuento por servicio deficiente, importe fijado por el cliente)."
+
+#. module: sale_service_order
+#: model:res.groups,comment:sale_service_order.group_service_order_book
+msgid ""
+"Special permission 8: manages the delivery book and the print calibration of"
+" service deliveries, and corrects numbers already printed."
+msgstr "Permiso especial 8: administra el talonario y la calibración de impresión de los remitos de servicio, y corrige números ya impresos."
+
+#. module: sale_service_order
+#: model:res.groups,comment:sale_service_order.group_service_order_close
+msgid ""
+"Special permission 9: closes an extension from a period when the final order"
+" arrives."
+msgstr "Permiso especial 9: cierra una prórroga desde un período cuando llega la orden definitiva."
+
+#. module: sale_service_order
+#: model:res.groups,comment:sale_service_order.group_service_order_supervisor
+msgid ""
+"Special permissions 1 to 5, and the configuration of service order types."
+msgstr "Permisos especiales 1 a 5, y la configuración de los tipos de orden de servicio."
+
+#. module: sale_service_order
+#. odoo-python
+#: code:addons/sale_service_order/models/sale_order.py:0
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_order__service_start_date
+msgid "Start"
+msgstr "Inicio"
+
+#. module: sale_service_order
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_delivery__state
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_order_invoice_wizard_line__state
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_order_period__state
+msgid "State"
+msgstr "Estado"
+
+#. module: sale_service_order
+#: model_terms:ir.ui.view,arch_db:sale_service_order.sale_service_delivery_view_search
+#: model_terms:ir.ui.view,arch_db:sale_service_order.sale_service_order_period_view_search
+#: model_terms:ir.ui.view,arch_db:sale_service_order.view_order_search_service_order
+msgid "Status"
+msgstr "Estado"
+
+#. module: sale_service_order
+#: model:ir.model.fields,help:sale_service_order.field_sale_service_delivery__activity_state
+msgid ""
+"Status based on activities\n"
+"Overdue: Due date is already passed\n"
+"Today: Activity date is today\n"
+"Planned: Future activities."
+msgstr ""
+"Estado según las actividades\n"
+"Vencida: la fecha límite ya pasó\n"
+"Hoy: la fecha de la actividad es hoy\n"
+"Planificada: actividades futuras."
+
+#. module: sale_service_order
+#: model:ir.model.fields,help:sale_service_order.field_sale_service_order_type__code
+msgid ""
+"Technical code, used to recognize the standard types from code and imports."
+msgstr "Código técnico, para reconocer los tipos estándar desde el código y las importaciones."
+
+#. module: sale_service_order
+#: model:ir.model.fields,help:sale_service_order.field_sale_order__traffic_light_notified
+msgid "Technical: last color notified, so each change is notified once."
+msgstr "Técnico: último color avisado, para avisar cada cambio una sola vez."
+
+#. module: sale_service_order
+#: model:ir.model.fields,help:sale_service_order.field_sale_order__is_service_order
+#: model:ir.model.fields,help:sale_service_order.field_sale_order_line__is_service_order
+msgid ""
+"Technical: the order is a service order (a contract), created from the "
+"Service orders menu."
+msgstr "Técnico: la orden es una orden de servicio (un contrato), creada desde el menú Órdenes de servicios."
+
+#. module: sale_service_order
+#: model:ir.model.fields,help:sale_service_order.field_sale_order_line__invoice_text
+msgid ""
+"Text of the invoice line of each period. Accepts replacement variables."
+msgstr "Texto de la línea de factura de cada período. Admite variables de reemplazo."
+
+#. module: sale_service_order
+#: model:ir.model.fields,help:sale_service_order.field_sale_order_line__delivery_text
+msgid ""
+"Text of the service delivery of each period. Accepts replacement variables."
+msgstr "Texto del remito de servicio de cada período. Admite variables de reemplazo."
+
+#. module: sale_service_order
+#: model_terms:ir.ui.view,arch_db:sale_service_order.view_order_form_service_order
+msgid "Texts"
+msgstr "Textos"
+
+#. module: sale_service_order
+#. odoo-python
+#: code:addons/sale_service_order/wizard/sale_service_period_outside_wizard.py:0
+msgid "The amount invoiced outside the order can't be negative."
+msgstr "El importe facturado fuera de la orden no puede ser negativo."
+
+#. module: sale_service_order
+#. odoo-python
+#: code:addons/sale_service_order/wizard/sale_service_order_invoice_wizard.py:0
+msgid "The amount to invoice of %s must be positive."
+msgstr "El importe a facturar de %s debe ser positivo."
+
+#. module: sale_service_order
+#: model:ir.model.constraint,message:sale_service_order.constraint_sale_service_order_type_code_company_uniq
+msgid "The code of a service order type must be unique per company."
+msgstr "El código de un tipo de orden de servicio debe ser único por empresa."
+
+#. module: sale_service_order
+#: model:ir.model.fields,help:sale_service_order.field_res_company__service_signature_required
+#: model:ir.model.fields,help:sale_service_order.field_res_config_settings__service_signature_required
+#: model_terms:ir.ui.view,arch_db:sale_service_order.res_config_settings_view_form_service_order
+msgid "The conformity of a service delivery requires who signed it and when."
+msgstr "La conformidad de un remito de servicio requiere quién lo firmó y cuándo."
+
+#. module: sale_service_order
+#. odoo-python
+#: code:addons/sale_service_order/models/account_move.py:0
+msgid ""
+"The credit note leaves the period %(period)s below zero: it credits more "
+"than what was invoiced."
+msgstr "La nota de crédito deja el período %(period)s por debajo de cero: acredita más de lo facturado."
+
+#. module: sale_service_order
+#. odoo-python
+#: code:addons/sale_service_order/models/account_move.py:0
+msgid ""
+"The customer has valid service orders with these products (%s): invoice them"
+" from the order so the caps are controlled."
+msgstr "El cliente tiene órdenes de servicio vigentes con estos productos (%s): facture desde la orden para que se controlen los topes."
+
+#. module: sale_service_order
+#. odoo-python
+#: code:addons/sale_service_order/models/sale_order.py:0
+msgid ""
+"The default invoice and service delivery texts were applied to all the "
+"lines, overwriting their own texts."
+msgstr "Los textos de factura y de remito de servicio por defecto se aplicaron a todas las líneas, pisando sus textos propios."
+
+#. module: sale_service_order
+#: model:ir.model.fields,help:sale_service_order.field_sale_service_delivery__printed
+msgid "The delivery was printed on the pre-printed form: its number is burnt."
+msgstr "El remito se imprimió sobre el formulario preimpreso: su número quedó usado."
+
+#. module: sale_service_order
+#. odoo-python
+#: code:addons/sale_service_order/models/sale_order.py:0
+msgid "The end of %(order)s can't be before its start."
+msgstr "El fin de %(order)s no puede ser anterior a su inicio."
+
+#. module: sale_service_order
+#. odoo-python
+#: code:addons/sale_service_order/models/account_move.py:0
+msgid ""
+"The invoice exceeds the amount of the period %(period)s: %(total)s invoiced "
+"out of %(cap)s."
+msgstr "La factura supera el importe del período %(period)s: %(total)s facturado de %(cap)s."
+
+#. module: sale_service_order
+#. odoo-python
+#: code:addons/sale_service_order/models/account_move.py:0
+msgid ""
+"The invoice exceeds the total of the item %(item)s of %(order)s: %(total)s "
+"invoiced out of %(cap)s."
+msgstr "La factura supera el total del renglón %(item)s de %(order)s: %(total)s facturado de %(cap)s."
+
+#. module: sale_service_order
+#. odoo-python
+#: code:addons/sale_service_order/models/account_move.py:0
+msgid ""
+"The invoice exceeds the total of the service order %(order)s: %(total)s "
+"invoiced out of %(cap)s."
+msgstr "La factura supera el total de la orden de servicio %(order)s: %(total)s facturado de %(cap)s."
+
+#. module: sale_service_order
+#. odoo-python
+#: code:addons/sale_service_order/models/account_move.py:0
+msgid ""
+"The invoice leaves a balance in the period %(period)s (a discount): it needs"
+" the permission to authorize discounts."
+msgstr "La factura deja saldo en el período %(period)s (un descuento): requiere el permiso para autorizar descuentos."
+
+#. module: sale_service_order
+#: model:ir.model.fields,help:sale_service_order.field_sale_order_line__service_cut
+msgid ""
+"The line was removed from the order after being invoiced: its quantity is "
+"frozen at what was already invoiced."
+msgstr "La línea se quitó de la orden después de facturarse: su cantidad queda fija en lo ya facturado."
+
+#. module: sale_service_order
+#. odoo-python
+#: code:addons/sale_service_order/wizard/sale_service_order_amend_wizard.py:0
+msgid "The monthly price can't be negative."
+msgstr "El precio mensual no puede ser negativo."
+
+#. module: sale_service_order
+#: model_terms:ir.ui.view,arch_db:sale_service_order.sale_service_delivery_cancel_wizard_view_form
+msgid "The number stays registered as cancelled."
+msgstr "El número queda registrado como anulado."
+
+#. module: sale_service_order
+#: model:ir.model.fields,help:sale_service_order.field_sale_order__service_has_invoices
+msgid ""
+"The order has invoices (or periods invoiced outside it): its amount, months "
+"and services can only change through an amendment."
+msgstr "La orden tiene facturas (o períodos facturados fuera de ella): su monto, meses y servicios solo cambian con una modificación."
+
+#. module: sale_service_order
+#: model_terms:ir.ui.view,arch_db:sale_service_order.view_order_form_service_order
+msgid "The order has no invoices for several months."
+msgstr "La orden no tiene facturas hace varios meses."
+
+#. module: sale_service_order
+#: model:ir.model.fields,help:sale_service_order.field_sale_order__service_requires_linked_order
+#: model:ir.model.fields,help:sale_service_order.field_sale_service_order_type__requires_linked_order
+msgid ""
+"The order must point to the purchase order it extends or redetermines, "
+"either as a service order or as a plain number when the original isn't "
+"loaded."
+msgstr "La orden debe indicar la orden de compra que prorroga o redetermina, como orden de servicio o como número cuando la original no está cargada."
+
+#. module: sale_service_order
+#: model:ir.model.fields,help:sale_service_order.field_sale_service_order_type__uses_traffic_light
+msgid ""
+"The order takes part in the expiration traffic light and its alerts. "
+"Redeterminations don't: the order they redetermine does."
+msgstr "La orden participa del semáforo de vencimiento y sus alertas. Las redeterminaciones no: participa la orden que redeterminan."
+
+#. module: sale_service_order
+#: model:ir.model.fields,help:sale_service_order.field_sale_service_order_period__closed
+msgid ""
+"The order was closed from an earlier period (e.g. the final order replaced "
+"an extension): the period isn't requested any more."
+msgstr "La orden se cerró desde un período anterior (por ejemplo, la orden definitiva reemplazó a una prórroga): el período ya no se pide."
+
+#. module: sale_service_order
+#: model_terms:ir.ui.view,arch_db:sale_service_order.sale_service_order_close_wizard_view_form
+msgid ""
+"The pending periods from the chosen one on are discarded. The periods "
+"already invoiced stay as they are."
+msgstr "Se descartan los períodos pendientes desde el elegido. Los períodos ya facturados quedan como están."
+
+#. module: sale_service_order
+#. odoo-python
+#: code:addons/sale_service_order/models/account_move.py:0
+msgid ""
+"The period %(period)s already has invoices: invoicing a complement needs the"
+" permission to invoice complements."
+msgstr "El período %(period)s ya tiene facturas: facturar un complemento requiere el permiso para facturar complementos."
+
+#. module: sale_service_order
+#. odoo-python
+#: code:addons/sale_service_order/wizard/sale_service_order_invoice_wizard.py:0
+msgid "The period %s is closed."
+msgstr "El período %s está cerrado."
+
+#. module: sale_service_order
+#. odoo-python
+#: code:addons/sale_service_order/models/sale_service_delivery.py:0
+msgid "The period of a service delivery can't end before it starts."
+msgstr "El período de un remito de servicio no puede terminar antes de empezar."
+
+#. module: sale_service_order
+#. odoo-python
+#: code:addons/sale_service_order/models/sale_service_delivery.py:0
+msgid ""
+"The period of the service delivery is outside the validity of %(order)s."
+msgstr "El período del remito de servicio está fuera de la vigencia de %(order)s."
+
+#. module: sale_service_order
+#: model:ir.model.fields,help:sale_service_order.field_sale_order__service_closed_from
+msgid ""
+"The periods from this date on were closed (e.g. the final order replaced "
+"this extension)."
+msgstr "Los períodos desde esta fecha se cerraron (por ejemplo, la orden definitiva reemplazó a esta prórroga)."
+
+#. module: sale_service_order
+#. odoo-python
+#: code:addons/sale_service_order/models/res_partner.py:0
+msgid ""
+"The place of service %(partner)s has movements (shipments, service orders, "
+"service deliveries or invoices), so it can't be deleted. Archive it instead."
+msgstr "El lugar de prestación %(partner)s tiene movimientos (envíos, órdenes de servicio, remitos de servicio o facturas), así que no se puede borrar. Archívelo."
+
+#. module: sale_service_order
+#. odoo-python
+#: code:addons/sale_service_order/models/sale_service_delivery.py:0
+msgid "The service delivery has no items for this place of service."
+msgstr "El remito de servicio no tiene renglones para este lugar de prestación."
+
+#. module: sale_service_order
+#: model:ir.model.fields,help:sale_service_order.field_sale_service_period_outside_wizard__outside_delivered
+msgid "The service delivery was issued outside the system (e.g. on paper)."
+msgstr "El remito de servicio se emitió fuera del sistema (por ejemplo, en papel)."
+
+#. module: sale_service_order
+#: model:ir.model.fields,help:sale_service_order.field_sale_service_order_period__outside_delivered
+msgid ""
+"The service delivery was issued outside the system (on paper, before loading"
+" the order)."
+msgstr "El remito de servicio se emitió fuera del sistema (en papel, antes de cargar la orden)."
+
+#. module: sale_service_order
+#. odoo-python
+#: code:addons/sale_service_order/models/sale_order.py:0
+msgid "The service order %(order)s has no lines."
+msgstr "La orden de servicio %(order)s no tiene líneas."
+
+#. module: sale_service_order
+#: model:ir.model.fields,help:sale_service_order.field_sale_order__linked_order_id
+msgid "The service order this one extends or redetermines."
+msgstr "La orden de servicio que esta prorroga o redetermina."
+
+#. module: sale_service_order
+#. odoo-python
+#: code:addons/sale_service_order/wizard/sale_service_delivery_wizards.py:0
+msgid "The signed service delivery can't be larger than 10 MB."
+msgstr "El remito de servicio firmado no puede pesar más de 10 MB."
+
+#. module: sale_service_order
+#. odoo-python
+#: code:addons/sale_service_order/wizard/sale_service_delivery_wizards.py:0
+msgid ""
+"The signed service delivery must be a PDF or an image (JPG, PNG or WEBP)."
+msgstr "El remito de servicio firmado debe ser un PDF o una imagen (JPG, PNG o WEBP)."
+
+#. module: sale_service_order
+#. odoo-python
+#: code:addons/sale_service_order/models/sale_service_delivery.py:0
+msgid ""
+"The status and the conformity of a service delivery change only through its "
+"buttons."
+msgstr "El estado y la conformidad de un remito de servicio solo cambian con sus botones."
+
+#. module: sale_service_order
+#: model_terms:ir.ui.view,arch_db:sale_service_order.view_order_form_service_order
+msgid ""
+"The texts of every line will be overwritten with these defaults. Continue?"
+msgstr "Los textos de todas las líneas se van a pisar con estos textos por defecto. ¿Continuar?"
+
+#. module: sale_service_order
+#. odoo-python
+#: code:addons/sale_service_order/wizard/sale_service_order_amend_wizard.py:0
+msgid ""
+"The total of item %(item)s can't be below what was already invoiced "
+"(%(invoiced)s)."
+msgstr "El total del renglón %(item)s no puede quedar por debajo de lo ya facturado (%(invoiced)s)."
+
+#. module: sale_service_order
+#: model:ir.model.fields,help:sale_service_order.field_sale_order__service_unbilled_alert
+msgid ""
+"The valid order has no invoice for the number of months set in the settings."
+msgstr "La orden vigente no tiene facturas durante la cantidad de meses configurada en los ajustes."
+
+#. module: sale_service_order
+#. odoo-python
+#: code:addons/sale_service_order/wizard/sale_service_order_close_wizard.py:0
+msgid "There are no pending periods to close from that period."
+msgstr "No hay períodos pendientes para cerrar desde ese período."
+
+#. module: sale_service_order
+#. odoo-python
+#: code:addons/sale_service_order/models/sale_order.py:0
+msgid "There are no periods with balance to invoice."
+msgstr "No hay períodos con saldo para facturar."
+
+#. module: sale_service_order
+#: model:ir.model.constraint,message:sale_service_order.constraint_sale_service_delivery_location_period_uniq
+msgid ""
+"There is already a service delivery for this order, place of service and "
+"period."
+msgstr "Ya existe un remito de servicio para esta orden, lugar de prestación y período."
+
+#. module: sale_service_order
+#: model:ir.model.fields,help:sale_service_order.field_res_partner__is_service_location
+#: model:ir.model.fields,help:sale_service_order.field_res_users__is_service_location
+msgid ""
+"This delivery address is a place where the company renders a service for the"
+" customer (e.g. a hospital or an office). A consumption location is created "
+"for it automatically, so supplies shipped to the service are consumed on "
+"arrival."
+msgstr "Esta dirección de entrega es un lugar donde la empresa presta un servicio al cliente (por ejemplo, un hospital o una oficina). Se le crea automáticamente una ubicación de consumo, así los insumos enviados al servicio quedan consumidos al llegar."
+
+#. module: sale_service_order
+#: model:ir.model.fields,help:sale_service_order.field_sale_service_order_close_wizard__period_id
+msgid ""
+"This period and the following ones are closed, unless they already have "
+"invoices of the order: those stay as they are."
+msgstr "Se cierran este período y los siguientes, salvo los que ya tienen facturas de la orden: esos quedan como están."
+
+#. module: sale_service_order
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_order_period__date_to
+msgid "To"
+msgstr "Hasta"
+
+#. module: sale_service_order
+#: model_terms:ir.ui.view,arch_db:sale_service_order.sale_service_order_period_view_list
+#: model_terms:ir.ui.view,arch_db:sale_service_order.view_order_list_service_order
+msgid "Total"
+msgstr "Total"
+
+#. module: sale_service_order
+#: model:sale.service.order.type,name:sale_service_order.service_order_type_traditional
+msgid "Traditional"
+msgstr "Tradicional"
+
+#. module: sale_service_order
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_order__traffic_light_notified
+msgid "Traffic Light Notified"
+msgstr "Semáforo avisado"
+
+#. module: sale_service_order
+#. odoo-python
+#: code:addons/sale_service_order/models/sale_order_traffic_light.py:0
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_order__traffic_light
+#: model_terms:ir.ui.view,arch_db:sale_service_order.view_order_form_service_order
+#: model_terms:ir.ui.view,arch_db:sale_service_order.view_order_search_service_order
+msgid "Traffic light"
+msgstr "Semáforo"
+
+#. module: sale_service_order
+#: model:ir.model.fields,help:sale_service_order.field_sale_service_delivery__activity_exception_decoration
+msgid "Type of the exception activity on record."
+msgstr "Tipo de la actividad de excepción en el registro."
+
+#. module: sale_service_order
+#. odoo-python
+#: code:addons/sale_service_order/models/sale_service_delivery.py:0
+msgid "Type the number of the pre-printed form before issuing it."
+msgstr "Escriba el número del formulario preimpreso antes de emitirlo."
+
+#. module: sale_service_order
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_order__service_unbilled_alert
+#: model_terms:ir.ui.view,arch_db:sale_service_order.view_order_search_service_order
+msgid "Unbilled for months"
+msgstr "Sin facturar hace meses"
+
+#. module: sale_service_order
+#. odoo-python
+#: code:addons/sale_service_order/models/sale_service_order_alert.py:0
+msgid "Unknown alert."
+msgstr "Alerta desconocida."
+
+#. module: sale_service_order
+#: model:ir.model.fields,help:sale_service_order.field_sale_service_order_invoice_wizard_line__amount
+msgid ""
+"Untaxed. By default the balance of the period; lower it for an authorized "
+"discount or an amount set by the customer."
+msgstr "Sin impuestos. Por defecto, el saldo del período; bájelo para un descuento autorizado o un importe fijado por el cliente."
+
+#. module: sale_service_order
+#: model:res.groups,name:sale_service_order.group_service_order_user
+msgid "User"
+msgstr "Usuario"
+
+#. module: sale_service_order
+#: model_terms:ir.ui.view,arch_db:sale_service_order.view_order_search_service_order
+msgid "Valid"
+msgstr "Vigentes"
+
+#. module: sale_service_order
+#: model_terms:ir.ui.view,arch_db:sale_service_order.view_order_form_service_order
+msgid ""
+"Variables: {{oc}}, {{expediente}}, {{procedimiento}}, {{renglon}}, {{periodo}},\n"
+"                        {{servicio}}, {{direccion_servicio}}, {{cliente}}, {{inicio}}, {{fin}},\n"
+"                        {{total_os}}, {{total_servicio}}, {{mensual}}, {{prd}}."
+msgstr ""
+"Variables: {{oc}}, {{expediente}}, {{procedimiento}}, {{renglon}}, {{periodo}},\n"
+"                        {{servicio}}, {{direccion_servicio}}, {{cliente}}, {{inicio}}, {{fin}},\n"
+"                        {{total_os}}, {{total_servicio}}, {{mensual}}, {{prd}}."
+
+#. module: sale_service_order
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_delivery__website_message_ids
+msgid "Website Messages"
+msgstr "Mensajes del sitio web"
+
+#. module: sale_service_order
+#: model:ir.model.fields,help:sale_service_order.field_sale_service_delivery__website_message_ids
+msgid "Website communication history"
+msgstr "Historial de comunicación del sitio web"
+
+#. module: sale_service_order
+#: model:ir.model.fields,help:sale_service_order.field_res_company__service_cost_center_auto_create
+#: model:ir.model.fields,help:sale_service_order.field_res_config_settings__service_cost_center_auto_create
+msgid ""
+"When a confirmed service order finds no cost center for its customer in the "
+"business line of its service, one is created. Turn it on only after linking "
+"the existing cost centers with their customers, or duplicates will be "
+"created."
+msgstr "Cuando una orden de servicio confirmada no encuentra centro de costos para su cliente en la línea de negocio de su servicio, se crea uno. Actívelo solo después de vincular los centros de costos existentes con sus clientes, o se van a crear duplicados."
+
+#. module: sale_service_order
+#: model:ir.model.fields,help:sale_service_order.field_sale_service_order_type__replaces_linked_order
+msgid ""
+"When confirmed, the linked order leaves the expiration traffic light because"
+" it has been renewed (e.g. an extension)."
+msgstr "Al confirmarse, la orden vinculada sale del semáforo de vencimiento porque quedó renovada (por ejemplo, una prórroga)."
+
+#. module: sale_service_order
+#: model_terms:ir.ui.view,arch_db:sale_service_order.sale_service_order_type_view_form
+msgid "When to use this type..."
+msgstr "Cuándo usar este tipo..."
+
+#. module: sale_service_order
+#: model_terms:ir.ui.view,arch_db:sale_service_order.view_account_invoice_filter_service_order
+msgid "With conformity warning"
+msgstr "Con advertencia de conformidad"
+
+#. module: sale_service_order
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_order__service_problem
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_order_period__is_problem
+#: model_terms:ir.ui.view,arch_db:sale_service_order.sale_service_order_period_view_search
+#: model_terms:ir.ui.view,arch_db:sale_service_order.view_order_search_service_order
+msgid "With problems"
+msgstr "Con problemas"
+
+#. module: sale_service_order
+#: model_terms:ir.ui.view,arch_db:sale_service_order.sale_service_order_alert_view_search
+msgid "With records"
+msgstr "Con registros"
+
+#. module: sale_service_order
+#: model_terms:ir.ui.view,arch_db:sale_service_order.sale_service_delivery_view_search
+msgid "Without conformity"
+msgstr "Sin conformidad"
+
+#. module: sale_service_order
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_order_invoice_wizard_line__wizard_id
+msgid "Wizard"
+msgstr "Asistente"
+
+#. module: sale_service_order
+#: model:res.groups,comment:sale_service_order.group_service_order_user
+msgid ""
+"Works with service orders: generates, prints and cancels service deliveries."
+msgstr "Trabaja con órdenes de servicio: genera, imprime y anula remitos de servicio."
+
+#. module: sale_service_order
+#: model:ir.model.fields.selection,name:sale_service_order.selection__sale_order__traffic_light__yellow
+#: model:ir.model.fields.selection,name:sale_service_order.selection__sale_order__traffic_light_manual__yellow
+#: model:ir.model.fields.selection,name:sale_service_order.selection__sale_order__traffic_light_notified__yellow
+#: model:ir.model.fields.selection,name:sale_service_order.selection__sale_service_order_traffic_wizard__color__yellow
+#: model_terms:ir.ui.view,arch_db:sale_service_order.view_order_search_service_order
+msgid "Yellow"
+msgstr "Amarillo"
+
+#. module: sale_service_order
+#: model:ir.model.fields,field_description:sale_service_order.field_res_company__service_traffic_yellow_days
+#: model:ir.model.fields,field_description:sale_service_order.field_res_config_settings__service_traffic_yellow_days
+msgid "Yellow traffic light (days)"
+msgstr "Semáforo amarillo (días)"
+
+#. module: sale_service_order
+#: model_terms:ir.ui.view,arch_db:sale_service_order.sale_service_order_invoice_wizard_view_form
+msgid ""
+"You can go on: the warning is recorded on the invoice and the service order."
+msgstr "Puede continuar: la advertencia queda registrada en la factura y en la orden de servicio."
+
+#. module: sale_service_order
+#. odoo-python
+#: code:addons/sale_service_order/models/sale_order.py:0
+msgid "You need the permission '%(group)s' to do this on service orders."
+msgstr "Necesita el permiso '%(group)s' para hacer esto en órdenes de servicio."
+
+#. module: sale_service_order
+#. odoo-python
+#: code:addons/sale_service_order/wizard/sale_service_order_invoice_wizard.py:0
+msgid "complement of an already invoiced period: %(amount)s"
+msgstr "complemento de un período ya facturado: %(amount)s"
+
+#. module: sale_service_order
+#. odoo-python
+#: code:addons/sale_service_order/wizard/sale_service_order_invoice_wizard.py:0
+msgid "discount: %(amount)s invoiced of a balance of %(balance)s"
+msgstr "descuento: %(amount)s facturado de un saldo de %(balance)s"
+
+#. module: sale_service_order
+#: model_terms:ir.ui.view,arch_db:sale_service_order.view_order_form_service_order
+msgid "e.g. 103-4033-OC24, or S/N"
+msgstr "por ejemplo, 103-4033-OC24, o S/N"
+
+#. module: sale_service_order
+#: model_terms:ir.ui.view,arch_db:sale_service_order.sale_service_order_type_view_form
+msgid "e.g. Extraordinary extension"
+msgstr "por ejemplo, Prórroga extraordinaria"
+
+#. module: sale_service_order
+#. odoo-python
+#: code:addons/sale_service_order/wizard/sale_service_delivery_wizards.py:0
+msgid "id"
+msgstr "id"
+
+#. module: sale_service_order
+#. odoo-python
+#: code:addons/sale_service_order/wizard/sale_service_order_amend_wizard.py:0
+msgid "item %(item)s added for %(place)s from %(month)s, %(price)s per month"
+msgstr "renglón %(item)s agregado para %(place)s desde %(month)s, %(price)s por mes"
+
+#. module: sale_service_order
+#. odoo-python
+#: code:addons/sale_service_order/wizard/sale_service_order_amend_wizard.py:0
+msgid "item %(item)s removed: cut at %(months)s invoiced months"
+msgstr "renglón %(item)s quitado: cortado en %(months)s meses facturados"
+
+#. module: sale_service_order
+#. odoo-python
+#: code:addons/sale_service_order/wizard/sale_service_order_amend_wizard.py:0
+msgid ""
+"monthly price of item %(item)s from %(old)s to %(new)s (%(count)s pending "
+"periods)"
+msgstr "precio mensual del renglón %(item)s de %(old)s a %(new)s (%(count)s períodos pendientes)"
+
+#. module: sale_service_order
+#. odoo-python
+#: code:addons/sale_service_order/wizard/sale_service_period_outside_wizard.py:0
+msgid "no"
+msgstr "no"
+
+#. module: sale_service_order
+#. odoo-python
+#: code:addons/sale_service_order/wizard/sale_service_period_outside_wizard.py:0
+msgid "yes"
+msgstr "sí"

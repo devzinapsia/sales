@@ -39,6 +39,13 @@ class TestServicePermissions(ServiceOrderCommon):
         wizard = self.env["sale.service.order.amend.wizard"].with_user(user).create(values)
         wizard.action_confirm()
 
+    def test_confirm_needs_create_permission(self):
+        draft = self._create_service_order(start="2026-12-01", end="2027-11-30")
+        with self.assertRaises(AccessError):
+            draft.with_user(self.user_plain).action_confirm()
+        draft.with_user(self.user_create).action_confirm()
+        self.assertEqual(draft.state, "sale")
+
     def test_edit_before_invoices_needs_contract_permission(self):
         line = self.order.order_line[1]
         with self.assertRaises(AccessError):

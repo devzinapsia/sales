@@ -57,7 +57,7 @@ class TestServiceInvoicing(ServiceOrderCommon):
         self.assertEqual(invoice.invoice_line_ids.service_period_id, periods)
         # No service deliveries: the warning is recorded, invoicing goes on
         self.assertIn(self.place.name, invoice.service_conformity_warning)
-        self.assertIn("conformity", self.order.message_ids[0].body)
+        self.assertIn(self.place.name, self.order.message_ids[0].body)
         invoice.with_user(self.user_invoice).action_post()
         self.assertEqual(set(periods.mapped("state")), {"ok"})
         self.assertEqual(sum(periods.mapped("balance")), 0.0)
@@ -97,6 +97,11 @@ class TestServiceInvoicing(ServiceOrderCommon):
         period = self._periods()[0]
         with self.assertRaises(AccessError):
             self._invoice(period, self.user_invoice, amounts={period: 1000.0})
+        discounted = self._invoice(period, self.user_discount, amounts={period: 1000.0})
+        self.assertTrue(
+            any(self.user_discount.name in body for body in self.order.message_ids.mapped("body"))
+        )
+        discounted.button_cancel()
         # Lowering the amount by hand on the draft is also controlled when posting
         invoice = self._invoice(period, self.user_invoice)
         invoice.invoice_line_ids.price_unit = 1000.0
@@ -145,6 +150,8 @@ class TestServiceInvoicing(ServiceOrderCommon):
         )
         invoice.with_user(skipper).action_post()
         self.assertEqual(invoice.state, "posted")
+        self.assertIn(skipper.name, invoice.message_ids[0].body)
+        self.assertIn(self.place.name, self.order.message_ids[0].body)
 
     def test_hint_on_invoice_without_order(self):
         with Form(self.env["account.move"].with_context(default_move_type="out_invoice")) as move_form:

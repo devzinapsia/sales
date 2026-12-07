@@ -296,6 +296,8 @@ class SaleOrder(models.Model):
 
     def action_confirm(self):
         service_orders = self.filtered("is_service_order")
+        if service_orders:
+            self._check_service_group("sale_service_order.group_service_order_create")
         for order in service_orders:
             order._check_service_order_ready()
         res = super().action_confirm()
@@ -388,6 +390,7 @@ class SaleOrder(models.Model):
         if self.env.su or self.env.user.has_group(group_xmlid):
             return
         group = self.env.ref(group_xmlid, raise_if_not_found=False)
+        # sudo: only to show the name of the missing group in the error message
         raise AccessError(
             _(
                 "You need the permission '%(group)s' to do this on service orders.",

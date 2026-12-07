@@ -202,9 +202,18 @@ class AccountMove(models.Model):
                 missing = move.invoice_line_ids.service_period_id.filtered(
                     lambda p: p.state in ("pending_delivery", "pending_signature")
                 )
-                if blocked and missing and not user.has_group(
+                if blocked and missing and user.has_group(
                     "sale_service_order.group_service_order_skip_conformity"
                 ):
+                    message = _(
+                        "%(user)s posted the invoice skipping the conformity block; places "
+                        "without conformity: %(places)s.",
+                        user=user.name,
+                        places=", ".join(missing.service_location_id.mapped("name")),
+                    )
+                    move.message_post(body=message)
+                    move.service_order_id.message_post(body=message)
+                elif blocked and missing:
                     raise UserError(
                         _(
                             "%(company)s doesn't invoice without signed conformity, and these "

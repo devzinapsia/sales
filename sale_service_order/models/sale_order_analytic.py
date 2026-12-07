@@ -91,6 +91,8 @@ class SaleOrder(models.Model):
 
     @api.model
     def _service_similar_cost_centers(self, plan, customer):
+        # sudo: read-only lookup of cost center names in the configured plan, to propose
+        # them in a message instead of creating a duplicate
         candidates = self.env["account.analytic.account"].sudo().search(
             [("root_plan_id", "=", plan.id), ("partner_id", "=", False)]
         )

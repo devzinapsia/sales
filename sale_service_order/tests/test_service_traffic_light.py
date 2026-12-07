@@ -28,7 +28,7 @@ class TestServiceTrafficLight(ServiceOrderCommon):
         return order
 
     def _todo_count(self, order):
-        return len(order.activity_ids.filtered(lambda a: "traffic light" in (a.summary or "")))
+        return len(order.activity_ids.filtered(lambda a: order.name in (a.summary or "")))
 
     def test_colors_by_thresholds(self):
         self.assertEqual(self._order_ending_in(90).traffic_light, "green")
@@ -39,6 +39,7 @@ class TestServiceTrafficLight(ServiceOrderCommon):
         self.assertEqual(self._order_ending_in(90).traffic_light, "yellow")
 
     def test_cron_notifies_each_change_once(self):
+        self.company.service_unbilled_alert_months = 0  # only traffic light activities here
         order = self._order_ending_in(45)
         self.env["sale.order"]._cron_service_order_alerts()
         self.assertEqual(order.traffic_light_notified, "yellow")

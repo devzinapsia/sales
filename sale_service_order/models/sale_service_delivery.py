@@ -94,6 +94,7 @@ class SaleServiceDelivery(models.Model):
         string="Items",
         compute="_compute_order_lines",
         store=True,
+        precompute=True,
         help="Items of the order for this place of service. They are printed with quantity 1.",
     )
     period_ids = fields.Many2many(
@@ -352,6 +353,8 @@ class SaleServiceDelivery(models.Model):
         for delivery in self:
             if delivery.state == "cancel":
                 continue
+            # sudo: the state moves only through the cancel wizard, which checks the
+            # permission and the current state first
             delivery.sudo().write({"state": "cancel", "cancel_reason": reason})
             delivery.message_post(
                 body=Markup("%s<br/>%s") % (
