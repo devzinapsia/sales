@@ -45,6 +45,12 @@ class SaleOrderLine(models.Model):
         "frozen at what was already invoiced.",
     )
 
+    service_period_ids = fields.One2many(
+        "sale.service.order.period",
+        "order_line_id",
+        string="Periods",
+    )
+
     # === COMPUTE METHODS === #
 
     @api.depends("order_id")

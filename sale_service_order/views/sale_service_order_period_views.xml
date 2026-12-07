@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="sale_service_order_period_view_list" model="ir.ui.view">
+        <field name="name">sale.service.order.period.list</field>
+        <field name="model">sale.service.order.period</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0"
+                  decoration-danger="is_problem"
+                  decoration-muted="state in ('closed', 'invoiced_outside')"
+                  decoration-success="state == 'ok'">
+                <header>
+                    <button name="action_mark_outside" type="object" string="Outside the order"
+                            groups="sale_service_order.group_service_order_outside"/>
+                </header>
+                <field name="order_id" optional="show"/>
+                <field name="partner_id" optional="hide"/>
+                <field name="service_order_type_id" optional="hide"/>
+                <field name="service_item_number" string="Item"/>
+                <field name="service_location_id"/>
+                <field name="date_from"/>
+                <field name="date_to"/>
+                <field name="months" optional="hide"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="amount_cap" sum="Total"/>
+                <field name="invoiced_amount" sum="Total"/>
+                <field name="balance" sum="Total"/>
+                <field name="outside_delivered" optional="hide"/>
+                <field name="outside_amount" optional="hide"/>
+                <field name="outside_reference" optional="hide"/>
+                <field name="state" widget="badge"
+                       decoration-success="state == 'ok'"
+                       decoration-warning="state in ('pending_delivery', 'pending_signature', 'pending_invoice')"
+                       decoration-muted="state in ('closed', 'invoiced_outside')"/>
+                <field name="is_problem" optional="show"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="sale_service_order_period_view_form" model="ir.ui.view">
+        <field name="name">sale.service.order.period.form</field>
+        <field name="model">sale.service.order.period</field>
+        <field name="arch" type="xml">
+            <form create="0" edit="0" delete="0">
+                <header>
+                    <button name="action_mark_outside" type="object" string="Outside the order"
+                            groups="sale_service_order.group_service_order_outside"/>
+                    <field name="state" widget="statusbar" statusbar_visible="pending_delivery,pending_signature,pending_invoice,ok"/>
+                </header>
+                <sheet>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="order_id"/>
+                            <field name="partner_id"/>
+                            <field name="order_line_id"/>
+                            <field name="service_location_id"/>
+                            <field name="date_from"/>
+                            <field name="date_to"/>
+                            <field name="months"/>
+                        </group>
+                        <group>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="amount_cap"/>
+                            <field name="invoiced_amount"/>
+                            <field name="balance"/>
+                            <field name="outside_delivered"/>
+                            <field name="outside_amount"/>
+                            <field name="outside_reference"/>
+                            <field name="closed"/>
+                            <field name="is_problem"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="sale_service_order_period_view_search" model="ir.ui.view">
+        <field name="name">sale.service.order.period.search</field>
+        <field name="model">sale.service.order.period</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="order_id"/>
+                <field name="partner_id" operator="child_of"/>
+                <field name="service_location_id"/>
+                <field name="service_order_type_id"/>
+                <filter name="problem" string="With problems" domain="[('is_problem', '=', True)]"/>
+                <separator/>
+                <filter name="pending_delivery" string="Pending service delivery" domain="[('state', '=', 'pending_delivery')]"/>
+                <filter name="pending_signature" string="Pending conformity" domain="[('state', '=', 'pending_signature')]"/>
+                <filter name="pending_invoice" string="Pending invoice" domain="[('state', '=', 'pending_invoice')]"/>
+                <filter name="state_ok" string="OK" domain="[('state', 'in', ('ok', 'invoiced_outside'))]"/>
+                <separator/>
+                <filter name="date_from" string="Period" date="date_from"/>
+                <group>
+                    <filter name="group_order" string="Service order" context="{'group_by': 'order_id'}"/>
+                    <filter name="group_partner" string="Customer" context="{'group_by': 'partner_id'}"/>
+                    <filter name="group_location" string="Place of service" context="{'group_by': 'service_location_id'}"/>
+                    <filter name="group_type" string="Order type" context="{'group_by': 'service_order_type_id'}"/>
+                    <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                    <filter name="group_month" string="Month" context="{'group_by': 'date_from:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_service_order_periods" model="ir.actions.act_window">
+        <field name="name">Periods</field>
+        <field name="res_model">sale.service.order.period</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_problem': 1}</field>
+    </record>
+
+    <record id="sale_service_order_close_wizard_view_form" model="ir.ui.view">
+        <field name="name">sale.service.order.close.wizard.form</field>
+        <field name="model">sale.service.order.close.wizard</field>
+        <field name="arch" type="xml">
+            <form>
+                <p class="text-muted">The pending periods from the chosen one on are discarded. The periods already invoiced stay as they are.</p>
+                <group>
+                    <field name="order_id"/>
+                    <field name="period_id" options="{'no_create': True}"/>
+                    <field name="reason"/>
+                </group>
+                <footer>
+                    <button name="action_confirm" type="object" string="Close" class="btn-primary"/>
+                    <button special="cancel" string="Cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="sale_service_period_outside_wizard_view_form" model="ir.ui.view">
+        <field name="name">sale.service.period.outside.wizard.form</field>
+        <field name="model">sale.service.period.outside.wizard</field>
+        <field name="arch" type="xml">
+            <form>
+                <p class="text-muted">For periods invoiced or delivered before loading the order. What is marked isn't requested again, and the amount counts for the caps.</p>
+                <field name="period_ids">
+                    <list>
+                        <field name="name"/>
+                        <field name="service_location_id"/>
+                        <field name="currency_id" column_invisible="1"/>
+                        <field name="amount_cap"/>
+                        <field name="invoiced_amount"/>
+                    </list>
+                </field>
+                <group>
+                    <field name="currency_id" invisible="1"/>
+                    <field name="outside_delivered"/>
+                    <field name="outside_amount"/>
+                    <field name="outside_reference"/>
+                    <field name="reason"/>
+                </group>
+                <footer>
+                    <button name="action_confirm" type="object" string="Confirm" class="btn-primary"/>
+                    <button special="cancel" string="Cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

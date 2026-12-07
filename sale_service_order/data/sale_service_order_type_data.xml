@@ -12,7 +12,7 @@
             <field name="requires_delivery" eval="True"/>
             <field name="uses_traffic_light" eval="True"/>
             <field name="requires_linked_order" eval="False"/>
-            <field name="replaces_linked_order" eval="False"/>
+            <field name="replaces_linked_order" eval="True"/>
             <field name="invoice_separately" eval="False"/>
         </record>
         <record id="service_order_type_extension" model="sale.service.order.type">

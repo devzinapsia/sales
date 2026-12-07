@@ -17,6 +17,27 @@
                 <attribute name="invisible">1</attribute>
             </xpath>
 
+            <xpath expr="//header" position="inside">
+                <button name="action_service_close_from" type="object" string="Close from a period"
+                        groups="sale_service_order.group_service_order_close"
+                        invisible="state != 'sale'"/>
+            </xpath>
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_view_service_periods" type="object" class="oe_stat_button"
+                        icon="fa-calendar" invisible="state != 'sale'">
+                    <span class="o_stat_text">Periods</span>
+                </button>
+            </xpath>
+            <xpath expr="//div[hasclass('oe_title')]" position="after">
+                <field name="service_problem" invisible="1"/>
+                <div class="alert alert-warning" role="alert" invisible="not service_problem">
+                    Some periods are pending after their month ended: check the Periods tab.
+                </div>
+                <div class="alert alert-info" role="alert" invisible="not service_closed_from">
+                    Closed from <field name="service_closed_from" class="oe_inline" readonly="1"/>.
+                </div>
+            </xpath>
+
             <field name="partner_invoice_id" position="attributes">
                 <attribute name="groups"></attribute>
                 <attribute name="string">Invoice address</attribute>
@@ -135,6 +156,24 @@
                         </list>
                     </field>
                 </page>
+                <page string="Periods" name="service_periods" invisible="state != 'sale'">
+                    <field name="service_period_ids" readonly="1">
+                        <list decoration-danger="is_problem" decoration-muted="state in ('closed', 'invoiced_outside')">
+                            <field name="service_item_number" string="Item"/>
+                            <field name="service_location_id"/>
+                            <field name="date_from"/>
+                            <field name="date_to"/>
+                            <field name="currency_id" column_invisible="1"/>
+                            <field name="amount_cap"/>
+                            <field name="invoiced_amount"/>
+                            <field name="balance"/>
+                            <field name="state" widget="badge"
+                                   decoration-success="state == 'ok'"
+                                   decoration-warning="state in ('pending_delivery', 'pending_signature', 'pending_invoice')"/>
+                            <field name="is_problem" column_invisible="1"/>
+                        </list>
+                    </field>
+                </page>
                 <page string="Texts" name="service_texts">
                     <group>
                         <field name="invoice_text_default"/>
@@ -201,6 +240,7 @@
                 <filter name="service_draft" string="Draft" domain="[('state', 'in', ('draft', 'sent'))]"/>
                 <filter name="service_confirmed" string="Confirmed" domain="[('state', '=', 'sale')]"/>
                 <separator/>
+                <filter name="service_problem" string="With problems" domain="[('service_problem', '=', True)]"/>
                 <filter name="service_valid" string="Valid"
                         domain="[('state', '=', 'sale'), ('service_start_date', '&lt;=', 'today'), ('service_end_date', '&gt;=', 'today')]"/>
             </filter>

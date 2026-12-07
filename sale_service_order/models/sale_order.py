@@ -138,7 +138,51 @@ class SaleOrder(models.Model):
         "{{servicio}} or {{periodo}}. Don't use amounts: the service delivery isn't valued.",
     )
 
+    service_period_ids = fields.One2many(
+        "sale.service.order.period",
+        "order_id",
+        string="Periods",
+    )
+    service_problem = fields.Boolean(
+        string="With problems",
+        compute="_compute_service_problem",
+        store=True,
+        index=True,
+        help="Some period is pending (service delivery, conformity or invoice) after its "
+        "month ended.",
+    )
+    service_renewed = fields.Boolean(
+        string="Renewed",
+        compute="_compute_service_renewed",
+        store=True,
+        help="A confirmed order that replaces this one points to it as its linked order.",
+    )
+    service_closed_from = fields.Date(
+        string="Closed from",
+        readonly=True,
+        copy=False,
+        tracking=True,
+        help="The periods from this date on were closed (e.g. the final order replaced this "
+        "extension).",
+    )
+
     # === COMPUTE METHODS === #
+
+    @api.depends("service_period_ids.is_problem")
+    def _compute_service_problem(self):
+        for order in self:
+            order.service_problem = any(order.service_period_ids.mapped("is_problem"))
+
+    @api.depends(
+        "renewed_by_ids.state",
+        "renewed_by_ids.service_order_type_id.replaces_linked_order",
+    )
+    def _compute_service_renewed(self):
+        for order in self:
+            order.service_renewed = any(
+                renewal.state == "sale" and renewal.service_order_type_id.replaces_linked_order
+                for renewal in order.renewed_by_ids
+            )
 
     @api.depends("service_start_date", "service_end_date")
     def _compute_service_months(self):
@@ -240,9 +284,33 @@ class SaleOrder(models.Model):
     # === ACTION METHODS === #
 
     def action_confirm(self):
-        for order in self.filtered("is_service_order"):
+        service_orders = self.filtered("is_service_order")
+        for order in service_orders:
             order._check_service_order_ready()
-        return super().action_confirm()
+        res = super().action_confirm()
+        service_orders._generate_service_periods()
+        return res
+
+    def action_service_close_from(self):
+        self.ensure_one()
+        self._check_service_group("sale_service_order.group_service_order_close")
+        return {
+            "type": "ir.actions.act_window",
+            "name": _("Close from a period"),
+            "res_model": "sale.service.order.close.wizard",
+            "view_mode": "form",
+            "target": "new",
+            "context": {"default_order_id": self.id},
+        }
+
+    def action_view_service_periods(self):
+        self.ensure_one()
+        action = self.env["ir.actions.act_window"]._for_xml_id(
+            "sale_service_order.action_service_order_periods"
+        )
+        action["domain"] = [("order_id", "=", self.id)]
+        action["context"] = {"search_default_group_month": 1}
+        return action
 
     def action_service_apply_texts(self):
         """Copy the default invoice and delivery texts of the order to all its lines,
@@ -310,6 +378,41 @@ class SaleOrder(models.Model):
                     order=self.name,
                 )
             )
+
+    def _generate_service_periods(self):
+        """Create the missing periods of every item: one per billing period of the validity,
+        clipped by it. Idempotent: existing periods are kept as they are (with their
+        deliveries, invoices and amounts), so it can run again after an amendment."""
+        Period = self.env["sale.service.order.period"]
+        vals_list = []
+        for order in self.filtered(lambda o: o.is_service_order and o.state == "sale"):
+            if not order.service_start_date or not order.service_end_date:
+                continue
+            step = int(order.billing_periodicity or "1")
+            ranges = list(
+                Period._iter_period_ranges(order.service_start_date, order.service_end_date, step)
+            )
+            for line in order.order_line.filtered(
+                lambda line: not line.display_type and not line.service_cut
+            ):
+                existing = set(line.service_period_ids.mapped("date_from"))
+                for date_from, date_to, months in ranges:
+                    if date_from in existing:
+                        continue
+                    if order.service_closed_from and date_from >= order.service_closed_from:
+                        continue
+                    vals_list.append(
+                        {
+                            "order_line_id": line.id,
+                            "date_from": date_from,
+                            "date_to": date_to,
+                            "months": months,
+                            "amount_cap": line.price_unit * months,
+                        }
+                    )
+        # sudo: periods are system records, read-only for every user group; whoever may
+        # confirm (or amend) the order generates them through this method only.
+        return Period.sudo().create(vals_list) if vals_list else Period
 
     def _sync_service_line_quantities(self):
         """The quantity of each line is the number of months of the validity, so the line
