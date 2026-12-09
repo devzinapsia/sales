@@ -121,7 +121,7 @@
                                readonly="state == 'cancel' or locked"/>
                         <field name="service_product_id"
                                options="{'no_create': True}"
-                               readonly="state == 'cancel' or (state == 'sale' and service_has_invoices)"/>
+                               readonly="state == 'cancel' or (state == 'sale' and service_has_invoices and service_product_id)"/>
                         <field name="service_cost_center_plan_id" invisible="1"/>
                         <field name="cost_center_account_id" options="{'no_create': True}"
                                readonly="state in ['cancel', 'sale']"/>

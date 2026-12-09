@@ -2,7 +2,7 @@ from odoo import _, api, fields, models
 from odoo.exceptions import AccessError
 
 # Contract terms of a confirmed service order: amount, months and services
-ORDER_PROTECTED_FIELDS = {"order_line", "billing_periodicity", "service_product_id"}
+ORDER_PROTECTED_FIELDS = {"order_line", "billing_periodicity"}
 ORDER_DATE_FIELDS = {"service_start_date", "service_end_date"}
 LINE_PROTECTED_FIELDS = {
     "price_unit",
@@ -119,6 +119,11 @@ class SaleOrder(models.Model):
             self._check_service_group("sale_service_order.group_service_order_dates")
         if ORDER_PROTECTED_FIELDS & fnames:
             confirmed._check_service_terms_editable()
+        if "service_product_id" in fnames:
+            # An order confirmed without service can always get one (it only completes its
+            # cost center); changing an existing service follows the other contract terms
+            confirmed._check_service_group("sale_service_order.group_service_order_create")
+            confirmed.filtered("service_product_id")._check_service_terms_editable()
 
     def _check_service_terms_editable(self):
         if self.env.su:

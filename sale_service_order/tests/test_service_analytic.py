@@ -95,3 +95,15 @@ class TestServiceAnalytic(ServiceOrderCommon):
         order._create_service_invoices({period: period.amount_cap})
         with self.assertRaises(AccessError):
             order.with_user(self.user_create).service_product_id = other
+
+    def test_service_missing_can_be_set_after_invoicing(self):
+        """An invoiced order confirmed without service (before it was required) can still get
+        one, and its cost center with it."""
+        self.company.service_cost_center_auto_create = True
+        order = self._create_service_order()
+        order.action_confirm()
+        order.sudo().write({"service_product_id": False, "cost_center_account_id": False})
+        period = order.service_period_ids[0]
+        order._create_service_invoices({period: period.amount_cap})
+        order.with_user(self.user_create).service_product_id = self.service_product
+        self.assertEqual(order.cost_center_account_id.plan_id, self.line_plan)
