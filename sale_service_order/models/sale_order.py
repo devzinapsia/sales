@@ -404,6 +404,7 @@ class SaleOrder(models.Model):
             label
             for label, value in (
                 (_("Order type"), self.service_order_type_id),
+                (_("Service"), self.service_product_id),
                 (_("Start"), self.service_start_date),
                 (_("End"), self.service_end_date),
             )

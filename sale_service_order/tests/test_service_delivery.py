@@ -179,6 +179,9 @@ class TestServiceDelivery(ServiceOrderCommon):
                 )
 
     def test_print(self):
+        # A company without document layout would get the layout configurator instead
+        if not self.company.external_report_layout_id:
+            self.company.external_report_layout_id = self.env.ref("web.external_layout_standard")
         delivery = self._generate()
         delivery.name = "0001-00031821"
         delivery.action_issue()

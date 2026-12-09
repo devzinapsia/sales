@@ -2,7 +2,7 @@ from odoo import _, api, fields, models
 from odoo.exceptions import AccessError
 
 # Contract terms of a confirmed service order: amount, months and services
-ORDER_PROTECTED_FIELDS = {"order_line", "billing_periodicity"}
+ORDER_PROTECTED_FIELDS = {"order_line", "billing_periodicity", "service_product_id"}
 ORDER_DATE_FIELDS = {"service_start_date", "service_end_date"}
 LINE_PROTECTED_FIELDS = {
     "price_unit",

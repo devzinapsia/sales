@@ -12,3 +12,4 @@ from . import sale_order_analytic
 from . import product_template
 from . import sale_order_lock
 from . import sale_service_order_alert
+from . import sale_order_toolbar

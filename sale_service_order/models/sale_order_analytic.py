@@ -26,6 +26,16 @@ class SaleOrder(models.Model):
         self.filtered("is_service_order")._service_setup_analytics()
         return res
 
+    def write(self, vals):
+        res = super().write(vals)
+        if "service_product_id" in vals:
+            # The service (and so its business line) can still be set or changed on a
+            # confirmed order without invoices: complete its cost center then
+            self.filtered(
+                lambda o: o.is_service_order and o.state == "sale"
+            )._service_setup_analytics()
+        return res
+
     # === BUSINESS METHODS === #
 
     def _service_setup_analytics(self):
@@ -37,6 +47,8 @@ class SaleOrder(models.Model):
                 order._service_find_or_create_cost_center()
             if not order.project_id:
                 order._service_create_project()
+            else:
+                order._service_project_set_cost_center()
 
     def _service_find_or_create_cost_center(self):
         self.ensure_one()
@@ -121,8 +133,20 @@ class SaleOrder(models.Model):
         )
         if not project.account_id:
             project._create_analytic_account()
-        if self.cost_center_account_id:
-            column = self.cost_center_account_id.root_plan_id._column_name()
-            if column in project._fields:
-                project[column] = self.cost_center_account_id
         self.project_id = project
+        self._service_project_set_cost_center()
+
+    def _service_project_set_cost_center(self):
+        """Put the cost center in its plan column of the project, if still empty, and spread
+        it on the order lines (sale_project adds the project accounts to them)."""
+        self.ensure_one()
+        # sudo: same bookkeeping project as above, written only in the cost center column
+        project = self.project_id.sudo()
+        account = self.cost_center_account_id
+        if not project or not account:
+            return
+        column = account.root_plan_id._column_name()
+        if column not in project._fields or project[column]:
+            return
+        project[column] = account
+        self.order_line._compute_analytic_distribution()

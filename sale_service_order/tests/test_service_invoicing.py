@@ -45,6 +45,18 @@ class TestServiceInvoicing(ServiceOrderCommon):
             return self.env["account.move"].browse(result["res_id"])
         return self.env["account.move"].search(result["domain"])
 
+    def test_invoice_wizard_from_form(self):
+        """Saving the wizard through its form view keeps the period of each line."""
+        periods = self._periods()
+        action = periods.with_user(self.user_invoice).action_invoice()
+        wizard_form = Form(self.env[action["res_model"]].with_user(self.user_invoice).with_context(action["context"]))
+        wizard = wizard_form.save()
+        self.assertEqual(wizard.line_ids.period_id, periods)
+        result = wizard.action_create_invoices()
+        invoices = self.env["account.move"].browse(result["res_id"]) if result.get("res_id") else \
+            self.env["account.move"].search(result["domain"])
+        self.assertTrue(invoices)
+
     def test_invoice_full_period(self):
         periods = self._periods()
         invoice = self._invoice(periods, self.user_invoice, prd="según PRD 5580")

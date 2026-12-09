@@ -1,3 +1,5 @@
+from odoo import Command
+from odoo.exceptions import AccessError
 from odoo.tests import tagged
 
 from .common import ServiceOrderCommon
@@ -66,3 +68,30 @@ class TestServiceAnalytic(ServiceOrderCommon):
         self.assertEqual(
             self._distribution_accounts(invoice.invoice_line_ids.analytic_distribution), expected
         )
+
+    def test_service_set_after_confirm_completes_cost_center(self):
+        """An order confirmed with a service without business line gets its cost center when
+        the service is changed while it has no invoices; afterwards the service is locked."""
+        self.company.service_cost_center_auto_create = True
+        other = self.env["product.product"].create(
+            {
+                "name": "Service without business line",
+                "type": "service",
+                "sale_ok": True,
+                "taxes_id": [Command.set(self.service_product.taxes_id.ids)],
+            }
+        )
+        order = self._create_service_order(service_product_id=other.id)
+        self.assertEqual(order.service_product_id, other)
+        order.action_confirm()
+        self.assertFalse(order.cost_center_account_id)
+        order.with_user(self.user_create).service_product_id = self.service_product
+        cost_center = order.cost_center_account_id
+        self.assertEqual(cost_center.plan_id, self.line_plan)
+        expected = order.project_id.account_id | cost_center
+        for line in order.order_line:
+            self.assertEqual(self._distribution_accounts(line.analytic_distribution), expected)
+        period = order.service_period_ids[0]
+        order._create_service_invoices({period: period.amount_cap})
+        with self.assertRaises(AccessError):
+            order.with_user(self.user_create).service_product_id = other

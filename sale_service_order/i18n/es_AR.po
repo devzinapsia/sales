@@ -2278,6 +2278,8 @@ msgid "Sequence"
 msgstr "Secuencia"
 
 #. module: sale_service_order
+#. odoo-python
+#: code:addons/sale_service_order/models/sale_order.py:0
 #: model:ir.model.fields,field_description:sale_service_order.field_sale_order__service_product_id
 msgid "Service"
 msgstr "Servicio"

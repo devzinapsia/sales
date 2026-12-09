@@ -67,6 +67,34 @@ class TestServiceOrder(ServiceOrderCommon):
         with self.assertRaises(UserError):
             order.action_confirm()
 
+    def test_confirm_requires_service(self):
+        order = self._create_service_order(service_product_id=False)
+        with self.assertRaises(UserError):
+            order.action_confirm()
+        self.assertEqual(order.state, "draft")
+
+    def test_service_order_views_hide_sales_actions(self):
+        """The Service orders menu shows only the allowed sales actions; normal sales keep all."""
+        def toolbar_xmlids(view_xmlid):
+            view = self.env.ref(view_xmlid)
+            result = self.env["sale.order"].get_views([[view.id, view.type]], {"toolbar": True})
+            ids = [a["id"] for actions in result["views"][view.type]["toolbar"].values() for a in actions]
+            return set(
+                self.env["ir.model.data"].search(
+                    [("model", "=like", "ir.actions.%"), ("res_id", "in", ids)]
+                ).mapped("complete_name")
+            )
+
+        standard = toolbar_xmlids("sale.view_quotation_tree")
+        self.assertIn("sale.action_view_sale_advance_payment_inv", standard)
+        service_list = toolbar_xmlids("sale_service_order.view_order_list_service_order")
+        self.assertIn("sale.action_mass_cancel_orders", service_list)
+        self.assertIn("sale.mail_followers_edit_action_from_sale", service_list)
+        for service in (service_list, toolbar_xmlids("sale_service_order.view_order_form_service_order")):
+            self.assertNotIn("sale.action_view_sale_advance_payment_inv", service)
+            self.assertNotIn("sale.action_report_saleorder", service)
+            self.assertNotIn("sale.model_sale_order_action_share", service)
+
     def test_create_requires_permission(self):
         with self.assertRaises(AccessError):
             self.env["sale.order"].with_user(self.user_plain).create(

@@ -9,6 +9,34 @@
         <field name="mode">primary</field>
         <field name="priority">100</field>
         <field name="arch" type="xml">
+            <!-- Marks the views of service orders for the gear menu patch (static/src/js) -->
+            <xpath expr="/form" position="attributes">
+                <attribute name="class" add="o_sale_service_order" separator=" "/>
+            </xpath>
+            <!-- Quotation sending, pro-forma, the quotation report and the customer preview
+                 don't apply to a service order contract -->
+            <xpath expr="//button[@id='quotation_send_primary']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//button[@id='quotation_send']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//button[@id='send_proforma_primary']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//button[@id='send_proforma']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//button[@name='sale.action_report_saleorder']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//button[@name='action_preview_sale_order']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <!-- Without the Send button, confirming is the main action of a draft order -->
+            <xpath expr="//button[@name='action_confirm'][not(@id)]" position="attributes">
+                <attribute name="class">btn-primary</attribute>
+            </xpath>
             <!-- Service orders are invoiced per period, never with the standard wizard -->
             <xpath expr="//button[@id='create_invoice']" position="attributes">
                 <attribute name="invisible">1</attribute>
@@ -93,7 +121,7 @@
                                readonly="state == 'cancel' or locked"/>
                         <field name="service_product_id"
                                options="{'no_create': True}"
-                               readonly="state in ['cancel', 'sale']"/>
+                               readonly="state == 'cancel' or (state == 'sale' and service_has_invoices)"/>
                         <field name="service_cost_center_plan_id" invisible="1"/>
                         <field name="cost_center_account_id" options="{'no_create': True}"
                                readonly="state in ['cancel', 'sale']"/>
@@ -241,7 +269,7 @@
         <field name="model">sale.order</field>
         <field name="priority">100</field>
         <field name="arch" type="xml">
-            <list string="Service orders" sample="1">
+            <list string="Service orders" sample="1" class="o_sale_service_order">
                 <field name="name" string="Number" readonly="1" decoration-bf="1"/>
                 <field name="partner_id" readonly="1"/>
                 <field name="service_order_type_id"/>
