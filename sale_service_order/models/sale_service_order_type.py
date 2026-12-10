@@ -40,6 +40,14 @@ class SaleServiceOrderType(models.Model):
         help="When confirmed, the linked order leaves the expiration traffic light because it "
         "has been renewed (e.g. an extension).",
     )
+    allowed_linked_type_ids = fields.Many2many(
+        "sale.service.order.type",
+        "sale_service_order_type_allowed_linked_rel",
+        "type_id",
+        "linked_type_id",
+        string="Created over",
+        help="Types of the order this one can be linked to. Leave empty to allow any type.",
+    )
     invoice_separately = fields.Boolean(
         string="Invoiced separately",
         help="Informative: the order adjusts the amount of another contract and is invoiced on "

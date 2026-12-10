@@ -106,6 +106,7 @@
                 <field name="is_service_order" invisible="1"/>
                 <field name="service_commercial_partner_id" invisible="1"/>
                 <field name="service_requires_linked_order" invisible="1"/>
+                <field name="service_allowed_linked_type_ids" invisible="1"/>
                 <field name="service_requires_delivery" invisible="1"/>
                 <group name="service_order_header">
                     <group name="service_order_contract">

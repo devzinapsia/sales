@@ -12,6 +12,7 @@
                 <field name="uses_traffic_light"/>
                 <field name="requires_linked_order"/>
                 <field name="replaces_linked_order"/>
+                <field name="allowed_linked_type_ids" widget="many2many_tags" optional="show"/>
                 <field name="invoice_separately" optional="hide"/>
                 <field name="company_id" groups="base.group_multi_company" optional="show"/>
             </list>
@@ -34,6 +35,8 @@
                             <field name="uses_traffic_light"/>
                             <field name="requires_linked_order"/>
                             <field name="replaces_linked_order"/>
+                            <field name="allowed_linked_type_ids" widget="many2many_tags"
+                                   invisible="not requires_linked_order"/>
                             <field name="invoice_separately"/>
                         </group>
                         <group name="other">

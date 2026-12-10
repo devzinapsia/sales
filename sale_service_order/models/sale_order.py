@@ -61,8 +61,14 @@ class SaleOrder(models.Model):
         copy=False,
         check_company=True,
         domain="[('is_service_order', '=', True), ('company_id', '=', company_id), "
-        "('id', '!=', id)]",
+        "('id', '!=', id), ('service_order_type_id', 'in', service_allowed_linked_type_ids)]",
         help="The service order this one extends or redetermines.",
+    )
+    service_allowed_linked_type_ids = fields.Many2many(
+        "sale.service.order.type",
+        compute="_compute_service_allowed_linked_type_ids",
+        help="Technical: types the linked order can have (all of them when the order type "
+        "doesn't restrict it).",
     )
     linked_order_ref = fields.Char(
         string="Linked order number",
@@ -195,6 +201,14 @@ class SaleOrder(models.Model):
                 for renewal in order.renewed_by_ids
             )
 
+    @api.depends("service_order_type_id.allowed_linked_type_ids")
+    def _compute_service_allowed_linked_type_ids(self):
+        all_types = self.env["sale.service.order.type"].search([])
+        for order in self:
+            order.service_allowed_linked_type_ids = (
+                order.service_order_type_id.allowed_linked_type_ids or all_types
+            )
+
     @api.depends("service_start_date", "service_end_date")
     def _compute_service_months(self):
         for order in self:
@@ -252,6 +266,22 @@ class SaleOrder(models.Model):
                     )
                 )
 
+    @api.constrains("service_order_type_id", "linked_order_id")
+    def _check_service_linked_order_type(self):
+        for order in self.filtered(lambda o: o.is_service_order and o.linked_order_id):
+            allowed = order.service_order_type_id.allowed_linked_type_ids
+            if allowed and order.linked_order_id.service_order_type_id not in allowed:
+                raise ValidationError(
+                    _(
+                        "An order of type %(type)s can't be linked to %(linked)s, of type "
+                        "%(linked_type)s. Allowed types: %(allowed)s.",
+                        type=order.service_order_type_id.name,
+                        linked=order.linked_order_id.name,
+                        linked_type=order.linked_order_id.service_order_type_id.name,
+                        allowed=", ".join(allowed.mapped("name")),
+                    )
+                )
+
     # === CRUD METHODS === #
 
     @api.model_create_multi
@@ -291,6 +321,23 @@ class SaleOrder(models.Model):
     def _onchange_service_dates(self):
         if self.is_service_order:
             self._sync_service_line_quantities()
+
+    @api.onchange("linked_order_id")
+    def _onchange_linked_order_id(self):
+        """An extension or a redetermination belongs to the same tender as the order it
+        links: propose its file and procedure numbers, and its customer and service when
+        still empty. They stay editable."""
+        linked = self.linked_order_id
+        if not self.is_service_order or not linked:
+            return
+        if linked.file_ref:
+            self.file_ref = linked.file_ref
+        if linked.procedure_ref:
+            self.procedure_ref = linked.procedure_ref
+        if not self.partner_id:
+            self.partner_id = linked.partner_id
+        if not self.service_product_id:
+            self.service_product_id = linked.service_product_id
 
     # === ACTION METHODS === #
 

@@ -1,7 +1,7 @@
 from datetime import date
 
 from odoo.exceptions import AccessError, UserError, ValidationError
-from odoo.tests import tagged
+from odoo.tests import Form, tagged
 
 from odoo.addons.sale_service_order.models.sale_order import service_months_between
 
@@ -60,6 +60,49 @@ class TestServiceOrder(ServiceOrderCommon):
         )
         other.action_confirm()
         self.assertIn(other, original.renewed_by_ids)
+
+    def test_linked_order_proposes_file_and_procedure(self):
+        original = self._create_service_order(file_ref="EX-2024-1", procedure_ref="LP 10/24")
+        with Form(
+            self.env["sale.order"].with_context(default_is_service_order=True),
+            view="sale_service_order.view_order_form_service_order",
+        ) as form:
+            form.service_order_type_id = self.type_extension
+            form.linked_order_id = original
+            self.assertEqual(form.file_ref, "EX-2024-1")
+            self.assertEqual(form.procedure_ref, "LP 10/24")
+            self.assertEqual(form.partner_id, self.customer)
+            self.assertEqual(form.service_product_id, self.service_product)
+            # Still editable
+            form.procedure_ref = "LP 99/26"
+            self.assertEqual(form.procedure_ref, "LP 99/26")
+            form.service_start_date = date(2026, 12, 1)
+            form.service_end_date = date(2027, 11, 30)
+        extension = form.record
+        self.assertEqual(extension.file_ref, "EX-2024-1")
+        self.assertEqual(extension.procedure_ref, "LP 99/26")
+
+    def test_linked_order_allowed_types(self):
+        original = self._create_service_order()
+        redetermination = self._create_service_order(
+            order_type=self.type_redetermination, linked_order_id=original.id
+        )
+        self.assertIn(self.type_traditional, redetermination.service_allowed_linked_type_ids)
+        self.assertNotIn(self.type_redetermination, redetermination.service_allowed_linked_type_ids)
+        with self.assertRaises(ValidationError):
+            self._create_service_order(
+                order_type=self.type_extension, linked_order_id=redetermination.id
+            )
+        with self.assertRaises(ValidationError):
+            self._create_service_order(
+                order_type=self.type_redetermination, linked_order_id=redetermination.id
+            )
+        # A type without restriction accepts any linked order
+        self.type_traditional.allowed_linked_type_ids = False
+        self.assertIn(
+            self.type_redetermination,
+            self._create_service_order().service_allowed_linked_type_ids,
+        )
 
     def test_confirm_requires_place_of_service(self):
         order = self._create_service_order()

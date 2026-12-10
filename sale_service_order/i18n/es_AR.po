@@ -2794,25 +2794,26 @@ msgstr "El fin de %(order)s no puede ser anterior a su inicio."
 #. odoo-python
 #: code:addons/sale_service_order/models/account_move.py:0
 msgid ""
-"The invoice exceeds the amount of the period %(period)s: %(total)s invoiced "
-"out of %(cap)s."
-msgstr "La factura supera el importe del período %(period)s: %(total)s facturado de %(cap)s."
+"The invoice exceeds the amount of the period %(period)s. Untaxed amounts: the "
+"period is %(cap)s, it already has %(already)s invoiced and this invoice adds "
+"%(new)s. Check the price of the invoice line of that period."
+msgstr "La factura supera el importe del período %(period)s. Importes sin impuestos: el período es de %(cap)s, ya tiene %(already)s facturado y esta factura suma %(new)s. Revisá el precio de la línea de ese período en la factura."
 
 #. module: sale_service_order
 #. odoo-python
 #: code:addons/sale_service_order/models/account_move.py:0
 msgid ""
-"The invoice exceeds the total of the item %(item)s of %(order)s: %(total)s "
-"invoiced out of %(cap)s."
-msgstr "La factura supera el total del renglón %(item)s de %(order)s: %(total)s facturado de %(cap)s."
+"The invoice exceeds the total of the item %(item)s of %(order)s. Untaxed "
+"amounts: %(total)s would be invoiced out of %(cap)s."
+msgstr "La factura supera el total del renglón %(item)s de %(order)s. Importes sin impuestos: quedaría facturado %(total)s de %(cap)s."
 
 #. module: sale_service_order
 #. odoo-python
 #: code:addons/sale_service_order/models/account_move.py:0
 msgid ""
-"The invoice exceeds the total of the service order %(order)s: %(total)s "
-"invoiced out of %(cap)s."
-msgstr "La factura supera el total de la orden de servicio %(order)s: %(total)s facturado de %(cap)s."
+"The invoice exceeds the total of the service order %(order)s. Untaxed "
+"amounts: %(total)s would be invoiced out of %(cap)s."
+msgstr "La factura supera el total de la orden de servicio %(order)s. Importes sin impuestos: quedaría facturado %(total)s de %(cap)s."
 
 #. module: sale_service_order
 #. odoo-python
@@ -3263,3 +3264,59 @@ msgstr "no"
 #: code:addons/sale_service_order/wizard/sale_service_period_outside_wizard.py:0
 msgid "yes"
 msgstr "sí"
+
+#. module: sale_service_order
+#: model:sale.service.order.type,name:sale_service_order.service_order_type_traditional_no_delivery
+msgid "Traditional without service deliveries"
+msgstr "Tradicional sin remito"
+
+#. module: sale_service_order
+#: model:sale.service.order.type,description:sale_service_order.service_order_type_traditional_no_delivery
+msgid "Initial contract with a customer that doesn't require a signed service delivery to invoice."
+msgstr "Contrato inicial con un organismo que no exige el remito firmado para facturar."
+
+#. module: sale_service_order
+#: model:sale.service.order.type,name:sale_service_order.service_order_type_extraordinary_extension
+msgid "Extraordinary extension"
+msgstr "Prórroga extraordinaria"
+
+#. module: sale_service_order
+#: model:sale.service.order.type,description:sale_service_order.service_order_type_extraordinary_extension
+msgid "Extension beyond the terms of the original purchase order. It works as an extension."
+msgstr "Prórroga fuera de las condiciones de la orden de compra original. Funciona como una prórroga."
+
+#. module: sale_service_order
+#: model:sale.service.order.type,name:sale_service_order.service_order_type_expansion
+msgid "Expansion"
+msgstr "Ampliación"
+
+#. module: sale_service_order
+#: model:sale.service.order.type,description:sale_service_order.service_order_type_expansion
+msgid "Name some customers give to an extension. It works as an extension."
+msgstr "Nombre que algunos organismos le dan a la prórroga. Funciona como una prórroga."
+
+#. module: sale_service_order
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_order_type__allowed_linked_type_ids
+msgid "Created over"
+msgstr "Se crea sobre"
+
+#. module: sale_service_order
+#: model:ir.model.fields,help:sale_service_order.field_sale_service_order_type__allowed_linked_type_ids
+msgid "Types of the order this one can be linked to. Leave empty to allow any type."
+msgstr "Tipos de la orden a la que se puede vincular esta. Vacío permite cualquier tipo."
+
+#. module: sale_service_order
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_order__service_allowed_linked_type_ids
+msgid "Service Allowed Linked Type"
+msgstr "Tipos permitidos de la orden vinculada"
+
+#. module: sale_service_order
+#: model:ir.model.fields,help:sale_service_order.field_sale_order__service_allowed_linked_type_ids
+msgid "Technical: types the linked order can have (all of them when the order type doesn't restrict it)."
+msgstr "Técnico: tipos que puede tener la orden vinculada (todos, si el tipo de orden no lo restringe)."
+
+#. module: sale_service_order
+#: code:addons/sale_service_order/models/sale_order.py:0
+#, python-format
+msgid "An order of type %(type)s can't be linked to %(linked)s, of type %(linked_type)s. Allowed types: %(allowed)s."
+msgstr "Una orden de tipo %(type)s no se puede vincular a %(linked)s, de tipo %(linked_type)s. Tipos permitidos: %(allowed)s."

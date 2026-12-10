@@ -4,6 +4,7 @@ from markupsafe import Markup
 
 from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, UserError, ValidationError
+from odoo.tools.misc import formatLang
 
 
 class AccountMoveLine(models.Model):
@@ -129,11 +130,14 @@ class AccountMove(models.Model):
             if currency.compare_amounts(total, period.amount_cap) > 0:
                 raise ValidationError(
                     _(
-                        "The invoice exceeds the amount of the period %(period)s: %(total)s "
-                        "invoiced out of %(cap)s.",
+                        "The invoice exceeds the amount of the period %(period)s. Untaxed "
+                        "amounts: the period is %(cap)s, it already has %(already)s invoiced and "
+                        "this invoice adds %(new)s. Check the price of the invoice line of that "
+                        "period.",
                         period=period.name,
-                        total=total,
-                        cap=period.amount_cap,
+                        cap=formatLang(self.env, period.amount_cap, currency_obj=currency),
+                        already=formatLang(self.env, already, currency_obj=currency),
+                        new=formatLang(self.env, new, currency_obj=currency),
                     )
                 )
             if currency.compare_amounts(total, 0.0) < 0:
@@ -175,12 +179,12 @@ class AccountMove(models.Model):
             if line.currency_id.compare_amounts(total, line.price_subtotal) > 0:
                 raise ValidationError(
                     _(
-                        "The invoice exceeds the total of the item %(item)s of %(order)s: "
-                        "%(total)s invoiced out of %(cap)s.",
+                        "The invoice exceeds the total of the item %(item)s of %(order)s. "
+                        "Untaxed amounts: %(total)s would be invoiced out of %(cap)s.",
                         item=line.service_item_number or line.product_id.display_name,
                         order=line.order_id.name,
-                        total=total,
-                        cap=line.price_subtotal,
+                        total=formatLang(self.env, total, currency_obj=line.currency_id),
+                        cap=formatLang(self.env, line.price_subtotal, currency_obj=line.currency_id),
                     )
                 )
         for order in periods.order_id:
@@ -188,11 +192,11 @@ class AccountMove(models.Model):
             if order.currency_id.compare_amounts(total, order.amount_untaxed) > 0:
                 raise ValidationError(
                     _(
-                        "The invoice exceeds the total of the service order %(order)s: "
-                        "%(total)s invoiced out of %(cap)s.",
+                        "The invoice exceeds the total of the service order %(order)s. "
+                        "Untaxed amounts: %(total)s would be invoiced out of %(cap)s.",
                         order=order.name,
-                        total=total,
-                        cap=order.amount_untaxed,
+                        total=formatLang(self.env, total, currency_obj=order.currency_id),
+                        cap=formatLang(self.env, order.amount_untaxed, currency_obj=order.currency_id),
                     )
                 )
 

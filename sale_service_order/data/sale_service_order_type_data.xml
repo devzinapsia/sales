@@ -12,7 +12,7 @@
             <field name="requires_delivery" eval="True"/>
             <field name="uses_traffic_light" eval="True"/>
             <field name="requires_linked_order" eval="False"/>
-            <field name="replaces_linked_order" eval="True"/>
+            <field name="replaces_linked_order" eval="False"/>
             <field name="invoice_separately" eval="False"/>
         </record>
         <record id="service_order_type_extension" model="sale.service.order.type">
@@ -20,6 +20,39 @@
             <field name="code">extension</field>
             <field name="sequence">20</field>
             <field name="description">New order that replaces the previous one when it expires: same file and procedure, new number, usually same items and prices.</field>
+            <field name="requires_delivery" eval="True"/>
+            <field name="uses_traffic_light" eval="True"/>
+            <field name="requires_linked_order" eval="True"/>
+            <field name="replaces_linked_order" eval="True"/>
+            <field name="invoice_separately" eval="False"/>
+        </record>
+        <record id="service_order_type_traditional_no_delivery" model="sale.service.order.type">
+            <field name="name">Traditional without service deliveries</field>
+            <field name="code">traditional_no_delivery</field>
+            <field name="sequence">15</field>
+            <field name="description">Initial contract with a customer that doesn't require a signed service delivery to invoice.</field>
+            <field name="requires_delivery" eval="False"/>
+            <field name="uses_traffic_light" eval="True"/>
+            <field name="requires_linked_order" eval="False"/>
+            <field name="replaces_linked_order" eval="False"/>
+            <field name="invoice_separately" eval="False"/>
+        </record>
+        <record id="service_order_type_extraordinary_extension" model="sale.service.order.type">
+            <field name="name">Extraordinary extension</field>
+            <field name="code">extraordinary_extension</field>
+            <field name="sequence">22</field>
+            <field name="description">Extension beyond the terms of the original purchase order. It works as an extension.</field>
+            <field name="requires_delivery" eval="True"/>
+            <field name="uses_traffic_light" eval="True"/>
+            <field name="requires_linked_order" eval="True"/>
+            <field name="replaces_linked_order" eval="True"/>
+            <field name="invoice_separately" eval="False"/>
+        </record>
+        <record id="service_order_type_expansion" model="sale.service.order.type">
+            <field name="name">Expansion</field>
+            <field name="code">expansion</field>
+            <field name="sequence">25</field>
+            <field name="description">Name some customers give to an extension. It works as an extension.</field>
             <field name="requires_delivery" eval="True"/>
             <field name="uses_traffic_light" eval="True"/>
             <field name="requires_linked_order" eval="True"/>
@@ -36,6 +69,43 @@
             <field name="requires_linked_order" eval="True"/>
             <field name="replaces_linked_order" eval="False"/>
             <field name="invoice_separately" eval="True"/>
+        </record>
+        <!-- Types each one can be created over: set apart, once all types exist -->
+        <record id="service_order_type_extension" model="sale.service.order.type">
+            <field name="allowed_linked_type_ids" eval="[Command.set([
+                ref('service_order_type_traditional'),
+                ref('service_order_type_traditional_no_delivery'),
+                ref('service_order_type_extension'),
+                ref('service_order_type_extraordinary_extension'),
+                ref('service_order_type_expansion'),
+            ])]"/>
+        </record>
+        <record id="service_order_type_extraordinary_extension" model="sale.service.order.type">
+            <field name="allowed_linked_type_ids" eval="[Command.set([
+                ref('service_order_type_traditional'),
+                ref('service_order_type_traditional_no_delivery'),
+                ref('service_order_type_extension'),
+                ref('service_order_type_extraordinary_extension'),
+                ref('service_order_type_expansion'),
+            ])]"/>
+        </record>
+        <record id="service_order_type_expansion" model="sale.service.order.type">
+            <field name="allowed_linked_type_ids" eval="[Command.set([
+                ref('service_order_type_traditional'),
+                ref('service_order_type_traditional_no_delivery'),
+                ref('service_order_type_extension'),
+                ref('service_order_type_extraordinary_extension'),
+                ref('service_order_type_expansion'),
+            ])]"/>
+        </record>
+        <record id="service_order_type_redetermination" model="sale.service.order.type">
+            <field name="allowed_linked_type_ids" eval="[Command.set([
+                ref('service_order_type_traditional'),
+                ref('service_order_type_traditional_no_delivery'),
+                ref('service_order_type_extension'),
+                ref('service_order_type_extraordinary_extension'),
+                ref('service_order_type_expansion'),
+            ])]"/>
         </record>
     </data>
 </odoo>
