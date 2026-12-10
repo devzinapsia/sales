@@ -104,6 +104,20 @@ class TestServiceOrder(ServiceOrderCommon):
             self._create_service_order().service_allowed_linked_type_ids,
         )
 
+    def test_line_product_follows_order_service(self):
+        other = self.env["product.product"].create(
+            {"name": "Other cleaning service", "type": "service", "sale_ok": True,
+             "invoice_policy": "order", "taxes_id": self.service_product.taxes_id.ids}
+        )
+        order = self._create_service_order()
+        prices = order.order_line.mapped("price_unit")
+        order.service_product_id = other
+        self.assertEqual(order.order_line.product_id, other)
+        self.assertEqual(order.order_line.mapped("price_unit"), prices)
+        # Lines created with another product take the service of the order
+        order2 = self._create_service_order(service_product_id=other.id)
+        self.assertEqual(order2.order_line.product_id, other)
+
     def test_confirm_requires_place_of_service(self):
         order = self._create_service_order()
         order.order_line[0].service_location_id = False

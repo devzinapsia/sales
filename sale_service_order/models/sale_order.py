@@ -296,6 +296,7 @@ class SaleOrder(models.Model):
                 ).next_by_code("sale.service.order") or _("New")
         orders = super().create(vals_list)
         orders.filtered("is_service_order")._sync_service_line_quantities()
+        orders.filtered("is_service_order")._sync_service_line_products()
         return orders
 
     def write(self, vals):
@@ -306,7 +307,22 @@ class SaleOrder(models.Model):
         res = super().write(vals)
         if {"service_start_date", "service_end_date"} & set(vals):
             self.filtered("is_service_order")._sync_service_line_quantities()
+        if {"service_product_id", "order_line"} & set(vals):
+            self.filtered("is_service_order")._sync_service_line_products()
         return res
+
+    def _sync_service_line_products(self):
+        """For now the service is set at order level: every item takes the product of the
+        order, keeping its own monthly price. Items already invoiced or delivered keep
+        their product (the core doesn't allow changing it)."""
+        for order in self.filtered("service_product_id"):
+            product = order.service_product_id
+            lines = order.order_line.filtered(
+                lambda l: not l.display_type and l.product_id != product and l.product_updatable
+            )
+            for line in lines:
+                # sudo: the change of service was already authorized on the order
+                line.sudo().write({"product_id": product.id, "price_unit": line.price_unit})
 
     def get_formview_id(self, access_uid=None):
         """Service orders always open in their own form, also from links outside the

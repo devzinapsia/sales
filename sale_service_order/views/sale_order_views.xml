@@ -163,6 +163,16 @@
                        domain="[('is_service_location', '=', True), ('parent_id', '=', parent.service_commercial_partner_id)]"
                        context="{'default_parent_id': parent.service_commercial_partner_id, 'default_type': 'delivery', 'default_is_service_location': True}"/>
             </xpath>
+            <!-- The service is set at order level: the product of each item follows it -->
+            <xpath expr="//field[@name='order_line']/list/field[@name='product_template_id']" position="attributes">
+                <attribute name="readonly">1</attribute>
+                <attribute name="force_save">1</attribute>
+                <attribute name="optional">hide</attribute>
+            </xpath>
+            <xpath expr="//field[@name='order_line']/list/field[@name='product_id']" position="attributes">
+                <attribute name="readonly">1</attribute>
+                <attribute name="force_save">1</attribute>
+            </xpath>
             <xpath expr="//field[@name='order_line']/list/field[@name='product_uom_qty']" position="attributes">
                 <attribute name="string">Months</attribute>
                 <attribute name="readonly">1</attribute>
@@ -173,6 +183,10 @@
             <xpath expr="//field[@name='order_line']/list/field[@name='price_unit']" position="after">
                 <field name="invoice_text" optional="hide"/>
                 <field name="delivery_text" optional="hide"/>
+            </xpath>
+            <xpath expr="//field[@name='order_line']/form//field[@name='product_id']" position="attributes">
+                <attribute name="readonly">1</attribute>
+                <attribute name="force_save">1</attribute>
             </xpath>
             <xpath expr="//field[@name='order_line']/form//label[@for='product_uom_qty']" position="attributes">
                 <attribute name="string">Months</attribute>
