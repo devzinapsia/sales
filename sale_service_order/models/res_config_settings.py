@@ -43,6 +43,21 @@ class ResConfigSettings(models.TransientModel):
         help="Periods without signed conformity can't be invoiced, except by users with the "
         "permission to skip the block. Off: the invoice shows a warning and goes on.",
     )
+    service_invoice_journal_id = fields.Many2one(
+        related="company_id.service_invoice_journal_id",
+        readonly=False,
+        string="Service orders journal",
+        domain="[('type', '=', 'sale'), ('company_id', '=', company_id)]",
+        help="Default journal of the invoices of service orders. Empty: the usual sales "
+        "journal of the order.",
+    )
+    service_conformity_attachment_required = fields.Boolean(
+        related="company_id.service_conformity_attachment_required",
+        readonly=False,
+        string="Signed delivery attachment required",
+        help="Registering the conformity requires attaching the signed service delivery (PDF "
+        "or photo).",
+    )
     service_cost_center_plan_id = fields.Many2one(
         related="company_id.service_cost_center_plan_id",
         readonly=False,

@@ -14,12 +14,12 @@ class TestServicePermissions(ServiceOrderCommon):
         super().setUpClass()
         cls.user_amend = new_test_user(
             cls.env, login="so_amend",
-            groups="sale_service_order.group_service_order_amend",
+            groups="sale_service_order.group_service_order_user,sale_service_order.group_service_order_amend",
             company_id=cls.company.id,
         )
         cls.user_dates = new_test_user(
             cls.env, login="so_dates",
-            groups="sale_service_order.group_service_order_dates",
+            groups="sale_service_order.group_service_order_user,sale_service_order.group_service_order_dates",
             company_id=cls.company.id,
         )
         cls.order = cls._create_service_order()
@@ -71,7 +71,13 @@ class TestServicePermissions(ServiceOrderCommon):
 
     def test_validity_needs_dates_permission(self):
         with self.assertRaises(AccessError):
-            self.order.with_user(self.user_create).service_end_date = date(2027, 11, 30)
+            self.order.with_user(self.user_plain).service_end_date = date(2027, 11, 30)
+        # Without invoices the validity is one more contract term
+        self.order.with_user(self.user_create).service_end_date = date(2027, 11, 30)
+        self.assertEqual(self.order.service_months, 36)
+        self._invoice_first_period()
+        with self.assertRaises(AccessError):
+            self.order.with_user(self.user_create).service_end_date = date(2027, 10, 31)
         self.order.with_user(self.user_dates).service_end_date = date(2027, 11, 30)
         self.assertEqual(self.order.service_months, 36)
         self.assertEqual(self.order.order_line.mapped("product_uom_qty"), [36.0, 36.0])
@@ -110,7 +116,7 @@ class TestServicePermissions(ServiceOrderCommon):
              "type": "delivery", "is_service_location": True}
         )
         self._amend(self.user_amend, operation="add", add_item_number="3", add_location_id=new_place.id,
-                    add_product_id=self.service_product.id, add_price=1000.0,
+                    add_price=1000.0,
                     effective_date=date(2026, 6, 15))
         new_line = self.order.order_line.filtered(lambda l: l.service_location_id == new_place)
         self.assertEqual(new_line.service_date_from, date(2026, 6, 1))
@@ -120,7 +126,7 @@ class TestServicePermissions(ServiceOrderCommon):
     def test_dashboard_counts(self):
         alerts = self.env["sale.service.order.alert"].search([("company_id", "=", self.company.id)])
         by_alert = {a.alert: a.record_count for a in alerts}
-        self.assertEqual(len(by_alert), 8)
+        self.assertEqual(len(by_alert), 9)
         self.assertGreaterEqual(by_alert["pending_delivery"], 2)  # this order's past months
         action = alerts.filtered(lambda a: a.alert == "pending_delivery").action_open()
         self.assertEqual(action["res_model"], "sale.service.order.period")

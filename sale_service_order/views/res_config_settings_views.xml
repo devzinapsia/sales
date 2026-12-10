@@ -11,7 +11,7 @@
                         <field name="service_order_enabled"/>
                     </setting>
                     <setting id="service_traffic_light" string="Expiration traffic light"
-                             help="Days left to the end of a service order for each color."
+                             help="Green: more days left than the yellow threshold. Yellow and red: that many days or fewer to the end. Bordeaux: ended without renewal."
                              invisible="not service_order_enabled">
                         <div class="content-group">
                             <div class="row mt8">
@@ -32,6 +32,16 @@
                              help="The conformity of a service delivery requires who signed it and when."
                              invisible="not service_order_enabled">
                         <field name="service_signature_required"/>
+                    </setting>
+                    <setting id="service_conformity_attachment_required"
+                             help="Registering the conformity requires attaching the signed service delivery (PDF or photo)."
+                             invisible="not service_order_enabled">
+                        <field name="service_conformity_attachment_required"/>
+                    </setting>
+                    <setting id="service_invoice_journal" string="Service orders journal"
+                             help="Default journal of the invoices of service orders. Empty: the usual sales journal."
+                             invisible="not service_order_enabled">
+                        <field name="service_invoice_journal_id" options="{'no_create': True}"/>
                     </setting>
                     <setting id="service_block_invoice_without_signature"
                              help="Off: invoicing without signed conformity shows a warning and goes on."

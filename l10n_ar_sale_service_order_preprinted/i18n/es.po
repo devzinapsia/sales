@@ -9,8 +9,8 @@ msgstr ""
 "POT-Creation-Date: 2026-12-07 14:33+0000\n"
 "PO-Revision-Date: 2026-12-07 14:33+0000\n"
 "Last-Translator: \n"
-"Language: es\n"
 "Language-Team: \n"
+"Language: es\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
@@ -26,14 +26,18 @@ msgstr "'Remito de servicio - %s' % (object.name or '')"
 msgid ""
 "Calibration of the printer: moves every printed field down (or up, "
 "negative)."
-msgstr "Calibración de la impresora: mueve todos los campos impresos hacia abajo (o hacia arriba, si es negativo)."
+msgstr ""
+"Calibración de la impresora: mueve todos los campos impresos hacia abajo (o "
+"hacia arriba, si es negativo)."
 
 #. module: l10n_ar_sale_service_order_preprinted
 #: model:ir.model.fields,help:l10n_ar_sale_service_order_preprinted.field_stock_picking_type__service_print_margin_left_mm
 msgid ""
 "Calibration of the printer: moves every printed field right (or left, "
 "negative)."
-msgstr "Calibración de la impresora: mueve todos los campos impresos hacia la derecha (o hacia la izquierda, si es negativo)."
+msgstr ""
+"Calibración de la impresora: mueve todos los campos impresos hacia la "
+"derecha (o hacia la izquierda, si es negativo)."
 
 #. module: l10n_ar_sale_service_order_preprinted
 #: model:ir.model,name:l10n_ar_sale_service_order_preprinted.model_res_company
@@ -71,7 +75,10 @@ msgstr "ID"
 msgid ""
 "Layout used to print service deliveries on the pre-printed form of this "
 "delivery book. A new form is a new report, maintained by the developers."
-msgstr "Formato con el que se imprimen los remitos de servicio sobre el formulario preimpreso de este talonario. Un formulario nuevo es un reporte nuevo, que mantienen los desarrolladores."
+msgstr ""
+"Formato con el que se imprimen los remitos de servicio sobre el formulario "
+"preimpreso de este talonario. Un formulario nuevo es un reporte nuevo, que "
+"mantienen los desarrolladores."
 
 #. module: l10n_ar_sale_service_order_preprinted
 #: model:ir.model.fields,field_description:l10n_ar_sale_service_order_preprinted.field_stock_picking_type__service_print_margin_left_mm
@@ -90,19 +97,25 @@ msgid ""
 "Pre-printed delivery book (operation type with delivery guide) proposed for "
 "new service deliveries. Usually the same book as the supplies deliveries "
 "(point of sale 0001)."
-msgstr "Talonario preimpreso (tipo de operación con remito) que se propone en los remitos de servicio nuevos. Por lo general, el mismo talonario que los remitos de insumos (punto de venta 0001)."
+msgstr ""
+"Talonario preimpreso (tipo de operación con remito) que se propone en los "
+"remitos de servicio nuevos. Por lo general, el mismo talonario que los "
+"remitos de insumos (punto de venta 0001)."
 
 #. module: l10n_ar_sale_service_order_preprinted
 #: model:ir.model.fields,help:l10n_ar_sale_service_order_preprinted.field_sale_service_delivery__l10n_ar_picking_type_id
 msgid ""
 "Pre-printed delivery book (operation type with delivery guide) whose "
 "sequence proposes the number. The same book as the supplies deliveries."
-msgstr "Talonario preimpreso (tipo de operación con remito) cuya secuencia propone el número. El mismo talonario que los remitos de insumos."
+msgstr ""
+"Talonario preimpreso (tipo de operación con remito) cuya secuencia propone "
+"el número. El mismo talonario que los remitos de insumos."
 
 #. module: l10n_ar_sale_service_order_preprinted
 #: model_terms:ir.ui.view,arch_db:l10n_ar_sale_service_order_preprinted.res_config_settings_view_form_service_delivery_book
 msgid "Pre-printed delivery book proposed for new service deliveries."
-msgstr "Talonario preimpreso que se propone en los remitos de servicio nuevos."
+msgstr ""
+"Talonario preimpreso que se propone en los remitos de servicio nuevos."
 
 #. module: l10n_ar_sale_service_order_preprinted
 #: model:ir.actions.report,name:l10n_ar_sale_service_order_preprinted.action_report_service_delivery_preprinted_a4

@@ -22,7 +22,7 @@ class TestServiceDelivery(ServiceOrderCommon):
         cls.user_conformity = new_test_user(
             cls.env,
             login="so_conformity",
-            groups="sale_service_order.group_service_order_conformity",
+            groups="sale_service_order.group_service_order_user,sale_service_order.group_service_order_conformity",
             company_id=cls.company.id,
         )
         cls.order = cls._create_service_order(
@@ -141,10 +141,15 @@ class TestServiceDelivery(ServiceOrderCommon):
         delivery = self._generate()
         delivery.name = "0001-00031819"
         delivery.action_issue()
+        reader = new_test_user(
+            self.env, login="so_reader_conformity",
+            groups="sale_service_order.group_service_order_readonly",
+            company_id=self.company.id,
+        )
         with self.assertRaises(AccessError):
-            self._sign(delivery, user=self.user_plain)
+            self._sign(delivery, user=reader)
         with self.assertRaises(AccessError):
-            delivery.with_user(self.user_plain).action_register_conformity()
+            delivery.with_user(reader).action_register_conformity()
         with self.assertRaises(UserError):
             self._sign(delivery, content=b"plain text, not a signed delivery")
         with self.assertRaises(UserError):

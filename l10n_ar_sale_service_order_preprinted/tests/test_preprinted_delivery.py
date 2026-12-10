@@ -28,7 +28,7 @@ class TestPreprintedServiceDelivery(ServiceOrderCommon):
         cls.company.service_delivery_picking_type_id = cls.book
         cls.user_book = new_test_user(
             cls.env, login="so_book",
-            groups="sale_service_order.group_service_order_book",
+            groups="sale_service_order.group_service_order_user,sale_service_order.group_service_order_book",
             company_id=cls.company.id,
         )
         cls.order = cls._create_service_order(
@@ -54,7 +54,7 @@ class TestPreprintedServiceDelivery(ServiceOrderCommon):
         delivery.description = "\n".join("Line %s" % i for i in range(20))
         self.assertEqual(len(delivery._get_preprinted_pages()), 2)
         delivery.action_issue()
-        self.assertEqual(delivery.name, "0001-00031817,0001-00031818")
+        self.assertEqual(delivery.name, "0001-00031817, 0001-00031818")
         self.assertEqual(self.book.l10n_ar_next_delivery_number, 31819)
 
     def test_print_and_reprint_keep_number(self):
@@ -88,7 +88,7 @@ class TestPreprintedServiceDelivery(ServiceOrderCommon):
             "l10n_ar_sale_service_order_preprinted.action_report_service_delivery_preprinted_a4",
             delivery.ids,
         )[0].decode()
-        self.assertIn("top: 75.0mm; left: 49.5mm", html)  # customer name moved by the offsets
+        self.assertIn("top: 80.0mm; left: 34.5mm", html)  # customer name moved by the offsets
 
     def test_number_correction_after_print_needs_permission(self):
         delivery = self._issued_delivery()

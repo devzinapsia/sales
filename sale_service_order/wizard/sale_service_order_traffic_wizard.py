@@ -3,7 +3,7 @@ from markupsafe import Markup
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 
-from ..models.sale_order_traffic_light import TRAFFIC_LIGHT_SELECTION
+from ..models.sale_order_traffic_light import MANUAL_COLORS, TRAFFIC_LIGHT_SELECTION
 
 
 class SaleServiceOrderTrafficWizard(models.TransientModel):
@@ -21,7 +21,7 @@ class SaleServiceOrderTrafficWizard(models.TransientModel):
         default="manual",
     )
     color = fields.Selection(
-        [item for item in TRAFFIC_LIGHT_SELECTION if item[0] != "none"],
+        [item for item in TRAFFIC_LIGHT_SELECTION if item[0] in MANUAL_COLORS],
     )
     reason = fields.Text(required=True, help="E.g. the tender was lost.")
 
@@ -37,7 +37,7 @@ class SaleServiceOrderTrafficWizard(models.TransientModel):
         order = self.order_id
         order._check_service_group("sale_service_order.group_service_order_traffic_light")
         order.check_access("write")
-        labels = dict(self._fields["action"].selection)
+        labels = dict(self._fields["action"]._description_selection(self.env))
         if self.action == "manual":
             if not self.color:
                 raise UserError(_("Choose the color."))
@@ -47,11 +47,15 @@ class SaleServiceOrderTrafficWizard(models.TransientModel):
                     "service_not_renewed_reason": False}
         else:
             vals = {"service_not_renewed": True, "service_not_renewed_reason": self.reason}
+        if not order.service_uses_traffic_light:
+            raise UserError(_("%s doesn't take part in the traffic light.", order.name))
         # sudo: these fields are read-only for users; the special permission was checked above
         order.sudo().write(vals)
+        order._service_notify_traffic_light()
         detail = labels[self.action]
         if self.action == "manual":
-            detail = "%s: %s" % (detail, dict(TRAFFIC_LIGHT_SELECTION)[self.color])
+            colors = dict(self._fields["color"]._description_selection(self.env))
+            detail = "%s: %s" % (detail, colors[self.color])
         order.message_post(
             body=Markup("%s<br/>%s") % (
                 _("%(user)s changed the traffic light: %(detail)s.", user=self.env.user.name, detail=detail),

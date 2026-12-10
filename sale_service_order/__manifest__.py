@@ -2,7 +2,7 @@
     "name": "Órdenes de servicios",
     "summary": "Contratos de servicio con períodos, remitos de servicio, conformidad, "
     "facturación con tope y semáforo de vencimiento",
-    "version": "19.0.1.0.14",
+    "version": "19.0.1.0.15",
     "category": "Sales/Sales",
     "license": "AGPL-3",
     "author": "Zinapsia",
@@ -23,6 +23,7 @@
         "data/ir_sequence_data.xml",
         "data/sale_service_order_type_data.xml",
         "data/ir_cron_data.xml",
+        "data/mail_activity_type_data.xml",
         "views/sale_service_order_type_views.xml",
         "views/sale_service_order_period_views.xml",
         "views/sale_service_delivery_views.xml",
@@ -39,6 +40,8 @@
     "assets": {
         "web.assets_backend": [
             "sale_service_order/static/src/js/service_order_cog_menu.js",
+            "sale_service_order/static/src/js/service_order_form_renderer.js",
+            "sale_service_order/static/src/scss/service_order.scss",
         ],
     },
     "demo": [

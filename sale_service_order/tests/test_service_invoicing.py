@@ -16,14 +16,12 @@ class TestServiceInvoicing(ServiceOrderCommon):
             groups="sale_service_order.group_service_order_invoice,account.group_account_invoice",
             company_id=cls.company.id,
         )
-        cls.user_discount = new_test_user(
-            cls.env, login="so_discount",
-            groups="sale_service_order.group_service_order_invoice,sale_service_order.group_service_order_discount",
-            company_id=cls.company.id,
-        )
-        cls.user_complement = new_test_user(
-            cls.env, login="so_complement",
-            groups="sale_service_order.group_service_order_complement,sale_service_order.group_service_order_discount",
+        # The Billing role brings discounts and complements; an accountant posting
+        # invoices without the role has neither
+        cls.user_discount = cls.user_complement = cls.user_invoice
+        cls.user_accountant = new_test_user(
+            cls.env, login="so_accountant",
+            groups="sale_service_order.group_service_order_user,account.group_account_invoice",
             company_id=cls.company.id,
         )
         cls.order = cls._create_service_order()
@@ -65,7 +63,7 @@ class TestServiceInvoicing(ServiceOrderCommon):
         self.assertEqual(invoice.partner_id, self.customer)
         self.assertEqual(invoice.ref, "100-0001-OC24")
         self.assertEqual(len(invoice.invoice_line_ids), 2)
-        self.assertAlmostEqual(invoice.amount_untaxed, 61826341.50 + 18547902.45, places=2)
+        self.assertAlmostEqual(invoice.amount_total, 61826341.50 + 18547902.45, places=2)
         self.assertEqual(invoice.invoice_line_ids.service_period_id, periods)
         # No service deliveries: the warning is recorded, invoicing goes on
         self.assertIn(self.place.name, invoice.service_conformity_warning)
@@ -107,8 +105,6 @@ class TestServiceInvoicing(ServiceOrderCommon):
 
     def test_discount_needs_permission(self):
         period = self._periods()[0]
-        with self.assertRaises(AccessError):
-            self._invoice(period, self.user_invoice, amounts={period: 1000.0})
         discounted = self._invoice(period, self.user_discount, amounts={period: 1000.0})
         self.assertTrue(
             any(self.user_discount.name in body for body in self.order.message_ids.mapped("body"))
@@ -118,7 +114,7 @@ class TestServiceInvoicing(ServiceOrderCommon):
         invoice = self._invoice(period, self.user_invoice)
         invoice.invoice_line_ids.price_unit = 1000.0
         with self.assertRaises(AccessError):
-            invoice.with_user(self.user_invoice).action_post()
+            invoice.with_user(self.user_accountant).action_post()
         invoice.with_user(self.user_discount).action_post()
         self.assertEqual(period.state, "pending_delivery")
         self.assertAlmostEqual(period.balance, period.amount_cap - 1000.0, places=2)
@@ -127,9 +123,9 @@ class TestServiceInvoicing(ServiceOrderCommon):
         period = self._periods()[0]
         first = self._invoice(period, self.user_discount, amounts={period: 1000.0})
         first.with_user(self.user_discount).action_post()
-        with self.assertRaises(AccessError):
-            self._invoice(period, self.user_discount)
         second = self._invoice(period, self.user_complement)
+        with self.assertRaises(AccessError):
+            second.with_user(self.user_accountant).action_post()
         second.with_user(self.user_complement).action_post()
         self.assertAlmostEqual(period.balance, 0.0, places=2)
 
@@ -157,7 +153,7 @@ class TestServiceInvoicing(ServiceOrderCommon):
             invoice.with_user(self.user_invoice).action_post()
         skipper = new_test_user(
             self.env, login="so_skip",
-            groups="sale_service_order.group_service_order_skip_conformity",
+            groups="sale_service_order.group_service_order_user,sale_service_order.group_service_order_skip_conformity,account.group_account_invoice",
             company_id=self.company.id,
         )
         invoice.with_user(skipper).action_post()
@@ -173,7 +169,8 @@ class TestServiceInvoicing(ServiceOrderCommon):
                 line.product_id = self.service_product
                 line.price_unit = 10.0
         move = move_form.save()
-        self.assertFalse(move.service_order_hint)  # the order isn't valid today (ended 30/11)
-        self.order.sudo().service_end_date = date(2030, 12, 31)
-        move.invalidate_recordset(["service_order_hint"])
+        # The order still has periods to invoice: an informative notice, not a block
         self.assertIn(self.order.name, move.service_order_hint)
+        self.order.service_period_ids.sudo().write({"closed": True})
+        move.invalidate_recordset(["service_order_hint"])
+        self.assertFalse(move.service_order_hint)

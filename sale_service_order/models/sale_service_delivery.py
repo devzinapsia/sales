@@ -263,7 +263,7 @@ class SaleServiceDelivery(models.Model):
                     raise UserError(
                         _("%(delivery)s is %(state)s: it can't be changed.",
                           delivery=delivery.display_name,
-                          state=dict(DELIVERY_STATE_SELECTION)[delivery.state])
+                          state=dict(self._fields["state"]._description_selection(self.env))[delivery.state])
                     )
                 if "name" in vals and delivery.printed and vals["name"] != delivery.name:
                     self.env["sale.order"]._check_service_group(
@@ -328,6 +328,26 @@ class SaleServiceDelivery(models.Model):
             "context": {"default_delivery_id": self.id},
         }
 
+    def action_resolve_observation(self):
+        """The observations of the customer were dealt with (e.g. a discount was invoiced):
+        the delivery goes from Observed to Signed, keeping the observations as history."""
+        self.env["sale.order"]._check_service_group("sale_service_order.group_service_order_conformity")
+        self.check_access("write")
+        for delivery in self:
+            if delivery.state != "observed":
+                raise UserError(_("Only observed service deliveries can be resolved."))
+            # sudo: the state moves only through this method, after the checks above
+            delivery.sudo().state = "signed"
+            delivery.message_post(
+                body=_(
+                    "%(user)s marked the observations as resolved: the service delivery is "
+                    "signed. Observations: %(observations)s",
+                    user=self.env.user.name,
+                    observations=delivery.observations or "-",
+                )
+            )
+        return True
+
     def action_print(self):
         self.env["sale.order"]._check_service_group("sale_service_order.group_service_order_user")
         self.check_access("read")
@@ -366,27 +386,39 @@ class SaleServiceDelivery(models.Model):
 
     def _register_conformity(self, signed_by, signed_date, observations, attachment):
         self.ensure_one()
+        correction = self.state in ("signed", "observed")
         state = "observed" if (observations or "").strip() else "signed"
+        vals = {
+            "state": state,
+            "signed_by": signed_by,
+            "signed_date": signed_date,
+            "observations": observations,
+            "conformity_user_id": self.env.user.id,
+            "conformity_date": fields.Datetime.now(),
+        }
+        # A correction without a new file keeps the signed delivery already attached
+        if attachment or not correction:
+            vals["signature_attachment_id"] = attachment.id
         # sudo: conformity fields move only through the conformity wizard, which checks
         # the special permission first
-        self.sudo().write(
-            {
-                "state": state,
-                "signed_by": signed_by,
-                "signed_date": signed_date,
-                "observations": observations,
-                "signature_attachment_id": attachment.id,
-                "conformity_user_id": self.env.user.id,
-                "conformity_date": fields.Datetime.now(),
-            }
-        )
-        body = _(
-            "%(user)s registered the conformity: %(state)s, signed by %(signer)s on %(date)s.",
-            user=self.env.user.name,
-            state=dict(DELIVERY_STATE_SELECTION)[state],
-            signer=signed_by or "-",
-            date=signed_date.strftime("%d/%m/%Y") if signed_date else "-",
-        )
+        self.sudo().write(vals)
+        values = {
+            "user": self.env.user.name,
+            "state": dict(self._fields["state"]._description_selection(self.env))[state],
+            "signer": signed_by or "-",
+            "date": signed_date.strftime("%d/%m/%Y") if signed_date else "-",
+        }
+        if correction:
+            body = _(
+                "%(user)s corrected the conformity (it replaces the previous one): %(state)s, "
+                "signed by %(signer)s on %(date)s.",
+                **values,
+            )
+        else:
+            body = _(
+                "%(user)s registered the conformity: %(state)s, signed by %(signer)s on %(date)s.",
+                **values,
+            )
         if state == "observed":
             body = Markup("%s<br/>%s") % (body, _("Observations: %s", observations))
         self.message_post(body=body, attachment_ids=attachment.ids)
@@ -394,5 +426,5 @@ class SaleServiceDelivery(models.Model):
             body=_("Conformity of %(delivery)s (%(place)s, %(period)s): %(state)s.",
                    delivery=self.name, place=self.service_location_id.name,
                    period=self.period_start.strftime("%m/%Y"),
-                   state=dict(DELIVERY_STATE_SELECTION)[state])
+                   state=dict(self._fields["state"]._description_selection(self.env))[state])
         )

@@ -23,7 +23,7 @@ class TestServiceOrder(ServiceOrderCommon):
         self.assertEqual(order.service_months, 24)
         self.assertEqual(order.order_line.mapped("product_uom_qty"), [24.0, 24.0])
         # No rounding differences: total = months x monthly price, as in the purchase order
-        self.assertAlmostEqual(order.amount_untaxed, 1928981854.80, places=2)
+        self.assertAlmostEqual(order.amount_total, 1928981854.80, places=2)
         order.service_end_date = date(2025, 11, 30)
         self.assertEqual(order.order_line.mapped("product_uom_qty"), [12.0, 12.0])
 

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Own activity type for the alerts of service orders (traffic light, unbilled): a new
+         color replaces the activity of the previous one, and renewing the order removes it -->
+    <record id="mail_activity_type_service_order_alert" model="mail.activity.type">
+        <field name="name">Service order alert</field>
+        <field name="icon">fa-exclamation-triangle</field>
+        <field name="res_model">sale.order</field>
+        <field name="delay_count">0</field>
+    </record>
+</odoo>

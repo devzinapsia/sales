@@ -4,12 +4,16 @@ from markupsafe import Markup
 from odoo import _, api, fields, models
 
 TRAFFIC_LIGHT_SELECTION = [
-    ("none", "Not followed"),
+    ("none", "Without traffic light"),
     ("green", "Green"),
     ("yellow", "Yellow"),
     ("red", "Red"),
-    ("expired", "Expired"),
+    ("expired", "Bordeaux (expired)"),
+    ("renewed", "Renewed"),
+    ("not_renewed", "Not renewed"),
 ]
+# Colors that can be set by hand
+MANUAL_COLORS = ("green", "yellow", "red", "expired")
 
 
 class SaleOrder(models.Model):
@@ -44,6 +48,14 @@ class SaleOrder(models.Model):
         string="Days to end",
         compute="_compute_traffic_light",
         store=True,
+        help="Days left to the end of the validity; negative when it already ended.",
+    )
+    service_uses_traffic_light = fields.Boolean(
+        related="service_order_type_id.uses_traffic_light",
+    )
+    traffic_light_legend = fields.Char(
+        string="Traffic light legend",
+        compute="_compute_traffic_light_legend",
     )
     service_not_renewed = fields.Boolean(
         string="Not renewed", copy=False, readonly=True, tracking=True
@@ -80,11 +92,13 @@ class SaleOrder(models.Model):
                 not order.is_service_order
                 or order.state != "sale"
                 or not order.service_order_type_id.uses_traffic_light
-                or order.service_renewed
-                or order.service_not_renewed
                 or not order.service_end_date
             ):
                 order.traffic_light = "none"
+            elif order.service_renewed:
+                order.traffic_light = "renewed"
+            elif order.service_not_renewed:
+                order.traffic_light = "not_renewed"
             elif order.traffic_light_manual:
                 order.traffic_light = order.traffic_light_manual
             else:
@@ -98,6 +112,17 @@ class SaleOrder(models.Model):
                     order.traffic_light = "yellow"
                 else:
                     order.traffic_light = "green"
+
+    @api.depends("company_id.service_traffic_yellow_days", "company_id.service_traffic_red_days")
+    def _compute_traffic_light_legend(self):
+        for order in self:
+            company = order.company_id or self.env.company
+            order.traffic_light_legend = _(
+                "Green: more than %(yellow)s days to the end. Yellow: %(yellow)s days or "
+                "fewer. Red: %(red)s days or fewer. Bordeaux: ended without renewal.",
+                yellow=company.service_traffic_yellow_days,
+                red=company.service_traffic_red_days,
+            )
 
     # === ACTION METHODS === #
 
@@ -140,21 +165,50 @@ class SaleOrder(models.Model):
         orders._service_check_unbilled(company)
 
     def _service_notify_traffic_light(self):
-        labels = dict(TRAFFIC_LIGHT_SELECTION)
         for order in self:
             color = order.traffic_light
             if color == (order.traffic_light_notified or "none"):
                 continue
             order.traffic_light_notified = color
-            if color in ("none", "green") and not order.traffic_light_manual:
+            # A new color replaces the alert of the previous one; renewed or not renewed
+            # orders (and green ones) need no alert at all
+            order._service_clear_alert_activities()
+            if color in ("none", "green", "renewed", "not_renewed") and not order.traffic_light_manual:
                 continue
-            summary = _(
+            order._service_alert_traffic_light(color)
+
+    def _service_alert_traffic_light(self, color):
+        self.ensure_one()
+        # Alerts are written in the language of the salesperson who receives them (the
+        # cron runs without a user language)
+        order = self.with_context(lang=self.user_id.lang or self.env.user.lang)
+        labels = dict(order._fields["traffic_light"]._description_selection(order.env))
+        if order.service_days_to_end < 0:
+            summary = order.env._(
+                "%(order)s: traffic light %(color)s (ended %(days)s days ago)",
+                order=order.name,
+                color=labels[color],
+                days=-order.service_days_to_end,
+            )
+        else:
+            summary = order.env._(
                 "%(order)s: traffic light %(color)s (%(days)s days to end)",
                 order=order.name,
                 color=labels[color],
                 days=order.service_days_to_end,
             )
-            order._service_alert(summary)
+        order._service_alert(summary)
+
+    def _service_clear_alert_activities(self):
+        activity_type = self.env.ref(
+            "sale_service_order.mail_activity_type_service_order_alert", raise_if_not_found=False
+        )
+        if not activity_type:
+            return
+        # sudo: alert activities are system bookkeeping of the order, whoever triggers it
+        self.sudo().activity_ids.filtered(
+            lambda a: a.activity_type_id == activity_type
+        ).unlink()
 
     def _service_check_unbilled(self, company):
         months = company.service_unbilled_alert_months
@@ -174,8 +228,13 @@ class SaleOrder(models.Model):
                 continue
             order.service_unbilled_alert = alert
             if alert:
+                lang_order = order.with_context(lang=order.user_id.lang or self.env.user.lang)
                 order._service_alert(
-                    _("%(order)s has no invoices for %(months)s months.", order=order.name, months=months)
+                    lang_order.env._(
+                        "%(order)s has no invoices for %(months)s months.",
+                        order=order.name,
+                        months=months,
+                    )
                 )
 
     def _service_alert(self, summary):
@@ -183,7 +242,7 @@ class SaleOrder(models.Model):
         self.ensure_one()
         if self.user_id:
             self.activity_schedule(
-                "mail.mail_activity_data_todo",
+                "sale_service_order.mail_activity_type_service_order_alert",
                 summary=summary,
                 user_id=self.user_id.id,
             )

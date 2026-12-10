@@ -2,7 +2,7 @@ from datetime import timedelta
 
 from dateutil.relativedelta import relativedelta
 
-from odoo import _, api, fields, models
+from odoo import Command, _, api, fields, models
 from odoo.exceptions import AccessError, UserError, ValidationError
 
 PERIODICITY_SELECTION = [
@@ -43,6 +43,21 @@ class SaleOrder(models.Model):
         check_company=True,
         domain="[('company_id', 'in', [company_id, False])]",
     )
+    service_order_type_description = fields.Text(
+        related="service_order_type_id.description",
+        string="Order type description",
+    )
+    service_status = fields.Selection(
+        [("draft", "Draft"), ("sale", "Confirmed"), ("cancel", "Cancelled")],
+        string="Status",
+        compute="_compute_service_status",
+        help="Status of the service order: the quotation states of sales don't apply.",
+    )
+    service_can_edit_dates = fields.Boolean(compute="_compute_service_can_edit_dates")
+    service_has_pending_periods = fields.Boolean(
+        compute="_compute_service_has_pending_periods",
+        help="Technical: some period isn't closed nor fully invoiced.",
+    )
     service_requires_linked_order = fields.Boolean(
         related="service_order_type_id.requires_linked_order",
     )
@@ -55,7 +70,7 @@ class SaleOrder(models.Model):
     )
     linked_order_id = fields.Many2one(
         "sale.order",
-        string="Linked order",
+        string="Linked service order",
         index="btree_not_null",
         tracking=True,
         copy=False,
@@ -71,7 +86,7 @@ class SaleOrder(models.Model):
         "doesn't restrict it).",
     )
     linked_order_ref = fields.Char(
-        string="Linked order number",
+        string="Linked purchase order number",
         tracking=True,
         copy=False,
         help="Number of the purchase order this one extends or redetermines, when the "
@@ -96,6 +111,8 @@ class SaleOrder(models.Model):
     expansion_percent_accepted = fields.Float(
         string="Accepts expansion (%)",
         tracking=True,
+        help="Percentage by which the purchase order allows increasing the contract (e.g. "
+        "100% means it can be doubled), as stated in its terms. Informative.",
     )
     service_product_id = fields.Many2one(
         "product.product",
@@ -140,6 +157,10 @@ class SaleOrder(models.Model):
     )
     delivery_text_default = fields.Text(
         string="Default service delivery text",
+        compute="_compute_invoice_text_default",
+        store=True,
+        readonly=False,
+        precompute=True,
         help="Copied to each line when it is added. Accepts replacement variables such as "
         "{{servicio}} or {{periodo}}. Don't use amounts: the service delivery isn't valued.",
     )
@@ -218,12 +239,38 @@ class SaleOrder(models.Model):
 
     @api.depends("service_product_id")
     def _compute_invoice_text_default(self):
+        """Both texts start with the description of the service; the delivery text keeps
+        what was typed once it has a text of its own."""
         for order in self:
             product = order.service_product_id
-            if product:
-                order.invoice_text_default = product.description_sale or product.name
+            text = (product.description_sale or product.name) if product else False
+            if text:
+                order.invoice_text_default = text
             elif not order.invoice_text_default:
                 order.invoice_text_default = False
+            if not order.delivery_text_default:
+                order.delivery_text_default = text
+
+    @api.depends("state")
+    def _compute_service_status(self):
+        for order in self:
+            order.service_status = "draft" if order.state in ("draft", "sent") else order.state
+
+    @api.depends_context("uid")
+    def _compute_service_can_edit_dates(self):
+        user = self.env.user
+        can_dates = user.has_group("sale_service_order.group_service_order_dates")
+        can_create = user.has_group("sale_service_order.group_service_order_create")
+        for order in self:
+            order.service_can_edit_dates = can_dates or (can_create and not order.service_has_invoices)
+
+    @api.depends("service_period_ids.state")
+    def _compute_service_has_pending_periods(self):
+        for order in self:
+            order.service_has_pending_periods = any(
+                period.state not in ("ok", "closed", "invoiced_outside")
+                for period in order.service_period_ids
+            )
 
     @api.depends("partner_id", "is_service_order")
     def _compute_partner_invoice_id(self):
@@ -300,6 +347,16 @@ class SaleOrder(models.Model):
         return orders
 
     def write(self, vals):
+        # Items that kept the previous default text take the new one (items with a text of
+        # their own keep it; "Apply texts to all lines" overwrites them on purpose)
+        old_texts = {}
+        for fname, line_fname in (
+            ("invoice_text_default", "invoice_text"),
+            ("delivery_text_default", "delivery_text"),
+        ):
+            if fname in vals:
+                for order in self.filtered("is_service_order"):
+                    old_texts.setdefault(order, []).append((line_fname, order[fname] or "", vals[fname]))
         if "is_service_order" in vals and any(
             order.is_service_order != bool(vals["is_service_order"]) for order in self
         ):
@@ -309,7 +366,31 @@ class SaleOrder(models.Model):
             self.filtered("is_service_order")._sync_service_line_quantities()
         if {"service_product_id", "order_line"} & set(vals):
             self.filtered("is_service_order")._sync_service_line_products()
+        if "order_line" in vals:
+            self.filtered(lambda o: o.is_service_order and o.state == "sale")._service_resync_periods()
+        for order, changes in old_texts.items():
+            for line_fname, old, new in changes:
+                order.order_line.filtered(
+                    lambda l, f=line_fname, o=old: not l.display_type and (l[f] or "") == o
+                ).write({line_fname: new})
         return res
+
+    def _service_resync_periods(self):
+        """After changing the items of a confirmed order (allowed while it has no
+        invoices): new items get their periods, and the periods without movements take the
+        current monthly price."""
+        for order in self:
+            for line in order.order_line.filtered(lambda l: not l.display_type and not l.service_cut):
+                # sudo: periods are read-only system records; the change of the items was
+                # already authorized by the lock checks
+                for period in line.sudo().service_period_ids.filtered(
+                    lambda p: not p.closed and not p.invoice_line_ids and not p.outside_amount
+                ):
+                    amount = line.currency_id.round(line.price_reduce_taxinc * period.months)
+                    if line.currency_id.compare_amounts(amount, period.amount_cap):
+                        period.amount_cap = amount
+        self._generate_service_periods()
+        self.order_line._adjust_service_period_rounding()
 
     def _sync_service_line_products(self):
         """For now the service is set at order level: every item takes the product of the
@@ -341,8 +422,9 @@ class SaleOrder(models.Model):
     @api.onchange("linked_order_id")
     def _onchange_linked_order_id(self):
         """An extension or a redetermination belongs to the same tender as the order it
-        links: propose its file and procedure numbers, and its customer and service when
-        still empty. They stay editable."""
+        links: propose its file and procedure numbers, its customer, service and texts when
+        still empty, and its items (place and monthly price) when there are none yet. All
+        of it stays editable."""
         linked = self.linked_order_id
         if not self.is_service_order or not linked:
             return
@@ -354,6 +436,28 @@ class SaleOrder(models.Model):
             self.partner_id = linked.partner_id
         if not self.service_product_id:
             self.service_product_id = linked.service_product_id
+        if not self.invoice_text_default:
+            self.invoice_text_default = linked.invoice_text_default
+        if not self.delivery_text_default:
+            self.delivery_text_default = linked.delivery_text_default
+        if not self.order_line.filtered(lambda l: not l.display_type):
+            items = linked.order_line.filtered(lambda l: not l.display_type and not l.service_cut)
+            self.order_line = [
+                Command.create(
+                    {
+                        "sequence": line.sequence,
+                        "service_item_number": line.service_item_number,
+                        "service_location_id": line.service_location_id.id,
+                        "product_id": (self.service_product_id or line.product_id).id,
+                        "product_uom_qty": self.service_months or 1,
+                        "price_unit": line.price_unit,
+                        "tax_ids": [Command.set(line.tax_ids.ids)],
+                        "invoice_text": line.invoice_text,
+                        "delivery_text": line.delivery_text,
+                    }
+                )
+                for line in items.sorted("sequence")
+            ]
 
     # === ACTION METHODS === #
 
@@ -365,6 +469,8 @@ class SaleOrder(models.Model):
             order._check_service_order_ready()
         res = super().action_confirm()
         service_orders._generate_service_periods()
+        # The orders they renew leave the traffic light now: their alerts go away
+        service_orders.linked_order_id._service_notify_traffic_light()
         return res
 
     def action_service_close_from(self):
@@ -374,6 +480,19 @@ class SaleOrder(models.Model):
             "type": "ir.actions.act_window",
             "name": _("Close from a period"),
             "res_model": "sale.service.order.close.wizard",
+            "view_mode": "form",
+            "target": "new",
+            "context": {"default_order_id": self.id},
+        }
+
+    def action_service_mark_outside(self):
+        """Mark periods of this order invoiced or delivered outside it, up to a month."""
+        self.ensure_one()
+        self._check_service_group("sale_service_order.group_service_order_outside")
+        return {
+            "type": "ir.actions.act_window",
+            "name": _("Invoiced outside the order"),
+            "res_model": "sale.service.period.outside.wizard",
             "view_mode": "form",
             "target": "new",
             "context": {"default_order_id": self.id},
@@ -522,7 +641,7 @@ class SaleOrder(models.Model):
                             "date_from": date_from,
                             "date_to": date_to,
                             "months": months,
-                            "amount_cap": line.currency_id.round(line.price_reduce_taxexcl * months),
+                            "amount_cap": line.currency_id.round(line.price_reduce_taxinc * months),
                         }
                     )
         # sudo: periods are system records, read-only for every user group; whoever may
@@ -573,7 +692,11 @@ class SaleOrder(models.Model):
     def _create_invoices(self, grouped=False, final=False, date=None):
         if not self.env.context.get("service_order_invoicing") and self.filtered("is_service_order"):
             raise UserError(
-                _("Service orders are invoiced per period, with the Invoice periods button.")
+                _(
+                    "Service orders are invoiced per period. Open the order and create the "
+                    "invoice with the Invoice periods button, or invoice several orders at once "
+                    "from Service orders > Invoice periods."
+                )
             )
         return super()._create_invoices(grouped=grouped, final=final, date=date)
 
@@ -582,12 +705,17 @@ class SaleOrder(models.Model):
         self.ensure_one()
         vals = self._prepare_invoice()
         vals["service_order_id"] = self.id
+        journal_id = self.env.context.get("service_invoice_journal_id") or (
+            self.company_id.service_invoice_journal_id.id
+        )
+        if journal_id:
+            vals["journal_id"] = journal_id
         return vals
 
     def _create_service_invoices(self, amounts, prd=""):
         """Create one draft invoice per order and period start, with one line per item.
 
-        :param amounts: {period: untaxed amount to invoice}
+        :param amounts: {period: amount to invoice, taxes included}
         :param prd: customer's reference enabling the amount ({{prd}} variable)
         :return: the invoices"""
         Move = self.env["account.move"]
@@ -610,12 +738,7 @@ class SaleOrder(models.Model):
                     ) or line.name,
                     service_period_id=period.id,
                 )
-                # Taxes on the order line may be price-included: amounts are untaxed, so the
-                # unit price is set from the untaxed amount through the taxes
-                if line.tax_ids.filtered("price_include"):
-                    line_vals["price_unit"] = line.tax_ids.compute_all(
-                        amount / quantity, currency=order.currency_id, handle_price_include=False
-                    )["total_included"]
+                line_vals["price_unit"] = line._service_price_unit_from_total(amount / quantity)
                 line._set_analytic_distribution(line_vals)
                 vals["invoice_line_ids"].append(fields.Command.create(line_vals))
             moves |= Move.with_context(default_move_type="out_invoice").create(vals)

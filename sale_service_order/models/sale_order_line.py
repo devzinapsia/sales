@@ -74,6 +74,19 @@ class SaleOrderLine(models.Model):
             if not line.delivery_text:
                 line.delivery_text = order.delivery_text_default
 
+    @api.depends("service_item_number", "service_location_id")
+    def _compute_display_name(self):
+        """Items of service orders are named by their item number and place of service."""
+        super()._compute_display_name()
+        for line in self.filtered(lambda l: l.is_service_order and not l.display_type):
+            parts = []
+            if line.service_item_number:
+                parts.append(_("Item %s", line.service_item_number))
+            if line.service_location_id:
+                parts.append(line.service_location_id.name)
+            if parts:
+                line.display_name = " - ".join(parts)
+
     # === BUSINESS METHODS === #
 
     def _get_service_text_values(self, date_from=False, date_to=False, prd=""):
@@ -103,11 +116,22 @@ class SaleOrderLine(models.Model):
             "cliente": order.partner_id.commercial_partner_id.name or "",
             "inicio": _date(order.service_start_date),
             "fin": _date(order.service_end_date),
-            "total_os": _amount(order.amount_untaxed),
-            "total_servicio": _amount(self.price_subtotal),
+            "total_os": _amount(order.amount_total),
+            "total_servicio": _amount(self.price_total),
             "mensual": _amount(self.price_unit),
             "prd": prd or "",
         }
+
+    def _service_price_unit_from_total(self, unit_total):
+        """Unit price of an invoice line that must add up to `unit_total` taxes included.
+        The full monthly amount keeps the monthly price of the order as is (no tax back and
+        forth, so no cent differences); a lower amount is scaled from it."""
+        self.ensure_one()
+        price = self.price_unit * (1.0 - (self.discount or 0.0) / 100.0)
+        full = self.price_reduce_taxinc
+        if not full or self.currency_id.compare_amounts(unit_total, full) == 0:
+            return price
+        return price * unit_total / full
 
     def _adjust_service_period_rounding(self):
         """Rounded period amounts may add up to a few cents more or less than the item
@@ -117,7 +141,7 @@ class SaleOrderLine(models.Model):
             periods = line.service_period_ids.sorted("date_from")
             if not periods or sum(periods.mapped("months")) != line.product_uom_qty:
                 continue
-            difference = line.price_subtotal - sum(periods.mapped("amount_cap"))
+            difference = line.price_total - sum(periods.mapped("amount_cap"))
             if difference and not line.currency_id.is_zero(difference):
                 last = periods[-1]
                 # sudo: periods are read-only system records
@@ -126,6 +150,24 @@ class SaleOrderLine(models.Model):
     def _render_service_text(self, text, date_from=False, date_to=False, prd=""):
         self.ensure_one()
         return render_service_text(text, self._get_service_text_values(date_from, date_to, prd))
+
+    def _service_has_movements(self):
+        """The item has invoices, service deliveries or periods marked outside the order."""
+        self.ensure_one()
+        # sudo: movements decide what can be deleted, whatever the rights of the user
+        periods = self.sudo().service_period_ids
+        return bool(
+            self.sudo().invoice_lines
+            or periods.invoice_line_ids
+            or periods.delivery_ids.filtered(lambda d: d.state != "cancel")
+            or any(p.outside_amount or p.outside_delivered for p in periods)
+        )
+
+    def _check_line_unlink(self):
+        """An item of a confirmed service order can be deleted while it has no movements
+        (its periods go with it); afterwards it is cut with an amendment."""
+        blocked = super()._check_line_unlink()
+        return blocked.filtered(lambda line: not line.is_service_order or line._service_has_movements())
 
     # === CRUD METHODS === #
 

@@ -31,16 +31,36 @@
               action="action_service_deliveries"
               sequence="15"/>
 
+    <menuitem id="menu_service_order_invoice_batch"
+              name="Invoice periods"
+              parent="menu_service_orders_root"
+              action="action_service_order_invoice_batch_wizard"
+              sequence="18"
+              groups="group_service_order_invoice"/>
+
     <menuitem id="menu_service_order_periods"
               name="Periods"
               parent="menu_service_orders_root"
               action="action_service_order_periods"
               sequence="20"/>
 
+    <menuitem id="menu_service_order_config"
+              name="Configuration"
+              parent="menu_service_orders_root"
+              sequence="90"
+              groups="group_service_order_supervisor,group_service_order_manager,sales_team.group_sale_manager,base.group_system"/>
+
+    <menuitem id="menu_service_order_settings"
+              name="Settings"
+              parent="menu_service_order_config"
+              action="sale.action_sale_config_settings"
+              sequence="1"
+              groups="base.group_system"/>
+
     <menuitem id="menu_service_order_types"
               name="Service order types"
-              parent="menu_service_orders_root"
+              parent="menu_service_order_config"
               action="sale_service_order_type_action"
-              sequence="90"
+              sequence="10"
               groups="group_service_order_supervisor,sales_team.group_sale_manager"/>
 </odoo>

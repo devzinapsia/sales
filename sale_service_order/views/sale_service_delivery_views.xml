@@ -35,8 +35,17 @@
                     <button name="action_print" type="object" string="Print" class="btn-primary"
                             invisible="state not in ('issued', 'signed', 'observed')"/>
                     <button name="action_register_conformity" type="object" string="Register conformity"
+                            class="btn-primary"
                             groups="sale_service_order.group_service_order_conformity"
-                            invisible="state not in ('issued', 'signed', 'observed')"/>
+                            invisible="state != 'issued'"/>
+                    <button name="action_resolve_observation" type="object" string="Resolve observations"
+                            groups="sale_service_order.group_service_order_conformity"
+                            invisible="state != 'observed'"
+                            confirm="The observations were dealt with (e.g. a discount was invoiced) and the service delivery becomes Signed. Continue?"/>
+                    <button name="action_register_conformity" type="object" string="Correct conformity"
+                            groups="sale_service_order.group_service_order_conformity"
+                            invisible="state not in ('signed', 'observed')"
+                            confirm="The new conformity replaces the one already registered (both stay in the chatter). Continue?"/>
                     <button name="action_cancel" type="object" string="Cancel"
                             invisible="state not in ('draft', 'issued')"/>
                     <field name="state" widget="statusbar" statusbar_visible="draft,issued,signed"/>
@@ -194,7 +203,8 @@
                 <group>
                     <field name="delivery_id"/>
                     <field name="signature_required" invisible="1"/>
-                    <field name="attachment" filename="attachment_name"/>
+                    <field name="attachment_required" invisible="1"/>
+                    <field name="attachment" filename="attachment_name" required="attachment_required"/>
                     <field name="attachment_name" invisible="1"/>
                     <field name="signed_by" required="signature_required"/>
                     <field name="signed_date" required="signature_required"/>

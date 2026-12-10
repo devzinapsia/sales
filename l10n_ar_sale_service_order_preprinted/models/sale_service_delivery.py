@@ -61,7 +61,7 @@ class SaleServiceDelivery(models.Model):
         picking_type_sudo._ensure_l10n_ar_stock_sequence()
         sequence = picking_type_sudo.l10n_ar_sequence_id
         sheets = len(self._get_preprinted_pages())
-        return ",".join(sequence.next_by_id() for __ in range(sheets))
+        return ", ".join(sequence.next_by_id() for __ in range(sheets))
 
     def _get_print_action(self):
         books = self.l10n_ar_picking_type_id

@@ -94,9 +94,11 @@
                 <separator/>
                 <filter name="pending_delivery" string="Pending service delivery" domain="[('state', '=', 'pending_delivery')]"/>
                 <filter name="pending_signature" string="Pending conformity" domain="[('state', '=', 'pending_signature')]"/>
-                <filter name="pending_invoice" string="Pending invoice" domain="[('state', '=', 'pending_invoice')]"/>
-                <filter name="ready_to_invoice" string="Ready to invoice"
-                        domain="[('state', 'in', ('pending_invoice', 'pending_delivery', 'pending_signature')), ('date_to', '&lt;', context_today().strftime('%Y-%m-01'))]"/>
+                <filter name="pending_invoice" string="Pending invoice (any month)" domain="[('state', '=', 'pending_invoice')]"
+                        help="With conformity (or not needed) and balance to invoice, including the current month."/>
+                <filter name="ready_to_invoice" string="Ready to invoice (month ended)"
+                        domain="[('state', '=', 'pending_invoice'), ('date_to', '&lt;', context_today().strftime('%Y-%m-01'))]"
+                        help="Pending invoice and their month already ended: what is usually invoiced."/>
                 <filter name="state_ok" string="OK" domain="[('state', 'in', ('ok', 'invoiced_outside'))]"/>
                 <separator/>
                 <filter name="date_from" string="Period" date="date_from"/>
@@ -117,6 +119,7 @@
         <field name="res_model">sale.service.order.period</field>
         <field name="view_mode">list,form</field>
         <field name="context">{'search_default_problem': 1}</field>
+        <field name="limit">200</field>
     </record>
 
     <record id="sale_service_order_close_wizard_view_form" model="ir.ui.view">
@@ -127,7 +130,7 @@
                 <p class="text-muted">The pending periods from the chosen one on are discarded. The periods already invoiced stay as they are.</p>
                 <group>
                     <field name="order_id"/>
-                    <field name="period_id" options="{'no_create': True}"/>
+                    <field name="date_from"/>
                     <field name="reason"/>
                 </group>
                 <footer>
@@ -138,25 +141,30 @@
         </field>
     </record>
 
-    <record id="sale_service_period_outside_wizard_view_form" model="ir.ui.view">
+<record id="sale_service_period_outside_wizard_view_form" model="ir.ui.view">
         <field name="name">sale.service.period.outside.wizard.form</field>
         <field name="model">sale.service.period.outside.wizard</field>
         <field name="arch" type="xml">
             <form>
-                <p class="text-muted">For periods invoiced or delivered before loading the order. What is marked isn't requested again, and the amount counts for the caps.</p>
-                <field name="period_ids">
-                    <list>
-                        <field name="name"/>
+                <p class="text-muted">For periods invoiced or delivered before loading the order. Each period proposes its balance (taxes included): change it if a different amount was invoiced, or leave 0 if only the service delivery was issued. What is marked isn't requested again, and the amount counts for the caps.</p>
+                <group>
+                    <field name="order_id" invisible="not order_id"/>
+                    <field name="date_to" invisible="not order_id"/>
+                    <field name="currency_id" invisible="1"/>
+                </group>
+                <field name="line_ids">
+                    <list editable="bottom" create="0">
+                        <field name="period_id" column_invisible="1" force_save="1"/>
+                        <field name="service_item_number" string="Item"/>
                         <field name="service_location_id"/>
+                        <field name="date_from" string="Period"/>
                         <field name="currency_id" column_invisible="1"/>
                         <field name="amount_cap"/>
-                        <field name="invoiced_amount"/>
+                        <field name="outside_amount" sum="Total"/>
+                        <field name="outside_delivered"/>
                     </list>
                 </field>
                 <group>
-                    <field name="currency_id" invisible="1"/>
-                    <field name="outside_delivered"/>
-                    <field name="outside_amount"/>
                     <field name="outside_reference"/>
                     <field name="reason"/>
                 </group>

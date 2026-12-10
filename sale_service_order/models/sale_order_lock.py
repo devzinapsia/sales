@@ -68,7 +68,7 @@ class SaleOrder(models.Model):
             invoiced = sum(periods.mapped("invoiced_amount"))
             order.service_invoiced_amount = invoiced
             order.service_progress_invoiced = (
-                100.0 * invoiced / order.amount_untaxed if order.amount_untaxed else 0.0
+                100.0 * invoiced / order.amount_total if order.amount_total else 0.0
             )
             start, end = order.service_start_date, order.service_end_date
             if start and end and end >= start:
@@ -116,7 +116,13 @@ class SaleOrder(models.Model):
         if not confirmed:
             return
         if ORDER_DATE_FIELDS & fnames:
-            self._check_service_group("sale_service_order.group_service_order_dates")
+            # Without invoices the validity is one more term of the contract (permission 1);
+            # afterwards it needs its own permission
+            invoiced = confirmed.filtered("service_has_invoices")
+            if invoiced:
+                invoiced._check_service_group("sale_service_order.group_service_order_dates")
+            else:
+                confirmed._check_service_group("sale_service_order.group_service_order_create")
         if ORDER_PROTECTED_FIELDS & fnames:
             confirmed._check_service_terms_editable()
         if "service_product_id" in fnames:

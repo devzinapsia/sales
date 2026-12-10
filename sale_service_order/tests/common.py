@@ -67,7 +67,7 @@ class ServiceOrderCommon(TransactionCase):
         cls.user_create = new_test_user(
             cls.env,
             login="so_creator",
-            groups="sale_service_order.group_service_order_create",
+            groups="sale_service_order.group_service_order_user,sale_service_order.group_service_order_create",
             company_id=cls.company.id,
         )
         cls.user_plain = new_test_user(
@@ -79,11 +79,15 @@ class ServiceOrderCommon(TransactionCase):
 
     @classmethod
     def _get_sale_vat_tax(cls):
+        """VAT included in the price, as in the purchase orders of public bodies (final
+        prices): the caps of service orders are amounts with taxes."""
         tax = cls.company.account_sale_tax_id
         if not tax:
             tax = cls.env["account.tax"].search(
                 [("type_tax_use", "=", "sale"), ("company_id", "=", cls.company.id)], limit=1
             )
+        if tax and not tax.price_include:
+            tax = tax.copy({"name": "%s (included)" % tax.name, "price_include_override": "tax_included"})
         return tax
 
     @classmethod

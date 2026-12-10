@@ -45,6 +45,13 @@
                 <attribute name="invisible">1</attribute>
             </xpath>
 
+            <!-- Draft / Confirmed / Cancelled instead of the quotation states -->
+            <xpath expr="//header/field[@name='state']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//header/field[@name='state']" position="after">
+                <field name="service_status" widget="statusbar" statusbar_visible="draft,sale"/>
+            </xpath>
             <xpath expr="//header" position="inside">
                 <button name="action_service_invoice" type="object" string="Invoice periods" class="btn-primary"
                         groups="sale_service_order.group_service_order_invoice"
@@ -56,10 +63,13 @@
                         invisible="state != 'sale'"/>
                 <button name="action_service_traffic_light" type="object" string="Traffic light"
                         groups="sale_service_order.group_service_order_traffic_light"
-                        invisible="state != 'sale'"/>
+                        invisible="state != 'sale' or not service_uses_traffic_light"/>
                 <button name="action_service_close_from" type="object" string="Close from a period"
                         groups="sale_service_order.group_service_order_close"
-                        invisible="state != 'sale'"/>
+                        invisible="state != 'sale' or not service_has_pending_periods"/>
+                <button name="action_service_mark_outside" type="object" string="Invoiced outside the order"
+                        groups="sale_service_order.group_service_order_outside"
+                        invisible="state != 'sale' or not service_has_pending_periods"/>
             </xpath>
             <xpath expr="//div[@name='button_box']" position="inside">
                 <button name="action_view_service_deliveries" type="object" class="oe_stat_button"
@@ -113,6 +123,8 @@
                         <field name="service_order_type_id" required="1"
                                options="{'no_create': True}"
                                readonly="state in ['cancel', 'sale']"/>
+                        <field name="service_order_type_description" nolabel="1" colspan="2"
+                               class="text-muted fst-italic" invisible="not service_order_type_description"/>
                         <field name="linked_order_id"
                                invisible="not service_requires_linked_order"
                                options="{'no_create': True}"
@@ -129,92 +141,117 @@
                         <field name="project_id" string="Project" readonly="1" invisible="not project_id"/>
                     </group>
                     <group name="service_order_validity">
-                        <field name="service_start_date" required="1" readonly="state in ['cancel', 'sale']"/>
-                        <field name="service_end_date" required="1" readonly="state in ['cancel', 'sale']"/>
+                        <field name="service_can_edit_dates" invisible="1"/>
+                        <field name="service_uses_traffic_light" invisible="1"/>
+                        <field name="service_has_pending_periods" invisible="1"/>
+                        <field name="service_start_date" required="1"
+                               readonly="state == 'cancel' or (state == 'sale' and not service_can_edit_dates)"/>
+                        <field name="service_end_date" required="1"
+                               readonly="state == 'cancel' or (state == 'sale' and not service_can_edit_dates)"/>
                         <field name="service_months"/>
-                        <field name="traffic_light" widget="badge" invisible="state != 'sale'"
+                        <field name="traffic_light" widget="badge"
+                               invisible="state != 'sale' or not service_uses_traffic_light"
                                decoration-success="traffic_light == 'green'"
                                decoration-warning="traffic_light == 'yellow'"
-                               decoration-danger="traffic_light in ('red', 'expired')"/>
-                        <field name="service_days_to_end" invisible="state != 'sale' or traffic_light == 'none'"/>
+                               decoration-danger="traffic_light in ('red', 'expired')"
+                               decoration-info="traffic_light == 'renewed'"
+                               decoration-muted="traffic_light == 'not_renewed'"/>
+                        <field name="traffic_light_legend" nolabel="1" colspan="2" class="text-muted small"
+                               invisible="state != 'sale' or not service_uses_traffic_light"/>
+                        <field name="service_days_to_end"
+                               invisible="state != 'sale' or traffic_light in ('none', 'renewed', 'not_renewed')"/>
                         <field name="billing_periodicity" required="1" readonly="state in ['cancel', 'sale']"/>
                         <field name="notify_partner_ids" widget="many2many_tags"/>
                     </group>
                 </group>
             </group>
             <!-- The customer's purchase order number is the standard customer reference: it
-                 already reaches the invoice reference. Shown where the contract data is. -->
-            <xpath expr="//group[@name='service_order_contract']/field[@name='service_order_type_id']" position="after">
-                <xpath expr="//field[@name='client_order_ref']" position="move"/>
-            </xpath>
+                 already reaches the invoice reference. Shown first in the purchase order tab. -->
             <field name="client_order_ref" position="attributes">
                 <attribute name="string">Purchase order</attribute>
                 <attribute name="placeholder">e.g. 103-4033-OC24, or S/N</attribute>
                 <attribute name="readonly">state == 'cancel' or locked</attribute>
             </field>
 
-            <!-- Lines: one per item of the purchase order -->
-            <xpath expr="//field[@name='order_line']" position="attributes">
-                <attribute name="context">{'default_product_id': service_product_id}</attribute>
-            </xpath>
-            <xpath expr="//field[@name='order_line']/list/field[@name='product_template_id']" position="before">
-                <field name="service_item_number"/>
-                <field name="service_location_id"
-                       domain="[('is_service_location', '=', True), ('parent_id', '=', parent.service_commercial_partner_id)]"
-                       context="{'default_parent_id': parent.service_commercial_partner_id, 'default_type': 'delivery', 'default_is_service_location': True}"/>
-            </xpath>
-            <!-- The service is set at order level: the product of each item follows it -->
-            <xpath expr="//field[@name='order_line']/list/field[@name='product_template_id']" position="attributes">
-                <attribute name="readonly">1</attribute>
-                <attribute name="force_save">1</attribute>
-                <attribute name="optional">hide</attribute>
-            </xpath>
-            <xpath expr="//field[@name='order_line']/list/field[@name='product_id']" position="attributes">
-                <attribute name="readonly">1</attribute>
-                <attribute name="force_save">1</attribute>
-            </xpath>
-            <xpath expr="//field[@name='order_line']/list/field[@name='product_uom_qty']" position="attributes">
-                <attribute name="string">Months</attribute>
-                <attribute name="readonly">1</attribute>
-            </xpath>
-            <xpath expr="//field[@name='order_line']/list/field[@name='price_unit']" position="attributes">
-                <attribute name="string">Monthly price</attribute>
-            </xpath>
-            <xpath expr="//field[@name='order_line']/list/field[@name='price_unit']" position="after">
-                <field name="invoice_text" optional="hide"/>
-                <field name="delivery_text" optional="hide"/>
-            </xpath>
-            <xpath expr="//field[@name='order_line']/form//field[@name='product_id']" position="attributes">
-                <attribute name="readonly">1</attribute>
-                <attribute name="force_save">1</attribute>
-            </xpath>
-            <xpath expr="//field[@name='order_line']/form//label[@for='product_uom_qty']" position="attributes">
-                <attribute name="string">Months</attribute>
-            </xpath>
-            <xpath expr="//field[@name='order_line']/form//field[@name='product_uom_qty']" position="attributes">
-                <attribute name="string">Months</attribute>
-                <attribute name="readonly">1</attribute>
-            </xpath>
-            <xpath expr="//field[@name='order_line']/form//field[@name='price_unit']" position="attributes">
-                <attribute name="string">Monthly price</attribute>
-            </xpath>
-            <xpath expr="//field[@name='order_line']/form//field[@name='product_id']" position="before">
-                <field name="service_item_number"/>
-                <field name="service_location_id"
-                       domain="[('is_service_location', '=', True), ('parent_id', '=', parent.service_commercial_partner_id)]"
-                       context="{'default_parent_id': parent.service_commercial_partner_id, 'default_type': 'delivery', 'default_is_service_location': True}"/>
-            </xpath>
-            <xpath expr="//field[@name='order_line']/form/group" position="after">
-                <group name="service_texts">
-                    <field name="invoice_text"/>
-                    <field name="delivery_text"/>
-                </group>
+            <!-- Lines: one per item of the purchase order. The whole one2many is replaced
+                 (after every module's additions to the sales form): a contract item needs no
+                 sections, delivered quantities, returns or stock columns. -->
+            <xpath expr="//field[@name='order_line']" position="replace">
+                <field name="order_line"
+                       context="{'default_product_id': service_product_id, 'default_product_uom_qty': service_months}"
+                       readonly="state == 'cancel' or locked">
+                    <list editable="bottom" open_form_view="True">
+                        <field name="sequence" widget="handle"/>
+                        <field name="display_type" column_invisible="1"/>
+                        <field name="technical_price_unit" column_invisible="1"/>
+                        <field name="company_id" column_invisible="1"/>
+                        <field name="currency_id" column_invisible="1"/>
+                        <field name="state" column_invisible="1"/>
+                        <field name="qty_invoiced" column_invisible="1"/>
+                        <field name="service_cut" column_invisible="1"/>
+                        <field name="service_item_number" width="70px"/>
+                        <field name="service_location_id" required="not display_type"
+                               domain="[('is_service_location', '=', True), ('parent_id', '=', parent.service_commercial_partner_id)]"
+                               context="{'default_parent_id': parent.service_commercial_partner_id, 'default_type': 'delivery', 'default_is_service_location': True}"/>
+                        <field name="product_id" readonly="1" force_save="1" optional="hide"/>
+                        <field name="name" column_invisible="1"/>
+                        <field name="product_uom_qty" string="Months" readonly="1" force_save="1" optional="hide"/>
+                        <field name="product_uom_id" column_invisible="1"/>
+                        <field name="price_unit" string="Monthly price"/>
+                        <field name="discount" column_invisible="1"/>
+                        <field name="tax_ids" widget="many2many_tags" optional="hide"
+                               domain="[('type_tax_use', '=', 'sale'), ('company_id', 'parent_of', parent.company_id)]"
+                               options="{'no_create': True}"/>
+                        <field name="price_subtotal" optional="hide"/>
+                        <field name="price_tax" column_invisible="1"/>
+                        <field name="price_total" string="Total"/>
+                        <field name="invoice_text" optional="hide"/>
+                        <field name="delivery_text" optional="hide"/>
+                    </list>
+                    <form>
+                        <field name="display_type" invisible="1"/>
+                        <field name="technical_price_unit" invisible="1"/>
+                        <field name="company_id" invisible="1"/>
+                        <field name="currency_id" invisible="1"/>
+                        <field name="state" invisible="1"/>
+                        <field name="sequence" invisible="1"/>
+                        <group>
+                            <group>
+                                <field name="service_item_number"/>
+                                <field name="service_location_id" required="1"
+                                       domain="[('is_service_location', '=', True), ('parent_id', '=', parent.service_commercial_partner_id)]"
+                                       context="{'default_parent_id': parent.service_commercial_partner_id, 'default_type': 'delivery', 'default_is_service_location': True}"/>
+                                <field name="product_id" readonly="1" force_save="1"/>
+                                <field name="name" invisible="1"/>
+                            </group>
+                            <group>
+                                <field name="product_uom_qty" string="Months" readonly="1" force_save="1"/>
+                                <field name="product_uom_id" invisible="1"/>
+                                <field name="price_unit" string="Monthly price"/>
+                                <field name="discount" invisible="1"/>
+                                <field name="tax_ids" widget="many2many_tags" options="{'no_create': True}"
+                                       domain="[('type_tax_use', '=', 'sale'), ('company_id', 'parent_of', parent.company_id)]"/>
+                                <field name="price_total" string="Total"/>
+                            </group>
+                        </group>
+                        <group name="service_texts">
+                            <field name="invoice_text" widget="text" placeholder="Text of the invoice line of each period"/>
+                            <field name="delivery_text" widget="text" placeholder="Text of the service delivery of each period"/>
+                        </group>
+                        <div class="text-muted">
+                            Variables: {{oc}}, {{expediente}}, {{procedimiento}}, {{renglon}}, {{periodo}},
+                            {{servicio}}, {{direccion_servicio}}, {{cliente}}, {{inicio}}, {{fin}},
+                            {{total_os}}, {{total_servicio}}, {{mensual}}, {{prd}}.
+                        </div>
+                    </form>
+                </field>
             </xpath>
 
-            <xpath expr="//page[@name='order_lines']" position="after">
+            <xpath expr="//page[@name='order_lines']" position="before">
                 <page string="Purchase order data" name="service_purchase_order">
                     <group>
                         <group name="service_procedure">
+                            <xpath expr="//field[@name='client_order_ref']" position="move"/>
                             <field name="procedure_ref"/>
                             <field name="file_ref"/>
                             <field name="administrative_act"/>
@@ -230,7 +267,8 @@
                             <field name="service_discount_amount" invisible="state != 'sale'"/>
                         </group>
                     </group>
-                    <field name="renewed_by_ids" readonly="1">
+                    <separator string="Renewed or adjusted by" invisible="not renewed_by_ids"/>
+                    <field name="renewed_by_ids" readonly="1" invisible="not renewed_by_ids">
                         <list>
                             <field name="name"/>
                             <field name="service_order_type_id"/>
@@ -241,6 +279,28 @@
                         </list>
                     </field>
                 </page>
+                <page string="Texts" name="service_texts">
+                    <p class="text-muted">
+                        Load these texts before the items: each new item copies them, and then
+                        each item can have its own (open the item to edit them comfortably).
+                    </p>
+                    <group>
+                        <field name="invoice_text_default" widget="text"/>
+                        <field name="delivery_text_default" widget="text"/>
+                    </group>
+                    <button name="action_service_apply_texts" type="object"
+                            string="Apply texts to all lines"
+                            class="btn-secondary"
+                            confirm="The texts of every line will be overwritten with these defaults. Continue?"
+                            invisible="state == 'cancel' or locked"/>
+                    <div class="text-muted mt-2">
+                        Variables: {{oc}}, {{expediente}}, {{procedimiento}}, {{renglon}}, {{periodo}},
+                        {{servicio}}, {{direccion_servicio}}, {{cliente}}, {{inicio}}, {{fin}},
+                        {{total_os}}, {{total_servicio}}, {{mensual}}, {{prd}}.
+                    </div>
+                </page>
+            </xpath>
+            <xpath expr="//page[@name='other_information']" position="after">
                 <page string="Periods" name="service_periods" invisible="state != 'sale'">
                     <field name="service_period_ids" readonly="1">
                         <list decoration-danger="is_problem" decoration-muted="state in ('closed', 'invoiced_outside')">
@@ -258,22 +318,6 @@
                             <field name="is_problem" column_invisible="1"/>
                         </list>
                     </field>
-                </page>
-                <page string="Texts" name="service_texts">
-                    <group>
-                        <field name="invoice_text_default"/>
-                        <field name="delivery_text_default"/>
-                    </group>
-                    <button name="action_service_apply_texts" type="object"
-                            string="Apply texts to all lines"
-                            class="btn-secondary"
-                            confirm="The texts of every line will be overwritten with these defaults. Continue?"
-                            invisible="state == 'cancel' or locked"/>
-                    <div class="text-muted mt-2">
-                        Variables: {{oc}}, {{expediente}}, {{procedimiento}}, {{renglon}}, {{periodo}},
-                        {{servicio}}, {{direccion_servicio}}, {{cliente}}, {{inicio}}, {{fin}},
-                        {{total_os}}, {{total_servicio}}, {{mensual}}, {{prd}}.
-                    </div>
                 </page>
             </xpath>
         </field>
@@ -297,8 +341,10 @@
                 <field name="traffic_light" widget="badge" optional="show"
                        decoration-success="traffic_light == 'green'"
                        decoration-warning="traffic_light == 'yellow'"
-                       decoration-danger="traffic_light in ('red', 'expired')"/>
-                <field name="service_days_to_end" optional="hide"/>
+                       decoration-danger="traffic_light in ('red', 'expired')"
+                       decoration-info="traffic_light == 'renewed'"
+                       decoration-muted="traffic_light == 'not_renewed'"/>
+                <field name="service_days_to_end" optional="show"/>
                 <field name="service_invoiced_amount" optional="hide"/>
                 <field name="service_progress_invoiced" widget="progressbar" optional="hide"/>
                 <field name="service_progress_time" widget="progressbar" optional="hide"/>
@@ -308,7 +354,7 @@
                 <field name="currency_id" column_invisible="True"/>
                 <field name="amount_untaxed" sum="Total" widget="monetary" optional="hide"/>
                 <field name="amount_total" sum="Total" widget="monetary" decoration-bf="1" optional="show"/>
-                <field name="state" decoration-success="state == 'sale'" decoration-info="state == 'draft'" widget="badge" optional="show"/>
+                <field name="service_status" decoration-success="service_status == 'sale'" decoration-info="service_status == 'draft'" widget="badge" optional="show"/>
             </list>
         </field>
     </record>
@@ -340,7 +386,8 @@
                 <filter name="traffic_green" string="Green" domain="[('traffic_light', '=', 'green')]"/>
                 <filter name="traffic_yellow" string="Yellow" domain="[('traffic_light', '=', 'yellow')]"/>
                 <filter name="traffic_red" string="Red" domain="[('traffic_light', '=', 'red')]"/>
-                <filter name="traffic_expired" string="Expired" domain="[('traffic_light', '=', 'expired')]"/>
+                <filter name="traffic_expired" string="Bordeaux (expired)" domain="[('traffic_light', '=', 'expired')]"/>
+                <filter name="traffic_renewed" string="Renewed" domain="[('traffic_light', '=', 'renewed')]"/>
                 <filter name="not_renewed" string="Not renewed" domain="[('service_not_renewed', '=', True)]"/>
                 <separator/>
                 <filter name="service_valid" string="Valid"

@@ -35,6 +35,19 @@ class ResCompany(models.Model):
         help="Periods without signed conformity can't be invoiced, except by users with the "
         "permission to skip the block. Off: the invoice shows a warning and goes on.",
     )
+    service_invoice_journal_id = fields.Many2one(
+        "account.journal",
+        string="Service orders journal",
+        domain="[('type', '=', 'sale'), ('company_id', '=', id)]",
+        help="Default journal of the invoices of service orders. Empty: the usual sales "
+        "journal of the order.",
+    )
+    service_conformity_attachment_required = fields.Boolean(
+        string="Signed delivery attachment required",
+        default=True,
+        help="Registering the conformity requires attaching the signed service delivery (PDF "
+        "or photo).",
+    )
     service_cost_center_plan_id = fields.Many2one(
         "account.analytic.plan",
         string="Cost center plan",

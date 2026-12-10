@@ -5,9 +5,10 @@ ALERT_SELECTION = [
     ("pending_delivery", "Places without service delivery"),
     ("pending_signature", "Service deliveries without conformity"),
     ("signed_not_invoiced", "Signed periods not invoiced"),
+    ("traffic_green", "Orders in green"),
     ("traffic_yellow", "Orders in yellow"),
     ("traffic_red", "Orders in red"),
-    ("traffic_expired", "Expired orders without renewal"),
+    ("traffic_expired", "Orders in bordeaux (expired without renewal)"),
     ("unbilled", "Orders without invoices for months"),
     ("conformity_warning", "Invoices with conformity warning"),
 ]
@@ -27,6 +28,45 @@ class SaleServiceOrderAlert(models.Model):
     alert = fields.Selection(ALERT_SELECTION, readonly=True)
     sequence = fields.Integer(readonly=True)
     record_count = fields.Integer(string="Records", readonly=True)
+    name = fields.Char(string="Alert", compute="_compute_name")
+    detail = fields.Char(compute="_compute_name")
+    color = fields.Char(compute="_compute_name", help="Technical: color class of the card.")
+
+    def _compute_name(self):
+        labels = dict(self._fields["alert"]._description_selection(self.env))
+        colors = {
+            "traffic_green": "success",
+            "traffic_yellow": "warning",
+            "traffic_red": "danger",
+            "traffic_expired": "bordeaux",
+        }
+        for alert in self:
+            company = alert.company_id
+            yellow = company.service_traffic_yellow_days
+            red = company.service_traffic_red_days
+            details = {
+                "pending_delivery": _("Periods already started without their service delivery."),
+                "pending_signature": _("Issued service deliveries waiting for the signed copy."),
+                "signed_not_invoiced": _("Finished periods with conformity, ready to invoice."),
+                "traffic_green": _("More than %s days to the end.", yellow),
+                "traffic_yellow": _("%s days or fewer to the end.", yellow),
+                "traffic_red": _("%s days or fewer to the end.", red),
+                "traffic_expired": _("Ended without being renewed or marked as not renewed."),
+                "unbilled": _(
+                    "Valid orders without invoices for %s months.",
+                    company.service_unbilled_alert_months,
+                ),
+                "conformity_warning": _("Posted invoices issued without signed conformity."),
+            }
+            alert.name = labels.get(alert.alert, "")
+            if alert.alert == "unbilled":
+                alert.name = _(
+                    "Orders without invoices for %s months", company.service_unbilled_alert_months
+                )
+            alert.detail = details.get(alert.alert, "")
+            alert.color = colors.get(alert.alert) or (
+                "danger" if alert.record_count else "secondary"
+            )
 
     def init(self):
         tools.drop_view_if_exists(self.env.cr, self._table)
@@ -60,7 +100,7 @@ class SaleServiceOrderAlert(models.Model):
                     SELECT o.company_id, 'traffic_' || o.traffic_light, count(*)
                       FROM sale_order o
                      WHERE o.is_service_order AND o.state = 'sale'
-                       AND o.traffic_light IN ('yellow', 'red', 'expired')
+                       AND o.traffic_light IN ('green', 'yellow', 'red', 'expired')
                      GROUP BY o.company_id, o.traffic_light
                     UNION ALL
                     SELECT o.company_id, 'unbilled', count(*)
@@ -106,6 +146,7 @@ class SaleServiceOrderAlert(models.Model):
                 [("state", "=", "pending_invoice"), ("requires_delivery", "=", True),
                  ("date_to", "<", fields.Date.context_today(self))],
             ),
+            "traffic_green": ("sale_service_order.action_service_orders", [("traffic_light", "=", "green")]),
             "traffic_yellow": ("sale_service_order.action_service_orders", [("traffic_light", "=", "yellow")]),
             "traffic_red": ("sale_service_order.action_service_orders", [("traffic_light", "=", "red")]),
             "traffic_expired": ("sale_service_order.action_service_orders", [("traffic_light", "=", "expired")]),
@@ -123,5 +164,5 @@ class SaleServiceOrderAlert(models.Model):
             [("is_service_order", "=", True)] if action["res_model"] == "sale.order" else []
         )
         action["context"] = {"create": False}
-        action["name"] = dict(self._fields["alert"]._description_selection(self.env))[self.alert]
+        action["name"] = self.name
         return action

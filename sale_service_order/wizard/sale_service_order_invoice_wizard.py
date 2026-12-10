@@ -1,3 +1,5 @@
+from dateutil.relativedelta import relativedelta
+
 from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, UserError
 
@@ -10,11 +12,25 @@ class SaleServiceOrderInvoiceWizard(models.TransientModel):
         "sale.service.order.invoice.wizard.line", "wizard_id", string="Periods"
     )
     prd = fields.Char(
-        string="Customer reference (PRD)",
-        help="Reference sent by the customer to enable the amount, e.g. 'según PRD 5580'. "
-        "Replaces the {{prd}} variable of the invoice texts.",
+        string="Customer authorization (PRD)",
+        help="Reference with which the customer authorizes the amount to invoice, e.g. "
+        "'según PRD 5580' (Poder Judicial). It is written where the invoice text of the item "
+        "has the {{prd}} variable; without that variable it doesn't appear on the invoice.",
     )
     conformity_warning = fields.Text(compute="_compute_conformity_warning")
+    prd_warning = fields.Char(compute="_compute_prd_warning")
+
+    @api.depends("prd", "line_ids.to_invoice", "line_ids.period_id")
+    def _compute_prd_warning(self):
+        for wizard in self:
+            texts = wizard.line_ids.filtered("to_invoice").period_id.order_line_id.mapped("invoice_text")
+            wizard.prd_warning = False
+            if wizard.prd and not any("prd" in (text or "") for text in texts):
+                wizard.prd_warning = _(
+                    "No invoice text of these items has the {{prd}} variable, so the "
+                    "authorization won't appear on the invoice. Add {{prd}} to the invoice text "
+                    "of the items (tab Texts of the order, then apply them to the items)."
+                )
 
     @api.model
     def default_get(self, fields_list):
@@ -133,6 +149,93 @@ class SaleServiceOrderInvoiceWizardLine(models.TransientModel):
     balance = fields.Monetary(related="period_id.balance")
     amount = fields.Monetary(
         string="Amount to invoice",
-        help="Untaxed. By default the balance of the period; lower it for an authorized "
+        help="Taxes included. By default the balance of the period; lower it for an authorized "
         "discount or an amount set by the customer.",
     )
+
+
+class SaleServiceOrderInvoiceBatchWizard(models.TransientModel):
+    """Batch invoicing, like the generation of service deliveries: one draft invoice per
+    order and period, for every period of the chosen month (and earlier ones still
+    pending) with its full balance. Discounts and complements are done from each order."""
+
+    _name = "sale.service.order.invoice.batch.wizard"
+    _description = "Invoice service orders in batch"
+
+    date = fields.Date(
+        string="Month",
+        required=True,
+        default=lambda self: fields.Date.context_today(self).replace(day=1) - relativedelta(days=1),
+        help="Periods of the month of this date, and earlier ones still pending, are invoiced. "
+        "By default the previous month (service orders are invoiced after the month).",
+    )
+    order_ids = fields.Many2many(
+        "sale.order",
+        "sale_service_order_invoice_batch_order_rel",
+        "wizard_id",
+        "order_id",
+        string="Service orders",
+        domain="[('is_service_order', '=', True), ('state', '=', 'sale')]",
+        help="Leave empty to invoice every service order with periods to invoice.",
+    )
+    journal_id = fields.Many2one(
+        "account.journal",
+        string="Journal",
+        domain="[('type', '=', 'sale')]",
+        default=lambda self: self.env.company.service_invoice_journal_id,
+        help="Journal of the invoices. By default the one set in the settings of service "
+        "orders, or else the usual journal of the order.",
+    )
+    only_signed = fields.Boolean(
+        string="Only periods with conformity",
+        default=True,
+        help="Skip the periods that still wait for their service delivery or its conformity.",
+    )
+
+    @api.model
+    def default_get(self, fields_list):
+        self.env["sale.order"]._check_service_group("sale_service_order.group_service_order_invoice")
+        return super().default_get(fields_list)
+
+    def _get_periods(self):
+        self.ensure_one()
+        month_end = self.date + relativedelta(day=31)
+        domain = [
+            ("order_id.is_service_order", "=", True),
+            ("order_id.state", "=", "sale"),
+            ("company_id", "=", self.env.company.id),
+            ("closed", "=", False),
+            ("date_from", "<=", month_end),
+            ("balance", ">", 0),
+        ]
+        if self.order_ids:
+            domain.append(("order_id", "in", self.order_ids.ids))
+        periods = self.env["sale.service.order.period"].search(domain)._get_invoiceable()
+        if self.only_signed:
+            periods = periods.filtered(
+                lambda p: p.state not in ("pending_delivery", "pending_signature")
+            )
+        # Complements of periods already invoiced are decided one by one, from the order
+        return periods.filtered(lambda p: not p._get_invoiced_in_order())
+
+    def action_create_invoices(self):
+        self.ensure_one()
+        SaleOrder = self.env["sale.order"]
+        SaleOrder._check_service_group("sale_service_order.group_service_order_invoice")
+        periods = self._get_periods()
+        if not periods:
+            raise UserError(_("There are no periods to invoice for that month."))
+        periods.check_access("read")
+        periods.order_id.check_access("read")
+        moves = SaleOrder.with_context(
+            service_order_invoicing=True,
+            service_invoice_journal_id=self.journal_id.id,
+        )._create_service_invoices({period: period.balance for period in periods})
+        for move in moves:
+            warning = move.invoice_line_ids.service_period_id._get_conformity_warning()
+            if warning:
+                move._service_post_conformity_warning(warning)
+        action = self.env["ir.actions.act_window"]._for_xml_id("account.action_move_out_invoice_type")
+        action["domain"] = [("id", "in", moves.ids)]
+        action["context"] = {"create": False}
+        return action

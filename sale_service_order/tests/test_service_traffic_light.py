@@ -15,7 +15,7 @@ class TestServiceTrafficLight(ServiceOrderCommon):
         cls.today = fields.Date.context_today(cls.env["sale.order"])
         cls.user_traffic = new_test_user(
             cls.env, login="so_traffic",
-            groups="sale_service_order.group_service_order_traffic_light",
+            groups="sale_service_order.group_service_order_user,sale_service_order.group_service_order_traffic_light",
             company_id=cls.company.id,
         )
 
@@ -49,9 +49,11 @@ class TestServiceTrafficLight(ServiceOrderCommon):
         order.sudo().service_end_date = self.today + timedelta(days=10)
         self.env["sale.order"]._cron_service_order_alerts()
         self.assertEqual(order.traffic_light, "red")
-        self.assertEqual(self._todo_count(order), 2)
+        # The red alert replaces the yellow one
+        self.assertEqual(self._todo_count(order), 1)
 
     def test_extension_takes_order_out(self):
+        self.company.service_unbilled_alert_months = 0  # only traffic light activities here
         original = self._order_ending_in(20)
         self.assertEqual(original.traffic_light, "red")
         extension = self._create_service_order(
@@ -60,8 +62,12 @@ class TestServiceTrafficLight(ServiceOrderCommon):
             end=self.today + timedelta(days=385),
             linked_order_id=original.id,
         )
+        self.env["sale.order"]._cron_service_order_alerts()
+        self.assertEqual(self._todo_count(original), 1)
         extension.action_confirm()
-        self.assertEqual(original.traffic_light, "none")
+        self.assertEqual(original.traffic_light, "renewed")
+        # Renewed: its traffic light alert goes away
+        self.assertEqual(self._todo_count(original), 0)
         self.assertEqual(extension.traffic_light, "green")
 
     def test_redetermination_not_followed(self):
@@ -83,7 +89,7 @@ class TestServiceTrafficLight(ServiceOrderCommon):
         )
         wizard.action_confirm()
         self.assertTrue(order.service_not_renewed)
-        self.assertEqual(order.traffic_light, "none")
+        self.assertEqual(order.traffic_light, "not_renewed")
         self.assertIn("Tender lost", order.message_ids[0].body)
         with self.assertRaises(AccessError):
             order.with_user(self.user_plain).action_service_traffic_light()

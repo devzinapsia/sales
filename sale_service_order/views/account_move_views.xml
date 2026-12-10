@@ -66,7 +66,7 @@
                     <field name="conformity_warning" readonly="1" style="white-space: pre-line;"/>
                     <div>You can go on: the warning is recorded on the invoice and the service order.</div>
                 </div>
-                <p class="text-muted">One invoice per service order and period, with a line per item. Untaxed amounts.</p>
+                <p class="text-muted">One invoice per service order and period, with a line per item. Amounts with taxes included.</p>
                 <field name="line_ids">
                     <list editable="bottom" create="0" delete="0">
                         <field name="period_id" column_invisible="1" force_save="1"/>
@@ -82,14 +82,50 @@
                     </list>
                 </field>
                 <group>
-                    <field name="prd"/>
+                    <field name="prd" placeholder="e.g. según PRD 5580"/>
                 </group>
+                <field name="prd_warning" invisible="1"/>
+                <div class="alert alert-info" role="alert" invisible="not prd_warning">
+                    <field name="prd_warning" readonly="1"/>
+                </div>
                 <footer>
                     <button name="action_create_invoices" type="object" string="Create invoices" class="btn-primary"/>
                     <button special="cancel" string="Cancel"/>
                 </footer>
             </form>
         </field>
+    </record>
+
+    <record id="sale_service_order_invoice_batch_wizard_view_form" model="ir.ui.view">
+        <field name="name">sale.service.order.invoice.batch.wizard.form</field>
+        <field name="model">sale.service.order.invoice.batch.wizard</field>
+        <field name="arch" type="xml">
+            <form>
+                <p class="text-muted">
+                    Creates draft invoices, one per service order and period, with the full balance
+                    of each period of the month (and of earlier months still pending). Discounts,
+                    customer authorizations (PRD) and complements are invoiced from each order.
+                </p>
+                <group>
+                    <field name="date"/>
+                    <field name="order_ids" widget="many2many_tags" options="{'no_create': True}"
+                           placeholder="All the service orders"/>
+                    <field name="journal_id" options="{'no_create': True}"/>
+                    <field name="only_signed"/>
+                </group>
+                <footer>
+                    <button name="action_create_invoices" type="object" string="Create draft invoices" class="btn-primary"/>
+                    <button special="cancel" string="Cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_service_order_invoice_batch_wizard" model="ir.actions.act_window">
+        <field name="name">Invoice periods</field>
+        <field name="res_model">sale.service.order.invoice.batch.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
     </record>
 
     <record id="action_service_periods_to_invoice" model="ir.actions.act_window">
@@ -103,6 +139,13 @@
             <p>Select periods and use Invoice: one invoice per service order and period.</p>
         </field>
     </record>
+
+    <menuitem id="menu_service_order_invoice_batch_accounting"
+              name="Invoice service orders"
+              parent="account.menu_finance_receivables"
+              action="action_service_order_invoice_batch_wizard"
+              sequence="14"
+              groups="group_service_order_invoice"/>
 
     <menuitem id="menu_service_periods_to_invoice"
               name="Service periods to invoice"

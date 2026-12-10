@@ -36,24 +36,28 @@
         <t t-set="customer" t-value="o.partner_id.commercial_partner_id"/>
         <t t-set="iva_box" t-value="o._preprinted_iva_box(customer)"/>
         <div class="o_preprinted_sheet" style="position: relative; width: 210mm; height: 296mm; overflow: hidden; page-break-after: always; font-family: Arial, Helvetica, sans-serif; font-size: 10pt; color: #000;">
+            <!-- Positions measured on the real form and corrected after the first print
+                 test on 10/12/2026: everything 5 mm lower, the VAT box 10 mm lower, customer
+                 name and address 15 mm to the left and cut before "Localidad", the quantity
+                 25 mm to the left and on the same line as the description. -->
             <!-- Date: day / month / year (the slashes are on the paper) -->
-            <div t-attf-style="position: absolute; top: #{29.5 + top}mm; left: #{154.0 + left}mm;" t-out="o.date.strftime('%d')"/>
-            <div t-attf-style="position: absolute; top: #{29.5 + top}mm; left: #{165.0 + left}mm;" t-out="o.date.strftime('%m')"/>
-            <div t-attf-style="position: absolute; top: #{29.5 + top}mm; left: #{177.0 + left}mm;" t-out="o.date.strftime('%Y')"/>
-            <!-- Customer -->
-            <div t-attf-style="position: absolute; top: #{73.0 + top}mm; left: #{51.0 + left}mm; width: 100mm; white-space: nowrap; overflow: hidden;" t-out="customer.name"/>
-            <div t-attf-style="position: absolute; top: #{79.5 + top}mm; left: #{39.5 + left}mm; width: 105mm; white-space: nowrap; overflow: hidden;" t-out="' '.join(filter(None, [customer.street, customer.street2]))"/>
-            <div t-attf-style="position: absolute; top: #{80.5 + top}mm; left: #{158.5 + left}mm; width: 40mm; white-space: nowrap; overflow: hidden;" t-out="customer.city"/>
-            <div t-attf-style="position: absolute; top: #{87.0 + top}mm; left: #{158.0 + left}mm; width: 40mm; white-space: nowrap;" t-out="customer.l10n_ar_formatted_vat or customer.vat or ''"/>
+            <div t-attf-style="position: absolute; top: #{34.5 + top}mm; left: #{154.0 + left}mm;" t-out="o.date.strftime('%d')"/>
+            <div t-attf-style="position: absolute; top: #{34.5 + top}mm; left: #{165.0 + left}mm;" t-out="o.date.strftime('%m')"/>
+            <div t-attf-style="position: absolute; top: #{34.5 + top}mm; left: #{177.0 + left}mm;" t-out="o.date.strftime('%Y')"/>
+            <!-- Customer: name and address are cut where the room of their line ends -->
+            <div t-attf-style="position: absolute; top: #{78.0 + top}mm; left: #{36.0 + left}mm; width: 115mm; white-space: nowrap; overflow: hidden; text-overflow: clip;" t-out="customer.name"/>
+            <div t-attf-style="position: absolute; top: #{84.5 + top}mm; left: #{24.5 + left}mm; width: 112mm; white-space: nowrap; overflow: hidden; text-overflow: clip;" t-out="' '.join(filter(None, [customer.street, customer.street2]))"/>
+            <div t-attf-style="position: absolute; top: #{85.5 + top}mm; left: #{158.5 + left}mm; width: 40mm; white-space: nowrap; overflow: hidden;" t-out="customer.city"/>
+            <div t-attf-style="position: absolute; top: #{92.0 + top}mm; left: #{158.0 + left}mm; width: 40mm; white-space: nowrap;" t-out="customer.l10n_ar_formatted_vat or customer.vat or ''"/>
             <!-- VAT condition box -->
             <t t-set="box_left" t-value="{'ri': 65.8, 'not_responsible': 131.8, 'exempt': 179.3}[iva_box]"/>
-            <div t-attf-style="position: absolute; top: #{93.6 + top}mm; left: #{box_left + left}mm; font-weight: bold; font-size: 12pt;">X</div>
-            <!-- Quantity: always 1, on the first ruled line -->
-            <div t-attf-style="position: absolute; top: #{117.0 + top}mm; left: #{46.0 + left}mm;">1</div>
-            <!-- Description: one ruled line each (12 per sheet, every 7.44 mm from 115.5 mm),
-                 sitting on the line -->
+            <div t-attf-style="position: absolute; top: #{103.6 + top}mm; left: #{box_left + left}mm; font-weight: bold; font-size: 12pt;">X</div>
+            <!-- Quantity: always 1, on the line of the first description line -->
+            <div t-attf-style="position: absolute; top: #{124.2 + top}mm; left: #{21.0 + left}mm;">1</div>
+            <!-- Description: one ruled line each (12 per sheet, every 7.44 mm), sitting on
+                 the line -->
             <t t-foreach="page_lines" t-as="line">
-                <div t-attf-style="position: absolute; top: #{119.2 + 7.44 * line_index + top}mm; left: #{62.0 + left}mm; width: 125mm; white-space: pre; overflow: hidden;" t-out="line"/>
+                <div t-attf-style="position: absolute; top: #{124.2 + 7.44 * line_index + top}mm; left: #{62.0 + left}mm; width: 125mm; white-space: pre; overflow: hidden;" t-out="line"/>
             </t>
         </div>
     </template>

@@ -13,7 +13,7 @@ class TestServicePeriod(ServiceOrderCommon):
         if user:
             wizard_model = wizard_model.with_user(user)
         wizard = wizard_model.create(
-            {"order_id": order.id, "period_id": period.id, "reason": "Final order arrived"}
+            {"order_id": order.id, "date_from": period.date_from, "reason": "Final order arrived"}
         )
         wizard.action_confirm()
 
@@ -100,7 +100,7 @@ class TestServicePeriod(ServiceOrderCommon):
         march = line.service_period_ids.filtered(lambda p: p.date_from == date(2027, 3, 1))
         closer = new_test_user(
             self.env, login="so_closer",
-            groups="sale_service_order.group_service_order_close",
+            groups="sale_service_order.group_service_order_user,sale_service_order.group_service_order_close",
             company_id=self.company.id,
         )
         with self.assertRaises(AccessError):
@@ -122,22 +122,39 @@ class TestServicePeriod(ServiceOrderCommon):
             period.with_user(self.user_plain).action_mark_outside()
         marker = new_test_user(
             self.env, login="so_outside",
-            groups="sale_service_order.group_service_order_outside",
+            groups="sale_service_order.group_service_order_user,sale_service_order.group_service_order_outside",
             company_id=self.company.id,
         )
         action = period.with_user(marker).action_mark_outside()
         wizard_form = Form(
             self.env[action["res_model"]].with_user(marker).with_context(action["context"])
         )
-        self.assertAlmostEqual(wizard_form.outside_amount, period.amount_cap, places=2)
-        wizard_form.outside_delivered = True
+        with wizard_form.line_ids.edit(0) as wizard_line:
+            self.assertAlmostEqual(wizard_line.outside_amount, period.amount_cap, places=2)
+            self.assertTrue(wizard_line.outside_delivered)
         wizard_form.outside_reference = "FA 0002-00001234"
         wizard_form.reason = "Invoiced by hand before loading the order"
         wizard_form.save().action_confirm()
         self.assertEqual(period.state, "invoiced_outside")
         self.assertFalse(period.is_problem)
+        # From the order: every pending period up to a month, each with its own balance
+        action = order.with_user(marker).action_service_mark_outside()
+        wizard_form = Form(
+            self.env[action["res_model"]].with_user(marker).with_context(action["context"])
+        )
+        wizard_form.date_to = date(2025, 2, 10)
+        # Item 2 of 12/2024, and both items of 01/2025 and 02/2025
+        self.assertEqual(len(wizard_form.line_ids), 5)
+        wizard_form.reason = "Invoiced by hand"
+        wizard_form.save().action_confirm()
+        marked = order.service_period_ids.filtered(lambda p: p.date_from <= date(2025, 2, 1))
+        self.assertEqual(set(marked.mapped("state")), {"invoiced_outside"})
+        self.assertEqual(
+            sorted(set(marked.mapped("outside_amount"))),
+            sorted(set(marked.mapped("amount_cap"))),
+        )
         self.assertAlmostEqual(period.balance, 0.0, places=2)
-        self.assertIn("FA 0002-00001234", order.message_ids[0].body)
+        self.assertTrue(any("FA 0002-00001234" in b for b in order.message_ids.mapped("body")))
 
     def test_periods_readonly_for_users(self):
         order = self._create_service_order()

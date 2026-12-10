@@ -4,15 +4,20 @@
         <field name="name">sale.service.order.alert.kanban</field>
         <field name="model">sale.service.order.alert</field>
         <field name="arch" type="xml">
-            <kanban create="0" edit="0" delete="0" group_create="0" class="o_kanban_small_column">
+            <kanban create="0" edit="0" delete="0" group_create="0">
                 <field name="alert"/>
                 <field name="record_count"/>
+                <field name="color"/>
                 <templates>
                     <t t-name="card">
-                        <a name="action_open" type="object" class="d-block text-reset">
-                            <div class="d-flex align-items-center justify-content-between">
-                                <field name="alert" class="fw-bold"/>
-                                <span t-attf-class="badge rounded-pill fs-5 #{record.record_count.raw_value ? 'text-bg-danger' : 'text-bg-success'}">
+                        <a name="action_open" type="object"
+                           t-attf-class="d-block text-reset p-2 border-start border-5 o_service_alert_#{record.color.raw_value}">
+                            <div class="d-flex align-items-start justify-content-between">
+                                <div>
+                                    <field name="name" class="fw-bold fs-5"/>
+                                    <div class="text-muted"><field name="detail"/></div>
+                                </div>
+                                <span t-attf-class="badge rounded-pill fs-3 ms-2 o_service_alert_badge_#{record.color.raw_value}">
                                     <field name="record_count"/>
                                 </span>
                             </div>
@@ -30,7 +35,8 @@
         <field name="arch" type="xml">
             <list create="0" edit="0" delete="0">
                 <field name="company_id" groups="base.group_multi_company"/>
-                <field name="alert"/>
+                <field name="name"/>
+                <field name="detail"/>
                 <field name="record_count" decoration-danger="record_count &gt; 0"/>
                 <button name="action_open" type="object" string="Open" icon="fa-arrow-right"/>
             </list>
@@ -62,7 +68,7 @@
         <field name="model">sale.service.order.amend.wizard</field>
         <field name="arch" type="xml">
             <form>
-                <p class="text-muted">Amendments of an invoiced order. The total can't go below what was already invoiced.</p>
+                <p class="text-muted">Changes of a confirmed order, recorded in the chatter with their reason. The total of an item can't go below what was already invoiced; an item without movements is deleted, one with invoices is cut at what was invoiced.</p>
                 <group>
                     <field name="order_id"/>
                     <field name="company_id" invisible="1"/>
@@ -72,12 +78,13 @@
                 </group>
                 <group invisible="operation == 'add'">
                     <field name="line_id" options="{'no_create': True}" required="operation != 'add'"/>
+                    <field name="line_price_unit" invisible="not line_id"/>
+                    <field name="line_price_total" invisible="not line_id"/>
                     <field name="new_price" invisible="operation != 'price'"/>
                 </group>
                 <group invisible="operation != 'add'">
                     <field name="add_item_number"/>
                     <field name="add_location_id" options="{'no_create': True}" required="operation == 'add'"/>
-                    <field name="add_product_id" options="{'no_create': True}" required="operation == 'add'"/>
                     <field name="add_price"/>
                     <field name="effective_date"/>
                 </group>

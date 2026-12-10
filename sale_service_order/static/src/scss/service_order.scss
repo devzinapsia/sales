@@ -1,0 +1,18 @@
+// Traffic light colors of the service orders dashboard and badges. Bordeaux has no
+// Bootstrap equivalent: it is set explicitly (backend SCSS can't rely on --bs-* variables).
+$o-service-bordeaux: #7b1e2b;
+
+.o_service_alert_success { border-color: #28a745 !important; }
+.o_service_alert_warning { border-color: #ffc107 !important; }
+.o_service_alert_danger { border-color: #dc3545 !important; }
+.o_service_alert_bordeaux { border-color: $o-service-bordeaux !important; }
+.o_service_alert_secondary { border-color: #adb5bd !important; }
+
+.o_service_alert_badge_success { background-color: #28a745; color: #fff; }
+.o_service_alert_badge_warning { background-color: #ffc107; color: #000; }
+.o_service_alert_badge_danger { background-color: #dc3545; color: #fff; }
+.o_service_alert_badge_bordeaux { background-color: $o-service-bordeaux; color: #fff; }
+.o_service_alert_badge_secondary { background-color: #adb5bd; color: #fff; }
+
+// Bordeaux badge of the traffic light field (decoration-* has no bordeaux)
+.o_service_traffic_bordeaux .badge { background-color: $o-service-bordeaux !important; color: #fff !important; }

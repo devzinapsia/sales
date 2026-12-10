@@ -21,10 +21,10 @@ class AccountMoveLine(models.Model):
     )
 
     def _service_signed_amount(self):
-        """Untaxed amount of the line for the service caps: invoices add, credit notes
-        subtract."""
+        """Amount of the line for the service caps, taxes included (the purchase orders of
+        public bodies carry final prices): invoices add, credit notes subtract."""
         return sum(
-            line.price_subtotal * (-1 if line.move_id.move_type == "out_refund" else 1)
+            line.price_total * (-1 if line.move_id.move_type == "out_refund" else 1)
             for line in self
         )
 
@@ -71,16 +71,18 @@ class AccountMove(models.Model):
                     ("state", "=", "sale"),
                     ("company_id", "=", move.company_id.id),
                     ("partner_id", "child_of", move.partner_id.commercial_partner_id.id),
-                    ("service_start_date", "<=", today),
-                    ("service_end_date", ">=", today),
                     ("order_line.product_id", "in", products.ids),
+                    ("service_period_ids.balance", ">", 0),
+                    ("service_period_ids.closed", "=", False),
+                    ("service_period_ids.date_from", "<=", today),
                 ],
                 limit=3,
             )
             if orders:
                 move.service_order_hint = _(
-                    "The customer has valid service orders with these products (%s): invoice "
-                    "them from the order so the caps are controlled.",
+                    "The customer has service orders with these products and periods to invoice "
+                    "(%s): invoice them from the order so the caps are controlled. This is only "
+                    "a notice: the invoice can be posted.",
                     ", ".join(orders.mapped("name")),
                 )
 
@@ -130,8 +132,8 @@ class AccountMove(models.Model):
             if currency.compare_amounts(total, period.amount_cap) > 0:
                 raise ValidationError(
                     _(
-                        "The invoice exceeds the amount of the period %(period)s. Untaxed "
-                        "amounts: the period is %(cap)s, it already has %(already)s invoiced and "
+                        "The invoice exceeds the amount of the period %(period)s. Amounts "
+                        "with taxes: the period is %(cap)s, it already has %(already)s invoiced and "
                         "this invoice adds %(new)s. Check the price of the invoice line of that "
                         "period.",
                         period=period.name,
@@ -176,27 +178,27 @@ class AccountMove(models.Model):
 
         for line in periods.order_line_id:
             total = _total_of(line.service_period_ids)
-            if line.currency_id.compare_amounts(total, line.price_subtotal) > 0:
+            if line.currency_id.compare_amounts(total, line.price_total) > 0:
                 raise ValidationError(
                     _(
                         "The invoice exceeds the total of the item %(item)s of %(order)s. "
-                        "Untaxed amounts: %(total)s would be invoiced out of %(cap)s.",
+                        "Amounts with taxes: %(total)s would be invoiced out of %(cap)s.",
                         item=line.service_item_number or line.product_id.display_name,
                         order=line.order_id.name,
                         total=formatLang(self.env, total, currency_obj=line.currency_id),
-                        cap=formatLang(self.env, line.price_subtotal, currency_obj=line.currency_id),
+                        cap=formatLang(self.env, line.price_total, currency_obj=line.currency_id),
                     )
                 )
         for order in periods.order_id:
             total = _total_of(Period.search([("order_id", "=", order.id)]))
-            if order.currency_id.compare_amounts(total, order.amount_untaxed) > 0:
+            if order.currency_id.compare_amounts(total, order.amount_total) > 0:
                 raise ValidationError(
                     _(
                         "The invoice exceeds the total of the service order %(order)s. "
-                        "Untaxed amounts: %(total)s would be invoiced out of %(cap)s.",
+                        "Amounts with taxes: %(total)s would be invoiced out of %(cap)s.",
                         order=order.name,
                         total=formatLang(self.env, total, currency_obj=order.currency_id),
-                        cap=formatLang(self.env, order.amount_untaxed, currency_obj=order.currency_id),
+                        cap=formatLang(self.env, order.amount_total, currency_obj=order.currency_id),
                     )
                 )
 

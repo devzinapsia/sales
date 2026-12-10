@@ -8,7 +8,7 @@ PERIOD_STATE_SELECTION = [
     ("pending_delivery", "Pending service delivery"),
     ("pending_signature", "Pending conformity"),
     ("pending_invoice", "Pending invoice"),
-    ("ok", "OK"),
+    ("ok", "Invoiced"),
     ("invoiced_outside", "Invoiced outside the order"),
     ("closed", "Closed"),
 ]
@@ -174,7 +174,7 @@ class SaleServiceOrderPeriod(models.Model):
         "amount_cap",
         "outside_amount",
         "invoice_line_ids.parent_state",
-        "invoice_line_ids.price_subtotal",
+        "invoice_line_ids.price_total",
         "invoice_line_ids.move_id.move_type",
     )
     def _compute_invoiced_amount(self):
@@ -281,7 +281,7 @@ class SaleServiceOrderPeriod(models.Model):
 
     def _get_invoiced_in_order(self):
         """Invoiced for the period through the order's own posted invoices, net of credit
-        notes (untaxed)."""
+        notes (taxes included)."""
         self.ensure_one()
         # sudo: invoiced amounts drive caps and locks, so they can't depend on the
         # accounting rights of whoever triggers the check
