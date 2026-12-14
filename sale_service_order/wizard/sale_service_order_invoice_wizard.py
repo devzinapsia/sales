@@ -1,3 +1,5 @@
+import re
+
 from dateutil.relativedelta import relativedelta
 
 from odoo import _, api, fields, models
@@ -11,25 +13,28 @@ class SaleServiceOrderInvoiceWizard(models.TransientModel):
     line_ids = fields.One2many(
         "sale.service.order.invoice.wizard.line", "wizard_id", string="Periods"
     )
-    prd = fields.Char(
-        string="Customer authorization (PRD)",
-        help="Reference with which the customer authorizes the amount to invoice, e.g. "
-        "'según PRD 5580' (Poder Judicial). It is written where the invoice text of the item "
-        "has the {{prd}} variable; without that variable it doesn't appear on the invoice.",
+    customer_authorization = fields.Char(
+        string="Customer authorization",
+        help="Reference of the document with which some customers authorize the amount of "
+        "each invoice (e.g. a disposition or a note number). It is written where the invoice "
+        "text of the item has the {{autorizacion}} variable; without that variable it doesn't "
+        "appear on the invoice. Leave it empty if the customer doesn't require it.",
     )
     conformity_warning = fields.Text(compute="_compute_conformity_warning")
-    prd_warning = fields.Char(compute="_compute_prd_warning")
+    authorization_warning = fields.Char(compute="_compute_authorization_warning")
 
-    @api.depends("prd", "line_ids.to_invoice", "line_ids.period_id")
-    def _compute_prd_warning(self):
+    @api.depends("customer_authorization", "line_ids.to_invoice", "line_ids.period_id")
+    def _compute_authorization_warning(self):
+        variable = re.compile(r"\{\{\s*autorizacion\s*\}\}")
         for wizard in self:
             texts = wizard.line_ids.filtered("to_invoice").period_id.order_line_id.mapped("invoice_text")
-            wizard.prd_warning = False
-            if wizard.prd and not any("prd" in (text or "") for text in texts):
-                wizard.prd_warning = _(
-                    "No invoice text of these items has the {{prd}} variable, so the "
-                    "authorization won't appear on the invoice. Add {{prd}} to the invoice text "
-                    "of the items (tab Texts of the order, then apply them to the items)."
+            wizard.authorization_warning = False
+            if wizard.customer_authorization and not any(variable.search(text or "") for text in texts):
+                wizard.authorization_warning = _(
+                    "No invoice text of these items has the {{autorizacion}} variable, so the "
+                    "authorization won't appear on the invoice. Add {{autorizacion}} to the "
+                    "invoice text of the items (tab Texts of the order, then apply them to the "
+                    "items)."
                 )
 
     @api.model
@@ -114,7 +119,7 @@ class SaleServiceOrderInvoiceWizard(models.TransientModel):
                                           amount=line.amount)))
             amounts[period] = line.amount
         moves = SaleOrder.with_context(service_order_invoicing=True)._create_service_invoices(
-            amounts, prd=self.prd or ""
+            amounts, authorization=self.customer_authorization or ""
         )
         for period, detail in special:
             period.order_id.message_post(

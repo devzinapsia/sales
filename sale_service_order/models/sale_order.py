@@ -77,7 +77,10 @@ class SaleOrder(models.Model):
         check_company=True,
         domain="[('is_service_order', '=', True), ('company_id', '=', company_id), "
         "('id', '!=', id), ('service_order_type_id', 'in', service_allowed_linked_type_ids)]",
-        help="The service order this one extends or redetermines.",
+        help="The service order this one extends or redetermines, picked from the list when "
+        "it is loaded in Odoo: it proposes its data and items, and the previous order lists "
+        "this one under Renewed or adjusted by (tab Purchase order data). If the previous "
+        "order isn't loaded, leave it empty and type its purchase order number below.",
     )
     service_allowed_linked_type_ids = fields.Many2many(
         "sale.service.order.type",
@@ -98,6 +101,9 @@ class SaleOrder(models.Model):
         "linked_order_id",
         string="Renewed or adjusted by",
     )
+    # Tracked: the purchase order number can be corrected on invoiced orders, the chatter
+    # keeps the previous value
+    client_order_ref = fields.Char(tracking=True)
     procedure_ref = fields.Char(string="Procedure number", tracking=True)
     file_ref = fields.Char(string="File number", tracking=True)
     administrative_act = fields.Char(string="Administrative act", tracking=True)
@@ -152,6 +158,7 @@ class SaleOrder(models.Model):
         store=True,
         readonly=False,
         precompute=True,
+        tracking=True,
         help="Copied to each line when it is added. Accepts replacement variables such as "
         "{{periodo}} or {{oc}}.",
     )
@@ -161,6 +168,7 @@ class SaleOrder(models.Model):
         store=True,
         readonly=False,
         precompute=True,
+        tracking=True,
         help="Copied to each line when it is added. Accepts replacement variables such as "
         "{{servicio}} or {{periodo}}. Don't use amounts: the service delivery isn't valued.",
     )
@@ -549,7 +557,7 @@ class SaleOrder(models.Model):
         self.check_access("write")
         for order in self.filtered("is_service_order"):
             lines = order.order_line.filtered(lambda line: not line.display_type)
-            lines.write(
+            lines.with_context(service_skip_text_log=True).write(
                 {
                     "invoice_text": order.invoice_text_default,
                     "delivery_text": order.delivery_text_default,
@@ -712,11 +720,11 @@ class SaleOrder(models.Model):
             vals["journal_id"] = journal_id
         return vals
 
-    def _create_service_invoices(self, amounts, prd=""):
+    def _create_service_invoices(self, amounts, authorization=""):
         """Create one draft invoice per order and period start, with one line per item.
 
         :param amounts: {period: amount to invoice, taxes included}
-        :param prd: customer's reference enabling the amount ({{prd}} variable)
+        :param authorization: customer's reference enabling the amount ({{autorizacion}} variable)
         :return: the invoices"""
         Move = self.env["account.move"]
         groups = {}
@@ -734,7 +742,7 @@ class SaleOrder(models.Model):
                     price_unit=amount / quantity,
                     discount=0.0,
                     name=line._render_service_text(
-                        line.invoice_text or line.name, period.date_from, period.date_to, prd
+                        line.invoice_text or line.name, period.date_from, period.date_to, authorization
                     ) or line.name,
                     service_period_id=period.id,
                 )

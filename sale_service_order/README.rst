@@ -63,7 +63,7 @@ Replacement variables of the texts (closed list, resolved in a single pass, neve
 evaluated as code): ``{{oc}}``, ``{{expediente}}``, ``{{procedimiento}}``, ``{{renglon}}``,
 ``{{periodo}}``, ``{{servicio}}``, ``{{direccion_servicio}}``, ``{{cliente}}``,
 ``{{inicio}}``, ``{{fin}}``, ``{{total_os}}``, ``{{total_servicio}}``, ``{{mensual}}``,
-``{{prd}}``.
+``{{autorizacion}}`` (the customer authorization typed when invoicing).
 
 **Table of contents**
 
@@ -88,19 +88,19 @@ Configuration
 
 #. On the service products, set the **Business line** (an analytic sub-plan of the cost
    center plan, e.g. *Limpieza Integral*).
-#. Review the order types in *Sales > Service orders > Service order types*.
-#. Assign the groups in the user form (*Sales* section): *Service orders* (read only or
-   user), *invoicing*, and the special permissions each person needs. The cross control
-   between who loads, who signs off and who invoices depends on that assignment; the code
-   doesn't check that different people do each step. Suggested roles:
+#. Review the order types in *Sales > Configuration > Service orders > Service order types*.
+#. Give each user one role in *Sales > Configuration > Service orders > Roles and users*
+   (or in the user form, section *Service orders*). Each role includes the ones above it:
 
-   * Contracts: create.
-   * Contracts supervisor: the *supervisor* group (permissions 1 to 5).
-   * Operations: user.
-   * Conformity: conformity.
-   * Invoicing: invoicing (plus discounts if they authorize them).
-   * Delivery books: delivery books.
-   * Management: read only.
+   * Read only: sees orders, periods, deliveries and the dashboard.
+   * Operator: service deliveries and their conformity.
+   * Billing: operator plus invoicing the periods.
+   * Contracts: operator plus creating and amending orders, validity, traffic light and
+     periods invoiced outside the order. Contracts doesn't invoice.
+   * Manager: everything, plus the delivery books, the print calibration and skipping the
+     conformity block.
+
+   *Sales > Configuration* is only shown to Sales administrators.
 
 Usage
 =====
@@ -124,8 +124,8 @@ Usage
 #. When it comes back signed, **Register conformity** with the signed file, signer, date
    and observations.
 #. **Invoice periods** from the order, or from *Accounting > Customers > Service periods to
-   invoice* in batch. Lower the amount only for an authorized discount, and use the PRD
-   field for the customer's reference.
+   invoice* in batch. Lower the amount only for an authorized discount, and use the
+   *Customer authorization* field when the customer requires a reference on each invoice.
 
 **Special cases**
 

@@ -122,8 +122,11 @@ class SaleServiceDeliverySignWizard(models.TransientModel):
     signed_by = fields.Char(string="Signed by")
     signed_date = fields.Date(string="Signature date")
     observations = fields.Text(
-        help="Observations written by the customer when signing. Filled in, the delivery "
-        "stays Observed and whoever invoices sees them.",
+        string="Customer observations",
+        help="Only what the customer objected when signing (a complaint, a missing or poorly "
+        "rendered service). Filled in, the delivery stays Observed until someone deals with "
+        "it and presses Resolve observations; whoever invoices sees them. Leave it empty if "
+        "the customer signed without remarks; internal notes go to the chatter.",
     )
     attachment = fields.Binary(string="Signed delivery")
     attachment_name = fields.Char()

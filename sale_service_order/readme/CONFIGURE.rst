@@ -13,16 +13,16 @@
 
 #. On the service products, set the **Business line** (an analytic sub-plan of the cost
    center plan, e.g. *Limpieza Integral*).
-#. Review the order types in *Sales > Service orders > Service order types*.
-#. Assign the groups in the user form (*Sales* section): *Service orders* (read only or
-   user), *invoicing*, and the special permissions each person needs. The cross control
-   between who loads, who signs off and who invoices depends on that assignment; the code
-   doesn't check that different people do each step. Suggested roles:
+#. Review the order types in *Sales > Configuration > Service orders > Service order types*.
+#. Give each user one role in *Sales > Configuration > Service orders > Roles and users*
+   (or in the user form, section *Service orders*). Each role includes the ones above it:
 
-   * Contracts: create.
-   * Contracts supervisor: the *supervisor* group (permissions 1 to 5).
-   * Operations: user.
-   * Conformity: conformity.
-   * Invoicing: invoicing (plus discounts if they authorize them).
-   * Delivery books: delivery books.
-   * Management: read only.
+   * Read only: sees orders, periods, deliveries and the dashboard.
+   * Operator: service deliveries and their conformity.
+   * Billing: operator plus invoicing the periods.
+   * Contracts: operator plus creating and amending orders, validity, traffic light and
+     periods invoiced outside the order. Contracts doesn't invoice.
+   * Manager: everything, plus the delivery books, the print calibration and skipping the
+     conformity block.
+
+   *Sales > Configuration* is only shown to Sales administrators.

@@ -119,7 +119,14 @@ class SaleServiceDelivery(models.Model):
     )
     signed_by = fields.Char(string="Signed by", tracking=True, copy=False)
     signed_date = fields.Date(string="Signature date", tracking=True, copy=False)
-    observations = fields.Text(copy=False, tracking=True)
+    observations = fields.Text(
+        string="Customer observations",
+        copy=False,
+        tracking=True,
+        help="Only what the customer objected when signing (a complaint, a missing or poorly "
+        "rendered service). It leaves the delivery Observed until someone deals with it and "
+        "presses Resolve observations. Not for internal notes: use the chatter for those.",
+    )
     signature_attachment_id = fields.Many2one(
         "ir.attachment", string="Signed delivery", copy=False, readonly=True
     )

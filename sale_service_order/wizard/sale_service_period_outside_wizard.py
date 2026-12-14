@@ -148,6 +148,7 @@ class SaleServicePeriodOutsideWizardLine(models.TransientModel):
         "its balance. Zero if only the service delivery was issued outside.",
     )
     outside_delivered = fields.Boolean(
-        string="Delivered outside",
-        help="The service delivery was issued outside the system (e.g. on paper).",
+        string="Manual delivery",
+        help="The service delivery was issued by hand, outside the system (e.g. on paper "
+        "before loading the order): no delivery is requested for the period.",
     )

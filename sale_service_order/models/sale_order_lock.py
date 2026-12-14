@@ -1,8 +1,14 @@
+from markupsafe import Markup
+
 from odoo import _, api, fields, models
 from odoo.exceptions import AccessError
 
-# Contract terms of a confirmed service order: amount, months and services
-ORDER_PROTECTED_FIELDS = {"order_line", "billing_periodicity"}
+# Contract terms of a confirmed service order: amount, months and services. The items
+# themselves are guarded line by line (create, protected fields, unlink), so their texts
+# can still be corrected on an invoiced order.
+ORDER_PROTECTED_FIELDS = {"billing_periodicity"}
+# Texts of an item that may change on an invoiced order, recorded in the chatter
+LINE_TEXT_FIELDS = ("invoice_text", "delivery_text")
 ORDER_DATE_FIELDS = {"service_start_date", "service_end_date"}
 LINE_PROTECTED_FIELDS = {
     "price_unit",
@@ -182,7 +188,33 @@ class SaleOrderLine(models.Model):
             self.order_id.filtered(
                 lambda o: o.is_service_order and o.state == "sale"
             )._check_service_terms_editable()
-        return super().write(vals)
+        old_texts = {}
+        # "Apply texts to all lines" leaves its own message
+        if any(fname in vals for fname in LINE_TEXT_FIELDS) and not self.env.context.get("service_skip_text_log"):
+            for line in self.filtered(lambda l: l.order_id.is_service_order and l.order_id.state == "sale"):
+                old_texts[line] = {fname: line[fname] or "" for fname in LINE_TEXT_FIELDS if fname in vals}
+        res = super().write(vals)
+        for line, texts in old_texts.items():
+            line._service_log_text_change(texts)
+        return res
+
+    def _service_log_text_change(self, old_texts):
+        """Lines have no chatter: leave the text change of a confirmed item in the chatter
+        of its order, with the previous and the new text."""
+        self.ensure_one()
+        labels = {fname: self._fields[fname].get_description(self.env)["string"] for fname in old_texts}
+        changes = [
+            Markup("<li>%s: %s &#8594; %s</li>") % (labels[fname], old or "-", self[fname] or "-")
+            for fname, old in old_texts.items()
+            if (self[fname] or "") != old
+        ]
+        if changes:
+            self.order_id.message_post(
+                body=Markup("<p>%s</p><ul>%s</ul>") % (
+                    _("Texts of %(item)s changed:", item=self.display_name),
+                    Markup("").join(changes),
+                ),
+            )
 
     @api.ondelete(at_uninstall=False)
     def _unlink_except_invoiced_service_line(self):

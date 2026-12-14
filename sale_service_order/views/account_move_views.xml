@@ -10,6 +10,10 @@
                 <div class="alert alert-info mb-0" role="alert" invisible="not service_order_hint">
                     <field name="service_order_hint" readonly="1"/>
                 </div>
+                <field name="service_outside_order_warning" invisible="1"/>
+                <div class="alert alert-info mb-0" role="alert" invisible="not service_outside_order_warning">
+                    <field name="service_outside_order_warning" readonly="1"/>
+                </div>
                 <field name="service_conformity_warning" invisible="1"/>
                 <div class="alert alert-warning mb-0" role="alert" invisible="not service_conformity_warning">
                     <strong>Invoiced without signed conformity of every place of service:</strong>
@@ -48,6 +52,7 @@
                 <separator/>
                 <filter name="service_order" string="From service orders" domain="[('service_order_id', '!=', False)]"/>
                 <filter name="service_conformity_warning" string="With conformity warning" domain="[('service_conformity_warning', '!=', False)]"/>
+                <filter name="service_outside_order" string="Invoiced outside service orders" domain="[('service_outside_order_warning', '!=', False)]"/>
             </filter>
             <filter name="partner" position="after">
                 <filter name="group_service_order" string="Service order" context="{'group_by': 'service_order_id'}"/>
@@ -82,11 +87,11 @@
                     </list>
                 </field>
                 <group>
-                    <field name="prd" placeholder="e.g. según PRD 5580"/>
+                    <field name="customer_authorization" placeholder="e.g. Disposición 5580"/>
                 </group>
-                <field name="prd_warning" invisible="1"/>
-                <div class="alert alert-info" role="alert" invisible="not prd_warning">
-                    <field name="prd_warning" readonly="1"/>
+                <field name="authorization_warning" invisible="1"/>
+                <div class="alert alert-info" role="alert" invisible="not authorization_warning">
+                    <field name="authorization_warning" readonly="1"/>
                 </div>
                 <footer>
                     <button name="action_create_invoices" type="object" string="Create invoices" class="btn-primary"/>
@@ -104,7 +109,7 @@
                 <p class="text-muted">
                     Creates draft invoices, one per service order and period, with the full balance
                     of each period of the month (and of earlier months still pending). Discounts,
-                    customer authorizations (PRD) and complements are invoiced from each order.
+                    customer authorizations and complements are invoiced from each order.
                 </p>
                 <group>
                     <field name="date"/>

@@ -17,8 +17,8 @@
 #. When it comes back signed, **Register conformity** with the signed file, signer, date
    and observations.
 #. **Invoice periods** from the order, or from *Accounting > Customers > Service periods to
-   invoice* in batch. Lower the amount only for an authorized discount, and use the PRD
-   field for the customer's reference.
+   invoice* in batch. Lower the amount only for an authorized discount, and use the
+   *Customer authorization* field when the customer requires a reference on each invoice.
 
 **Special cases**
 

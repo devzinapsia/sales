@@ -11,6 +11,7 @@ ALERT_SELECTION = [
     ("traffic_expired", "Orders in bordeaux (expired without renewal)"),
     ("unbilled", "Orders without invoices for months"),
     ("conformity_warning", "Invoices with conformity warning"),
+    ("outside_order", "Invoices outside service orders"),
 ]
 
 
@@ -57,6 +58,9 @@ class SaleServiceOrderAlert(models.Model):
                     company.service_unbilled_alert_months,
                 ),
                 "conformity_warning": _("Posted invoices issued without signed conformity."),
+                "outside_order": _(
+                    "Invoices posted by hand for customers with service orders to invoice."
+                ),
             }
             alert.name = labels.get(alert.alert, "")
             if alert.alert == "unbilled":
@@ -112,6 +116,11 @@ class SaleServiceOrderAlert(models.Model):
                       FROM account_move m
                      WHERE m.service_conformity_warning IS NOT NULL AND m.state = 'posted'
                      GROUP BY m.company_id
+                    UNION ALL
+                    SELECT m.company_id, 'outside_order', count(*)
+                      FROM account_move m
+                     WHERE m.service_outside_order_warning IS NOT NULL AND m.state = 'posted'
+                     GROUP BY m.company_id
                 )
                 SELECT row_number() OVER (ORDER BY c.id, a.sequence) AS id,
                        c.id AS company_id,
@@ -154,6 +163,10 @@ class SaleServiceOrderAlert(models.Model):
             "conformity_warning": (
                 "account.action_move_out_invoice_type",
                 [("service_conformity_warning", "!=", False), ("state", "=", "posted")],
+            ),
+            "outside_order": (
+                "account.action_move_out_invoice_type",
+                [("service_outside_order_warning", "!=", False), ("state", "=", "posted")],
             ),
         }
         if self.alert not in actions:

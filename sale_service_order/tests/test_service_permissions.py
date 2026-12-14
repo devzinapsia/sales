@@ -126,7 +126,7 @@ class TestServicePermissions(ServiceOrderCommon):
     def test_dashboard_counts(self):
         alerts = self.env["sale.service.order.alert"].search([("company_id", "=", self.company.id)])
         by_alert = {a.alert: a.record_count for a in alerts}
-        self.assertEqual(len(by_alert), 9)
+        self.assertEqual(len(by_alert), 10)
         self.assertGreaterEqual(by_alert["pending_delivery"], 2)  # this order's past months
         action = alerts.filtered(lambda a: a.alert == "pending_delivery").action_open()
         self.assertEqual(action["res_model"], "sale.service.order.period")

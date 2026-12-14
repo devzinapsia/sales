@@ -30,10 +30,10 @@ class TestServiceInvoicing(ServiceOrderCommon):
     def _periods(self, month=date(2024, 12, 1)):
         return self.order.service_period_ids.filtered(lambda p: p.date_from == month)
 
-    def _invoice(self, periods, user, amounts=None, prd=""):
+    def _invoice(self, periods, user, amounts=None, authorization=""):
         action = periods.with_user(user).action_invoice()
         wizard = self.env[action["res_model"]].with_user(user).with_context(action["context"]).create(
-            {"prd": prd}
+            {"customer_authorization": authorization}
         )
         for line in wizard.line_ids:
             if amounts and line.period_id in amounts:
@@ -57,7 +57,7 @@ class TestServiceInvoicing(ServiceOrderCommon):
 
     def test_invoice_full_period(self):
         periods = self._periods()
-        invoice = self._invoice(periods, self.user_invoice, prd="según PRD 5580")
+        invoice = self._invoice(periods, self.user_invoice, authorization="según Disposición 5580")
         self.assertEqual(len(invoice), 1)
         self.assertEqual(invoice.service_order_id, self.order)
         self.assertEqual(invoice.partner_id, self.customer)
@@ -194,3 +194,68 @@ class TestServiceInvoicing(ServiceOrderCommon):
         self.assertAlmostEqual(
             period.balance, partial.invoice_line_ids.price_total, places=2
         )
+
+    def test_invoice_outside_order_is_recorded(self):
+        """A hand-made invoice for a customer with periods to invoice leaves a note in the
+        chatter and can be found with its filter and dashboard card."""
+        move = self.env["account.move"].create(
+            {
+                "move_type": "out_invoice",
+                "partner_id": self.customer.id,
+                "journal_id": self.sale_journal.id,
+                "invoice_line_ids": [(0, 0, {"product_id": self.service_product.id, "price_unit": 10.0})],
+            }
+        )
+        move.action_post()
+        self.assertIn(self.order.name, move.service_outside_order_warning)
+        self.assertIn(self.order.name, move.message_ids[0].body)
+        self.assertIn(
+            move,
+            self.env["account.move"].search([("service_outside_order_warning", "!=", False)]),
+        )
+        alerts = self.env["sale.service.order.alert"].search(
+            [("company_id", "=", self.company.id), ("alert", "=", "outside_order")]
+        )
+        self.assertGreaterEqual(alerts.record_count, 1)
+        # Invoices from the order are not flagged
+        invoice = self._invoice(self._periods(), self.user_invoice)
+        invoice.with_user(self.user_invoice).action_post()
+        self.assertFalse(invoice.service_outside_order_warning)
+
+    def test_authorization_variable(self):
+        """{{autorizacion}} takes the customer authorization."""
+        self.order.order_line.sudo().write({"invoice_text": "Mes {{periodo}} {{autorizacion}}"})
+        invoice = self._invoice(self._periods(), self.user_invoice, authorization="Disposición 5580")
+        self.assertIn("Disposición 5580", invoice.invoice_line_ids[0].name)
+
+    def test_texts_editable_after_invoicing(self):
+        """The purchase order number and the texts of an invoiced order can be corrected;
+        the chatter keeps the previous values. Amounts stay locked."""
+        invoice = self._invoice(self._periods(), self.user_invoice)
+        invoice.with_user(self.user_invoice).action_post()
+        # Start the tracking from a clean transaction state (the invoicing above also wrote
+        # the order)
+        self.env.cr.precommit.run()
+        order = self.order.with_user(self.user_create)
+        line = order.order_line[0]
+        order.write(
+            {
+                "client_order_ref": "100-0002-OC24",
+                "order_line": [(1, line.id, {"invoice_text": "Nuevo texto {{periodo}}"})],
+            }
+        )
+        self.assertEqual(line.invoice_text, "Nuevo texto {{periodo}}")
+        # Tracking values are written when the transaction is about to commit
+        self.env.cr.precommit.run()
+        bodies = " ".join(self.order.message_ids.mapped("body"))
+        self.assertIn("Nuevo texto", bodies)
+        tracked = self.env["mail.tracking.value"].sudo().search(
+            [
+                ("mail_message_id.model", "=", "sale.order"),
+                ("mail_message_id.res_id", "=", self.order.id),
+                ("field_id.name", "=", "client_order_ref"),
+            ]
+        )
+        self.assertEqual(tracked[:1].new_value_char, "100-0002-OC24")
+        with self.assertRaises(AccessError):
+            order.write({"order_line": [(1, line.id, {"price_unit": 1.0})]})

@@ -53,4 +53,4 @@ Replacement variables of the texts (closed list, resolved in a single pass, neve
 evaluated as code): ``{{oc}}``, ``{{expediente}}``, ``{{procedimiento}}``, ``{{renglon}}``,
 ``{{periodo}}``, ``{{servicio}}``, ``{{direccion_servicio}}``, ``{{cliente}}``,
 ``{{inicio}}``, ``{{fin}}``, ``{{total_os}}``, ``{{total_servicio}}``, ``{{mensual}}``,
-``{{prd}}``.
+``{{autorizacion}}`` (the customer authorization typed when invoicing).

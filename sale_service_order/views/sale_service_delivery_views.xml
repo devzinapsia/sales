@@ -208,7 +208,8 @@
                     <field name="attachment_name" invisible="1"/>
                     <field name="signed_by" required="signature_required"/>
                     <field name="signed_date" required="signature_required"/>
-                    <field name="observations"/>
+                    <field name="observations"
+                           placeholder="Only if the customer objected something when signing: it starts the Observed circuit"/>
                 </group>
                 <footer>
                     <button name="action_confirm" type="object" string="Register" class="btn-primary"/>

@@ -47,6 +47,13 @@ class AccountMove(models.Model):
         readonly=True,
         help="Places of service without signed conformity when the invoice was created.",
     )
+    service_outside_order_warning = fields.Text(
+        string="Outside service orders",
+        copy=False,
+        readonly=True,
+        help="Posted by hand while the customer had service orders to invoice for the same "
+        "products: the caps of those orders don't control this invoice.",
+    )
     service_order_hint = fields.Char(
         compute="_compute_service_order_hint",
         help="Informative: the customer has a valid service order for a product of this "
@@ -59,25 +66,9 @@ class AccountMove(models.Model):
     def _compute_service_order_hint(self):
         for move in self:
             move.service_order_hint = False
-            if move.move_type != "out_invoice" or move.service_order_id or move.state != "draft":
+            if move.state != "draft":
                 continue
-            products = move.invoice_line_ids.product_id
-            if not move.partner_id or not products:
-                continue
-            today = fields.Date.context_today(move)
-            orders = self.env["sale.order"].search(
-                [
-                    ("is_service_order", "=", True),
-                    ("state", "=", "sale"),
-                    ("company_id", "=", move.company_id.id),
-                    ("partner_id", "child_of", move.partner_id.commercial_partner_id.id),
-                    ("order_line.product_id", "in", products.ids),
-                    ("service_period_ids.balance", ">", 0),
-                    ("service_period_ids.closed", "=", False),
-                    ("service_period_ids.date_from", "<=", today),
-                ],
-                limit=3,
-            )
+            orders = move._get_service_hint_orders()
             if orders:
                 move.service_order_hint = _(
                     "The customer has service orders with these products and periods to invoice "
@@ -86,11 +77,56 @@ class AccountMove(models.Model):
                     ", ".join(orders.mapped("name")),
                 )
 
+    def _get_service_hint_orders(self, limit=3):
+        """Valid service orders of the customer with a product of this invoice and periods
+        to invoice: the invoice was made by hand instead of from the order."""
+        self.ensure_one()
+        if self.move_type != "out_invoice" or self.service_order_id:
+            return self.env["sale.order"]
+        products = self.invoice_line_ids.product_id
+        if not self.partner_id or not products:
+            return self.env["sale.order"]
+        today = fields.Date.context_today(self)
+        return self.env["sale.order"].search(
+            [
+                ("is_service_order", "=", True),
+                ("state", "=", "sale"),
+                ("company_id", "=", self.company_id.id),
+                ("partner_id", "child_of", self.partner_id.commercial_partner_id.id),
+                ("order_line.product_id", "in", products.ids),
+                ("service_period_ids.balance", ">", 0),
+                ("service_period_ids.closed", "=", False),
+                ("service_period_ids.date_from", "<=", today),
+            ],
+            limit=limit,
+        )
+
     # === BUSINESS METHODS === #
 
     def _post(self, soft=True):
         self._check_service_order_invoicing()
-        return super()._post(soft=soft)
+        posted = super()._post(soft=soft)
+        posted._service_record_outside_order()
+        return posted
+
+    def _service_record_outside_order(self):
+        """An invoice posted by hand while the customer had service orders to invoice for
+        the same products: keep the notice in the chatter and on the invoice, so these
+        invoices can be found later (filter "Invoiced outside service orders")."""
+        for move in self:
+            # sudo: the search only reads orders to build the notice, whatever the
+            # service order rights of who posts
+            orders = move.sudo()._get_service_hint_orders(limit=None)
+            if not orders:
+                continue
+            warning = _(
+                "Posted without going through the service orders %(orders)s of the customer, "
+                "which have periods to invoice for these products: their caps don't control "
+                "this invoice.",
+                orders=", ".join(orders.mapped("name")),
+            )
+            move.sudo().service_outside_order_warning = warning
+            move.message_post(body=warning)
 
     def _check_service_order_invoicing(self):
         """Server-side controls of the invoices of service orders, run when posting invoices

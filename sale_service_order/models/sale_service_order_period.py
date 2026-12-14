@@ -73,10 +73,10 @@ class SaleServiceOrderPeriod(models.Model):
         "extension): the period isn't requested any more.",
     )
     outside_delivered = fields.Boolean(
-        string="Delivered outside the order",
+        string="Manual delivery",
         readonly=True,
-        help="The service delivery was issued outside the system (on paper, before loading "
-        "the order).",
+        help="The service delivery was issued by hand, outside the system (on paper, before "
+        "loading the order): no delivery is requested for the period.",
     )
     outside_amount = fields.Monetary(
         string="Invoiced outside the order",

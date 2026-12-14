@@ -241,7 +241,7 @@
                         <div class="text-muted">
                             Variables: {{oc}}, {{expediente}}, {{procedimiento}}, {{renglon}}, {{periodo}},
                             {{servicio}}, {{direccion_servicio}}, {{cliente}}, {{inicio}}, {{fin}},
-                            {{total_os}}, {{total_servicio}}, {{mensual}}, {{prd}}.
+                            {{total_os}}, {{total_servicio}}, {{mensual}}, {{autorizacion}}.
                         </div>
                     </form>
                 </field>
@@ -296,7 +296,7 @@
                     <div class="text-muted mt-2">
                         Variables: {{oc}}, {{expediente}}, {{procedimiento}}, {{renglon}}, {{periodo}},
                         {{servicio}}, {{direccion_servicio}}, {{cliente}}, {{inicio}}, {{fin}},
-                        {{total_os}}, {{total_servicio}}, {{mensual}}, {{prd}}.
+                        {{total_os}}, {{total_servicio}}, {{mensual}}, {{autorizacion}}.
                     </div>
                 </page>
             </xpath>
