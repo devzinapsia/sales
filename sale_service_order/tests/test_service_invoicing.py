@@ -174,3 +174,23 @@ class TestServiceInvoicing(ServiceOrderCommon):
         self.order.service_period_ids.sudo().write({"closed": True})
         move.invalidate_recordset(["service_order_hint"])
         self.assertFalse(move.service_order_hint)
+
+    def test_credit_note_restores_balance(self):
+        period = self._periods()[0]
+        invoice = self._invoice(period, self.user_invoice)
+        invoice.with_user(self.user_invoice).action_post()
+        self.assertAlmostEqual(period.balance, 0.0, places=2)
+        # Full credit note: the period is pending invoice again
+        reversal = invoice._reverse_moves()
+        reversal.action_post()
+        self.assertAlmostEqual(period.balance, period.amount_cap, places=2)
+        self.assertNotEqual(period.state, "ok")
+        # Invoice again, then a partial credit note gives back only its amount
+        again = self._invoice(period, self.user_invoice)
+        again.with_user(self.user_invoice).action_post()
+        partial = again._reverse_moves()
+        partial.invoice_line_ids.price_unit = partial.invoice_line_ids.price_unit / 2
+        partial.action_post()
+        self.assertAlmostEqual(
+            period.balance, partial.invoice_line_ids.price_total, places=2
+        )
