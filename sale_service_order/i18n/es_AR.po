@@ -1683,6 +1683,13 @@ msgid "Invoice address"
 msgstr "Dirección de facturación"
 
 #. module: sale_service_order
+#: model:ir.model.fields,field_description:sale_service_order.field_res_partner__service_invoice_by_location
+#: model:ir.model.fields,field_description:sale_service_order.field_res_users__service_invoice_by_location
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_order__service_invoice_by_location
+msgid "Invoice by place of service"
+msgstr "Facturar por lugar de prestación"
+
+#. module: sale_service_order
 #. odoo-python
 #: code:addons/sale_service_order/models/account_move.py:0
 msgid "Invoice created without signed conformity of every place of service:"
@@ -2330,6 +2337,20 @@ msgid "Off: invoicing without signed conformity shows a warning and goes on."
 msgstr ""
 "Apagado: facturar sin conformidad firmada muestra una advertencia y deja "
 "continuar."
+
+#. module: sale_service_order
+#: model:ir.model.fields,help:sale_service_order.field_sale_order__service_invoice_by_location
+msgid ""
+"One invoice per period and place of service, addressed to the place (the tax"
+" data and the receivable stay the customer's). Unchecked, one invoice per "
+"period gathers every place, addressed to the customer of the order. Taken "
+"from the customer; it can't change once the order has invoices."
+msgstr ""
+"Una factura por período y lugar de prestación, dirigida al lugar (los datos "
+"fiscales y la cuenta a cobrar siguen siendo los del cliente). Sin marcar, "
+"una sola factura por período reúne todos los lugares, dirigida al cliente de"
+" la orden. Se toma del cliente; no puede cambiarse una vez que la orden "
+"tiene facturas."
 
 #. module: sale_service_order
 #: model_terms:ir.ui.view,arch_db:sale_service_order.sale_service_order_invoice_wizard_view_form
@@ -3175,6 +3196,21 @@ msgstr "Tablero de órdenes de servicios"
 #: model_terms:ir.ui.view,arch_db:sale_service_order.res_config_settings_view_form_service_order
 msgid "Service orders journal"
 msgstr "Diario de órdenes de servicio"
+
+#. module: sale_service_order
+#: model:ir.model.fields,help:sale_service_order.field_res_partner__service_invoice_by_location
+#: model:ir.model.fields,help:sale_service_order.field_res_users__service_invoice_by_location
+msgid ""
+"Service orders of this customer are invoiced with one invoice per place of "
+"service, addressed to the place (the tax data and the receivable stay the "
+"customer's). Unchecked, one invoice per order gathers every place. Each "
+"order can change it while it has no invoices."
+msgstr ""
+"Las órdenes de servicio de este cliente se facturan con una factura por "
+"lugar de prestación, dirigida al lugar (los datos fiscales y la cuenta a "
+"cobrar siguen siendo los del cliente). Sin marcar, una sola factura por "
+"orden reúne todos los lugares. Cada orden puede cambiarlo mientras no tenga "
+"facturas."
 
 #. module: sale_service_order
 #: model:res.groups,name:sale_service_order.group_service_order_amend

@@ -6,7 +6,7 @@ from odoo.exceptions import AccessError
 # Contract terms of a confirmed service order: amount, months and services. The items
 # themselves are guarded line by line (create, protected fields, unlink), so their texts
 # can still be corrected on an invoiced order.
-ORDER_PROTECTED_FIELDS = {"billing_periodicity"}
+ORDER_PROTECTED_FIELDS = {"billing_periodicity", "service_invoice_by_location"}
 # Texts of an item that may change on an invoiced order, recorded in the chatter
 LINE_TEXT_FIELDS = ("invoice_text", "delivery_text")
 ORDER_DATE_FIELDS = {"service_start_date", "service_end_date"}

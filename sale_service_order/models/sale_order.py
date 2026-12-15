@@ -144,6 +144,18 @@ class SaleOrder(models.Model):
         default="1",
         tracking=True,
     )
+    service_invoice_by_location = fields.Boolean(
+        string="Invoice by place of service",
+        compute="_compute_service_invoice_by_location",
+        store=True,
+        readonly=False,
+        precompute=True,
+        tracking=True,
+        help="One invoice per period and place of service, addressed to the place (the tax "
+        "data and the receivable stay the customer's). Unchecked, one invoice per period "
+        "gathers every place, addressed to the customer of the order. Taken from the "
+        "customer; it can't change once the order has invoices.",
+    )
     notify_partner_ids = fields.Many2many(
         "res.partner",
         "sale_order_service_notify_partner_rel",
@@ -247,17 +259,21 @@ class SaleOrder(models.Model):
 
     @api.depends("service_product_id")
     def _compute_invoice_text_default(self):
-        """Both texts start with the description of the service; the delivery text keeps
-        what was typed once it has a text of its own."""
+        """Both texts start with the description of the service followed by the place and
+        the period, so one text fits every item; the invoice text adds the purchase order.
+        The delivery text keeps what was typed once it has a text of its own."""
         for order in self:
             product = order.service_product_id
             text = (product.description_sale or product.name) if product else False
-            if text:
-                order.invoice_text_default = text
+            # Spanish on purpose: printed as typed on the customer's documents
+            delivery_text = text and "%s en {{servicio}} - {{periodo}}" % text
+            invoice_text = delivery_text and "%s - OC {{oc}}" % delivery_text
+            if invoice_text:
+                order.invoice_text_default = invoice_text
             elif not order.invoice_text_default:
                 order.invoice_text_default = False
             if not order.delivery_text_default:
-                order.delivery_text_default = text
+                order.delivery_text_default = delivery_text
 
     @api.depends("state")
     def _compute_service_status(self):
@@ -278,6 +294,13 @@ class SaleOrder(models.Model):
             order.service_has_pending_periods = any(
                 period.state not in ("ok", "closed", "invoiced_outside")
                 for period in order.service_period_ids
+            )
+
+    @api.depends("partner_id")
+    def _compute_service_invoice_by_location(self):
+        for order in self:
+            order.service_invoice_by_location = (
+                order.partner_id.commercial_partner_id.service_invoice_by_location
             )
 
     @api.depends("partner_id", "is_service_order")
@@ -722,6 +745,7 @@ class SaleOrder(models.Model):
 
     def _create_service_invoices(self, amounts, authorization=""):
         """Create one draft invoice per order and period start, with one line per item.
+        Orders invoiced by place of service get one invoice per place too, addressed to it.
 
         :param amounts: {period: amount to invoice, taxes included}
         :param authorization: customer's reference enabling the amount ({{autorizacion}} variable)
@@ -729,11 +753,20 @@ class SaleOrder(models.Model):
         Move = self.env["account.move"]
         groups = {}
         for period, amount in amounts.items():
-            groups.setdefault((period.order_id, period.date_from), []).append((period, amount))
+            order = period.order_id
+            place = period.service_location_id if order.service_invoice_by_location else period.browse()
+            groups.setdefault((order, period.date_from, place), []).append((period, amount))
         moves = Move
-        for (order, date_from), items in sorted(groups.items(), key=lambda kv: (kv[0][0].id, kv[0][1])):
+        for (order, date_from, place), items in sorted(
+            groups.items(), key=lambda kv: (kv[0][0].id, kv[0][1], kv[0][2].name or "")
+        ):
             date_to = max(period.date_to for period, __ in items)
             vals = order._prepare_service_invoice_values(date_from, date_to)
+            if place:
+                # A child address of the customer: the tax data and the receivable are the
+                # commercial partner's, the place shows as the addressee
+                vals["partner_id"] = place.id
+                vals["partner_shipping_id"] = place.id
             for period, amount in sorted(items, key=lambda i: (i[0].service_item_number or "", i[0].id)):
                 line = period.order_line_id
                 quantity = period.months or 1

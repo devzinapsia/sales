@@ -40,7 +40,10 @@ change.
 * **Conformity**: the signed delivery (PDF or image, up to 10 MB), signer and date
   (required by a setting) and observations.
 * **Invoicing per period**: one invoice per order and period, one line per item, from the
-  order or in batch from *Accounting > Customers > Service periods to invoice*.
+  order or in batch from *Accounting > Customers > Service periods to invoice*. Customers
+  marked *Invoice by place of service* (default of their orders) get one invoice per period
+  and place instead, addressed to the place: a delivery address of the customer, so the tax
+  data and the receivable stay the customer's.
 * **Caps** checked when posting invoices and credit notes: per period (its amount), per
   item (its total) and per order (its total); credit notes free the balance. Invoicing
   below the balance (discount) and invoicing again a period (complement) need special

@@ -11,6 +11,7 @@
                  anchors. -->
             <xpath expr="//field[@name='function'][not(ancestor::field)]" position="before">
                 <field name="is_service_location" invisible="not parent_id or type != 'delivery'"/>
+                <field name="service_invoice_by_location" invisible="not is_company"/>
             </xpath>
             <!-- Under the address of the child popup: next to the address type radio it
                  would render outside a group, without its label. -->

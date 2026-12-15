@@ -30,9 +30,14 @@ class TestServiceOrder(ServiceOrderCommon):
     def test_defaults_from_order(self):
         order = self._create_service_order(delivery_text_default="{{servicio}} - {{periodo}}")
         self.assertEqual(order.partner_invoice_id, self.customer)
-        self.assertEqual(order.invoice_text_default, "Servicio de limpieza hospitalaria")
+        default = "Servicio de limpieza hospitalaria en {{servicio}} - {{periodo}} - OC {{oc}}"
+        self.assertEqual(order.invoice_text_default, default)
+        self.assertEqual(
+            self._create_service_order().delivery_text_default,
+            "Servicio de limpieza hospitalaria en {{servicio}} - {{periodo}}",
+        )
         line = order.order_line[0]
-        self.assertEqual(line.invoice_text, "Servicio de limpieza hospitalaria")
+        self.assertEqual(line.invoice_text, default)
         self.assertEqual(line.delivery_text, "{{servicio}} - {{periodo}}")
         line.invoice_text = "Own text"
         order.invoice_text_default = "New default"

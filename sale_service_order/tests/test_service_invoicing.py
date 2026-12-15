@@ -259,3 +259,25 @@ class TestServiceInvoicing(ServiceOrderCommon):
         self.assertEqual(tracked[:1].new_value_char, "100-0002-OC24")
         with self.assertRaises(AccessError):
             order.write({"order_line": [(1, line.id, {"price_unit": 1.0})]})
+
+    def test_invoice_by_place_of_service(self):
+        """Invoiced by place: one invoice per place, addressed to it; the receivable and the
+        tax data stay the customer's. Consolidated orders keep one invoice for every place."""
+        second_place = self.place.copy({"name": "Hospital de Prueba - Anexo"})
+        self.customer.service_invoice_by_location = True
+        order = self._create_service_order()
+        self.assertTrue(order.service_invoice_by_location)
+        order.order_line[1].service_location_id = second_place
+        order.action_confirm()
+        periods = order.service_period_ids.filtered(lambda p: p.date_from == date(2024, 12, 1))
+        invoices = self._invoice(periods, self.user_invoice)
+        self.assertEqual(len(invoices), 2)
+        self.assertEqual(invoices.partner_id, self.place | second_place)
+        self.assertEqual(invoices.commercial_partner_id, self.customer)
+        for invoice in invoices:
+            self.assertEqual(invoice.invoice_line_ids.service_period_id.service_location_id, invoice.partner_id)
+        # Locked once invoiced
+        with self.assertRaises(AccessError):
+            order.with_user(self.user_invoice).service_invoice_by_location = False
+        # The order of the class was created before: consolidated
+        self.assertFalse(self.order.service_invoice_by_location)

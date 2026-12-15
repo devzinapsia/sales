@@ -15,6 +15,14 @@ class ResPartner(models.Model):
         "automatically, so supplies shipped to the service are consumed on arrival.",
     )
 
+    service_invoice_by_location = fields.Boolean(
+        string="Invoice by place of service",
+        help="Service orders of this customer are invoiced with one invoice per place of "
+        "service, addressed to the place (the tax data and the receivable stay the "
+        "customer's). Unchecked, one invoice per order gathers every place. Each order can "
+        "change it while it has no invoices.",
+    )
+
     # === CONSTRAINT METHODS === #
 
     @api.constrains("is_service_location", "type", "parent_id")

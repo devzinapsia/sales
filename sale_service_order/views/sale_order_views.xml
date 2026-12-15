@@ -161,6 +161,7 @@
                         <field name="service_days_to_end"
                                invisible="state != 'sale' or traffic_light in ('none', 'renewed', 'not_renewed')"/>
                         <field name="billing_periodicity" required="1" readonly="state in ['cancel', 'sale']"/>
+                        <field name="service_invoice_by_location" readonly="state == 'cancel' or service_has_invoices"/>
                         <field name="notify_partner_ids" widget="many2many_tags"/>
                     </group>
                 </group>
