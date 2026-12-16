@@ -16,3 +16,23 @@ $o-service-bordeaux: #7b1e2b;
 
 // Bordeaux badge of the traffic light field (decoration-* has no bordeaux)
 .o_service_traffic_bordeaux .badge { background-color: $o-service-bordeaux !important; color: #fff !important; }
+
+// The chatter of the service order form goes below it (see service_order_form_renderer.js),
+// but on extra large screens the form renderer still lays out sheet and chatter in a row:
+// stack them so the chatter doesn't take half of the screen beside the form.
+.o_sale_service_order.o_xxl_form_view .o_form_renderer {
+    flex-direction: column !important;
+    flex-wrap: nowrap !important;
+    overflow: auto;
+
+    > .o_form_sheet_bg {
+        flex: 0 0 auto !important;
+        overflow: visible !important;
+    }
+
+    > .o-mail-Form-chatter {
+        flex: 0 0 auto !important;
+        width: auto !important;
+        max-width: none !important;
+    }
+}

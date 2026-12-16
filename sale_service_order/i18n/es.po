@@ -705,7 +705,7 @@ msgid ""
 "By default, every order with places of service still without their service "
 "delivery for the month."
 msgstr ""
-"Por defecto, todas las órdenes con lugares de servicio todavía sin su remito"
+"Por defecto, todas las órdenes con lugares de prestación todavía sin su remito"
 " del mes."
 
 #. module: sale_service_order
@@ -889,7 +889,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/sale_service_order/wizard/sale_service_order_amend_wizard.py:0
 msgid "Complete the place of service of the new item."
-msgstr "Complete el lugar de servicio del nuevo renglón."
+msgstr "Complete el lugar de prestación del nuevo renglón."
 
 #. module: sale_service_order
 #. odoo-python
@@ -3488,7 +3488,7 @@ msgstr "Técnico: último color avisado, para avisar cada cambio una sola vez."
 msgid ""
 "Technical: orders with places of service without service delivery in the "
 "month."
-msgstr "Técnico: órdenes con lugares de servicio sin remito en el mes."
+msgstr "Técnico: órdenes con lugares de prestación sin remito en el mes."
 
 #. module: sale_service_order
 #: model:ir.model.fields,help:sale_service_order.field_sale_order__service_has_pending_periods

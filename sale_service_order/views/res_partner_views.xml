@@ -5,11 +5,9 @@
         <field name="model">res.partner</field>
         <field name="inherit_id" ref="base.view_partner_form"/>
         <field name="arch" type="xml">
-            <!-- First row of the right column. Neither the address type block (moved to the
-                 top of the form by other modules) nor the tax id (wrapped with the
-                 identification type by the localization, which drops the label) are stable
-                 anchors. -->
-            <xpath expr="//field[@name='function'][not(ancestor::field)]" position="before">
+            <!-- Left column, right under the address: they apply to a few contacts only and
+                 shouldn't take the place of the tax data at the top of the right column -->
+            <xpath expr="//span[@name='address_name']/following-sibling::div[hasclass('o_address_format')][1]" position="after">
                 <field name="is_service_location" invisible="not parent_id or type != 'delivery'"/>
                 <field name="service_invoice_by_location" invisible="not is_company"/>
             </xpath>
