@@ -25,14 +25,21 @@ $o-service-bordeaux: #7b1e2b;
     flex-wrap: nowrap !important;
     overflow: auto;
 
+    // The whole width, as the form and chatter of smaller screens (the side layout caps the
+    // sheet at 1400px and centers the chatter)
     > .o_form_sheet_bg {
         flex: 0 0 auto !important;
         overflow: visible !important;
+        width: 100% !important;
+        max-width: none !important;
     }
 
     > .o-mail-Form-chatter {
         flex: 0 0 auto !important;
-        width: auto !important;
+        align-self: stretch !important;
+        width: 100% !important;
         max-width: none !important;
+        margin-left: 0 !important;
+        margin-right: 0 !important;
     }
 }
