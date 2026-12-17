@@ -48,8 +48,8 @@ class ResConfigSettings(models.TransientModel):
         readonly=False,
         string="Service orders journal",
         domain="[('type', '=', 'sale'), ('company_id', '=', company_id)]",
-        help="Default journal of the invoices of service orders. Empty: the usual sales "
-        "journal of the order.",
+        help="Default journal of the invoices of service orders, unless the order has its "
+        "own invoicing journal (Other information tab). Empty: the usual sales journal.",
     )
     service_conformity_attachment_required = fields.Boolean(
         related="company_id.service_conformity_attachment_required",

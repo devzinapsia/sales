@@ -39,8 +39,8 @@ class ResCompany(models.Model):
         "account.journal",
         string="Service orders journal",
         domain="[('type', '=', 'sale'), ('company_id', '=', id)]",
-        help="Default journal of the invoices of service orders. Empty: the usual sales "
-        "journal of the order.",
+        help="Default journal of the invoices of service orders, unless the order has its "
+        "own invoicing journal (Other information tab). Empty: the usual sales journal.",
     )
     service_conformity_attachment_required = fields.Boolean(
         string="Signed delivery attachment required",

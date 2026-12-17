@@ -188,8 +188,8 @@ class SaleServiceOrderInvoiceBatchWizard(models.TransientModel):
         string="Journal",
         domain="[('type', '=', 'sale')]",
         default=lambda self: self.env.company.service_invoice_journal_id,
-        help="Journal of the invoices. By default the one set in the settings of service "
-        "orders, or else the usual journal of the order.",
+        help="Journal of the invoices of the orders without their own invoicing journal. "
+        "By default the one set in the settings of service orders.",
     )
     only_signed = fields.Boolean(
         string="Only periods with conformity",

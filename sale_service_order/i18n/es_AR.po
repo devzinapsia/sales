@@ -641,9 +641,12 @@ msgstr "Comportamiento"
 
 #. module: sale_service_order
 #: model:ir.model.fields,help:sale_service_order.field_sale_order__notify_partner_ids
-msgid "Besides the salesperson, these contacts receive the expiration alerts."
+msgid ""
+"Besides the salesperson of the order (Other information tab), these contacts"
+" receive the expiration alerts."
 msgstr ""
-"Además del responsable, estos contactos reciben las alertas de vencimiento."
+"Además del vendedor de la orden (solapa Otra información), estos contactos "
+"reciben las alertas de vencimiento."
 
 #. module: sale_service_order
 #: model:res.groups,name:sale_service_order.group_service_order_invoice
@@ -1201,11 +1204,13 @@ msgstr "Texto de factura por defecto"
 #: model:ir.model.fields,help:sale_service_order.field_res_company__service_invoice_journal_id
 #: model:ir.model.fields,help:sale_service_order.field_res_config_settings__service_invoice_journal_id
 msgid ""
-"Default journal of the invoices of service orders. Empty: the usual sales "
-"journal of the order."
+"Default journal of the invoices of service orders, unless the order has its "
+"own invoicing journal (Other information tab). Empty: the usual sales "
+"journal."
 msgstr ""
-"Diario por defecto de las facturas de órdenes de servicio. Vacío: el diario "
-"de ventas habitual de la orden."
+"Diario por defecto de las facturas de órdenes de servicio, salvo que la "
+"orden tenga su propio diario de facturación (solapa Otra información). "
+"Vacío: el diario de ventas habitual."
 
 #. module: sale_service_order
 #: model_terms:ir.ui.view,arch_db:sale_service_order.res_config_settings_view_form_service_order
@@ -1815,6 +1820,11 @@ msgid "Invoices with conformity warning"
 msgstr "Facturas con advertencia de conformidad"
 
 #. module: sale_service_order
+#: model_terms:ir.ui.view,arch_db:sale_service_order.view_order_form_service_order
+msgid "Invoicing journal"
+msgstr "Diario de facturación"
+
+#. module: sale_service_order
 #: model:ir.model.fields,field_description:sale_service_order.field_sale_service_delivery__message_is_follower
 msgid "Is Follower"
 msgstr "Es seguidor"
@@ -1935,11 +1945,21 @@ msgstr "Apunte contable"
 #. module: sale_service_order
 #: model:ir.model.fields,help:sale_service_order.field_sale_service_order_invoice_batch_wizard__journal_id
 msgid ""
-"Journal of the invoices. By default the one set in the settings of service "
-"orders, or else the usual journal of the order."
+"Journal of the invoices of the orders without their own invoicing journal. "
+"By default the one set in the settings of service orders."
 msgstr ""
-"Diario de las facturas. Por defecto el definido en los ajustes de órdenes de"
-" servicio, o si no el diario habitual de la orden."
+"Diario de las facturas de las órdenes que no tienen su propio diario de "
+"facturación. Por defecto, el configurado en los ajustes de órdenes de "
+"servicio."
+
+#. module: sale_service_order
+#: model_terms:ir.ui.view,arch_db:sale_service_order.view_order_form_service_order
+msgid ""
+"Journal of the invoices of this order. Empty: the journal set in the "
+"settings of service orders, or else the usual sales journal."
+msgstr ""
+"Diario de las facturas de esta orden. Vacío: el diario configurado en los "
+"ajustes de órdenes de servicio o, si no hay, el diario de ventas habitual."
 
 #. module: sale_service_order
 #: model:ir.model.fields,field_description:sale_service_order.field_sale_service_delivery__write_uid

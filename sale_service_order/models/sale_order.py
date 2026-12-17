@@ -164,7 +164,8 @@ class SaleOrder(models.Model):
         "order_id",
         "partner_id",
         string="Contacts to notify",
-        help="Besides the salesperson, these contacts receive the expiration alerts.",
+        help="Besides the salesperson of the order (Other information tab), these contacts "
+        "receive the expiration alerts.",
     )
     invoice_text_default = fields.Text(
         string="Default invoice text",
@@ -738,8 +739,11 @@ class SaleOrder(models.Model):
         self.ensure_one()
         vals = self._prepare_invoice()
         vals["service_order_id"] = self.id
-        journal_id = self.env.context.get("service_invoice_journal_id") or (
-            self.company_id.service_invoice_journal_id.id
+        # The journal of the order wins; then the one of the batch wizard or the settings
+        journal_id = (
+            self.journal_id.id
+            or self.env.context.get("service_invoice_journal_id")
+            or self.company_id.service_invoice_journal_id.id
         )
         if journal_id:
             vals["journal_id"] = journal_id

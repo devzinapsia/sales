@@ -281,3 +281,14 @@ class TestServiceInvoicing(ServiceOrderCommon):
             order.with_user(self.user_invoice).service_invoice_by_location = False
         # The order of the class was created before: consolidated
         self.assertFalse(self.order.service_invoice_by_location)
+
+    def test_order_journal_wins_over_settings(self):
+        """The invoicing journal of the order wins over the one of the settings."""
+        journal_settings = self.sale_journal.copy({"name": "OS settings", "code": "OSS"})
+        self.company.service_invoice_journal_id = journal_settings
+        self.order.journal_id = False
+        invoice = self._invoice(self._periods(), self.user_invoice)
+        self.assertEqual(invoice.journal_id, journal_settings)
+        self.order.journal_id = self.sale_journal
+        invoice = self._invoice(self._periods(date(2025, 1, 1)), self.user_invoice)
+        self.assertEqual(invoice.journal_id, self.sale_journal)
