@@ -40,6 +40,12 @@ class SaleServiceDeliveryGenerateWizard(models.TransientModel):
     def default_get(self, fields_list):
         self.env["sale.order"]._check_service_group("sale_service_order.group_service_order_user")
         res = super().default_get(fields_list)
+        orders = self._get_context_orders()
+        if orders and "date" in fields_list:
+            # From an order: its month, or the last one of its validity if it already ended
+            ends = [end for end in orders.mapped("service_end_date") if end]
+            if ends and max(ends) < fields.Date.to_date(res.get("date")):
+                res["date"] = max(ends)
         if "order_ids" in fields_list and not res.get("order_ids"):
             date = res.get("date") or fields.Date.context_today(self) + relativedelta(day=31)
             res["order_ids"] = [Command.set(self._get_orders_to_deliver(date).ids)]
@@ -48,12 +54,22 @@ class SaleServiceDeliveryGenerateWizard(models.TransientModel):
     @api.depends("date")
     def _compute_available_order_ids(self):
         for wizard in self:
-            wizard.available_order_ids = self._get_orders_to_deliver(wizard.date) if wizard.date else False
+            orders = self._get_context_orders()
+            if not orders and wizard.date:
+                orders = self._get_orders_to_deliver(wizard.date)
+            wizard.available_order_ids = orders
 
     @api.onchange("date")
     def _onchange_date(self):
-        if self.date:
+        # Opened from an order, the wizard keeps that order whatever the date
+        if self.date and not self._get_context_orders():
             self.order_ids = self._get_orders_to_deliver(self.date)
+
+    @api.model
+    def _get_context_orders(self):
+        """Orders the wizard was opened from (button of the order), if any."""
+        ids = self.env.context.get("service_delivery_order_ids")
+        return self.env["sale.order"].browse(ids) if ids else self.env["sale.order"]
 
     @api.model
     def _get_orders_to_deliver(self, date):

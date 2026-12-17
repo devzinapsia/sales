@@ -4,7 +4,7 @@ from datetime import date
 from psycopg2 import IntegrityError
 
 from odoo.exceptions import AccessError, UserError, ValidationError
-from odoo.tests import new_test_user, tagged
+from odoo.tests import Form, new_test_user, tagged
 from odoo.tools import mute_logger
 
 from odoo.addons.sale_service_order.models.service_text import render_service_text
@@ -158,6 +158,19 @@ class TestServiceDelivery(ServiceOrderCommon):
         with self.assertRaises(AccessError):
             delivery.with_user(self.user_conformity).write({"state": "signed"})
         self.assertEqual(delivery.state, "issued")
+
+    def test_generate_from_order_keeps_that_order(self):
+        """Opened from an order, the wizard proposes only that order, in its last month
+        when it already ended."""
+        other = self._create_service_order(start="2026-01-01", end="2027-12-31", client_order_ref="200-0002-OC26")
+        other.action_confirm()
+        action = self.order.action_generate_service_deliveries()
+        wizard = Form(self.env[action["res_model"]].with_context(action["context"])).save()
+        self.assertEqual(wizard.order_ids, self.order)
+        self.assertLessEqual(wizard.date, self.order.service_end_date)
+        wizard.action_generate()
+        self.assertTrue(self.order.service_delivery_count)
+        self.assertFalse(other.service_delivery_count)
 
     def test_manual_creation_from_form(self):
         """The form sends the draft state and empty conformity fields: creating works,

@@ -540,7 +540,7 @@ class SaleOrder(models.Model):
             "res_model": "sale.service.delivery.generate.wizard",
             "view_mode": "form",
             "target": "new",
-            "context": {"default_order_ids": self.ids},
+            "context": {"default_order_ids": self.ids, "service_delivery_order_ids": self.ids},
         }
 
     def action_view_service_deliveries(self):
