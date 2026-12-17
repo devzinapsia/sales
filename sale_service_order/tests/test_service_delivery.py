@@ -159,6 +159,20 @@ class TestServiceDelivery(ServiceOrderCommon):
             delivery.with_user(self.user_conformity).write({"state": "signed"})
         self.assertEqual(delivery.state, "issued")
 
+    def test_manual_creation_from_form(self):
+        """The form sends the draft state and empty conformity fields: creating works,
+        a real workflow value is still refused."""
+        Delivery = self.env["sale.service.delivery"].with_user(self.user_conformity)
+        vals = {
+            "order_id": self.order.id, "service_location_id": self.place.id,
+            "date": date(2024, 12, 15), "state": "draft", "signed_by": False, "observations": False,
+        }
+        delivery = Delivery.create(dict(vals))
+        self.assertEqual(delivery.state, "draft")
+        delivery.unlink()
+        with self.assertRaises(AccessError):
+            Delivery.create(dict(vals, state="signed"))
+
     def test_cancel_keeps_number_and_allows_new_delivery(self):
         delivery = self._generate()
         delivery.name = "0001-00031820"

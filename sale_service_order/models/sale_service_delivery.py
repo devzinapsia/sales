@@ -247,7 +247,13 @@ class SaleServiceDelivery(models.Model):
     def create(self, vals_list):
         self.env["sale.order"]._check_service_group("sale_service_order.group_service_order_user")
         for vals in vals_list:
-            if WORKFLOW_FIELDS & set(vals) and not self.env.su:
+            # The form sends the default draft state and empty conformity fields: only
+            # real workflow values are refused
+            workflow = {
+                key for key in WORKFLOW_FIELDS & set(vals)
+                if vals[key] and not (key == "state" and vals[key] == "draft")
+            }
+            if workflow and not self.env.su:
                 raise AccessError(_("Service deliveries are created as drafts."))
             if vals.get("order_id") and not vals.get("company_id"):
                 vals["company_id"] = self.env["sale.order"].browse(vals["order_id"]).company_id.id
