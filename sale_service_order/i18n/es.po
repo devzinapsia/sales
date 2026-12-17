@@ -705,8 +705,8 @@ msgid ""
 "By default, every order with places of service still without their service "
 "delivery for the month."
 msgstr ""
-"Por defecto, todas las órdenes con lugares de prestación todavía sin su remito"
-" del mes."
+"Por defecto, todas las órdenes con lugares de prestación todavía sin su "
+"remito del mes."
 
 #. module: sale_service_order
 #: model:ir.model.fields,help:sale_service_order.field_sale_service_order_period__months
@@ -1878,8 +1878,16 @@ msgstr "Renglón %s"
 #: model:ir.model.fields,help:sale_service_order.field_sale_service_order_invoice_wizard_line__service_item_number
 #: model:ir.model.fields,help:sale_service_order.field_sale_service_order_period__service_item_number
 #: model:ir.model.fields,help:sale_service_order.field_sale_service_period_outside_wizard_line__service_item_number
-msgid "Item (renglón) of the customer's purchase order."
-msgstr "Renglón de la orden de compra del cliente."
+msgid ""
+"Item (renglón) number of the customer's purchase order, as stated in it. New"
+" items propose the next number. It names the item in periods, service "
+"deliveries and invoices, orders the invoice lines and is the {{renglon}} "
+"variable of the texts."
+msgstr ""
+"Número de renglón de la orden de compra del cliente, tal como figura en "
+"ella. Los renglones nuevos proponen el número siguiente. Identifica el "
+"renglón en los períodos, remitos y facturas, ordena las líneas de la factura"
+" y es la variable {{renglon}} de los textos."
 
 #. module: sale_service_order
 #: model:ir.model.fields,field_description:sale_service_order.field_sale_service_order_amend_wizard__add_item_number
@@ -2110,10 +2118,13 @@ msgstr "Meses"
 #: model:ir.model.fields,help:sale_service_order.field_sale_order__extension_months_accepted
 msgid ""
 "Months of extension the purchase order accepts. Zero means the contract "
-"can't be extended and must be tendered again."
+"can't be extended and must be tendered again. Informative: extensions are "
+"loaded as new orders of type Extension, and these months aren't checked."
 msgstr ""
 "Meses de prórroga que acepta la orden de compra. Cero significa que el "
-"contrato no se puede prorrogar y hay que volver a licitar."
+"contrato no se puede prorrogar y debe licitarse de nuevo. Informativo: las "
+"prórrogas se cargan como órdenes nuevas de tipo Prórroga y estos meses no se"
+" controlan."
 
 #. module: sale_service_order
 #: model:ir.model.fields,help:sale_service_order.field_sale_order__service_months
@@ -2582,10 +2593,14 @@ msgstr "Pendiente de remito"
 #: model:ir.model.fields,help:sale_service_order.field_sale_order__expansion_percent_accepted
 msgid ""
 "Percentage by which the purchase order allows increasing the contract (e.g. "
-"100% means it can be doubled), as stated in its terms. Informative."
+"100% means it can be doubled), as stated in its terms. Informative: "
+"expansions are loaded as new orders of type Expansion, and this percentage "
+"isn't checked."
 msgstr ""
-"Porcentaje en que la orden de compra permite ampliar el contrato (ej.: 100% "
-"significa que puede duplicarse), según sus pliegos. Informativo."
+"Porcentaje en que la orden de compra permite ampliar el contrato (ej. 100 % "
+"significa que se puede duplicar), según su pliego. Informativo: las "
+"ampliaciones se cargan como órdenes nuevas de tipo Ampliación y este "
+"porcentaje no se controla."
 
 #. module: sale_service_order
 #: model:ir.model.fields,field_description:sale_service_order.field_sale_service_order_invoice_wizard_line__period_id
@@ -2679,13 +2694,17 @@ msgstr "Períodos: %s"
 #. module: sale_service_order
 #: model:ir.model.fields,help:sale_service_order.field_sale_order__cost_center_account_id
 msgid ""
-"Permanent business relation with the customer within a business line. Filled"
-" in when the order is confirmed (found or created from the customer and the "
-"business line of the service); it can be chosen by hand before."
+"Permanent business relation with the customer within a business line. "
+"Proposed from the customer and the business line of the service (the cost "
+"center account linked to the customer); if there is none, it is created when"
+" the order is confirmed (when automatic creation is enabled). It can be "
+"chosen by hand."
 msgstr ""
 "Relación comercial permanente con el cliente dentro de una línea de negocio."
-" Se completa al confirmar la orden (se busca o se crea a partir del cliente "
-"y la línea de negocio del servicio); se puede elegir a mano antes."
+" Se propone a partir del cliente y la línea de negocio del servicio (la "
+"cuenta de centro de costos vinculada al cliente); si no hay, se crea al "
+"confirmar la orden (si la creación automática está activada). Se puede "
+"elegir a mano."
 
 #. module: sale_service_order
 #: model:ir.model.fields,field_description:sale_service_order.field_res_partner__is_service_location

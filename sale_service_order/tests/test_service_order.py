@@ -1,5 +1,6 @@
 from datetime import date
 
+from odoo import Command
 from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tests import Form, tagged
 
@@ -216,3 +217,12 @@ class TestServiceOrder(ServiceOrderCommon):
              "is_service_location": True}
         )
         unused.unlink()
+
+    def test_item_number_proposed(self):
+        order = self._create_service_order()
+        order.write({"order_line": [Command.create({
+            "service_location_id": self.place.id,
+            "product_id": self.service_product.id,
+            "price_unit": 100.0,
+        })]})
+        self.assertEqual(order.order_line[-1].service_item_number, "3")

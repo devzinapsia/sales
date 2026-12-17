@@ -103,7 +103,13 @@
                 </div>
             </xpath>
 
+            <field name="partner_invoice_id" position="before">
+                <field name="service_invoice_by_location" readonly="state == 'cancel' or service_has_invoices"/>
+            </field>
+            <!-- Invoiced by place, each invoice goes to its place: no invoice address -->
             <field name="partner_invoice_id" position="attributes">
+                <attribute name="invisible">service_invoice_by_location</attribute>
+                <attribute name="required">not service_invoice_by_location</attribute>
                 <attribute name="groups"></attribute>
                 <attribute name="string">Invoice address</attribute>
                 <attribute name="domain">['|', ('id', '=', service_commercial_partner_id), '&amp;', ('parent_id', '=', service_commercial_partner_id), ('type', '=', 'invoice')]</attribute>
@@ -161,18 +167,10 @@
                         <field name="service_days_to_end"
                                invisible="state != 'sale' or traffic_light in ('none', 'renewed', 'not_renewed')"/>
                         <field name="billing_periodicity" required="1" readonly="state in ['cancel', 'sale']"/>
-                        <field name="service_invoice_by_location" readonly="state == 'cancel' or service_has_invoices"/>
                         <field name="notify_partner_ids" widget="many2many_tags"/>
                     </group>
                 </group>
             </group>
-            <!-- The customer's purchase order number is the standard customer reference: it
-                 already reaches the invoice reference. Shown first in the purchase order tab. -->
-            <field name="client_order_ref" position="attributes">
-                <attribute name="string">Purchase order</attribute>
-                <attribute name="placeholder">e.g. 103-4033-OC24, or S/N</attribute>
-                <attribute name="readonly">state == 'cancel' or locked</attribute>
-            </field>
 
             <!-- Lines: one per item of the purchase order. The whole one2many is replaced
                  (after every module's additions to the sales form): a contract item needs no
@@ -206,8 +204,8 @@
                         <field name="price_subtotal" optional="hide"/>
                         <field name="price_tax" column_invisible="1"/>
                         <field name="price_total" string="Total"/>
-                        <field name="invoice_text" optional="hide"/>
-                        <field name="delivery_text" optional="hide"/>
+                        <field name="invoice_text" optional="show"/>
+                        <field name="delivery_text" optional="show"/>
                     </list>
                     <form>
                         <field name="display_type" invisible="1"/>
@@ -252,7 +250,9 @@
                 <page string="Purchase order data" name="service_purchase_order">
                     <group>
                         <group name="service_procedure">
-                            <xpath expr="//field[@name='client_order_ref']" position="move"/>
+                            <field name="client_order_ref" string="Purchase order"
+                                   placeholder="e.g. 103-4033-OC24, or S/N"
+                                   readonly="state == 'cancel' or locked"/>
                             <field name="procedure_ref"/>
                             <field name="file_ref"/>
                             <field name="administrative_act"/>
@@ -300,6 +300,12 @@
                         {{total_os}}, {{total_servicio}}, {{mensual}}, {{autorizacion}}.
                     </div>
                 </page>
+            </xpath>
+            <!-- The customer's purchase order number is the standard customer reference: it
+                 already reaches the invoice reference. Shown in the purchase order tab instead
+                 of Other information (other modules rearrange that tab, so it isn't moved). -->
+            <xpath expr="//page[@name='other_information']//field[@name='client_order_ref']" position="attributes">
+                <attribute name="invisible">1</attribute>
             </xpath>
             <xpath expr="//page[@name='other_information']" position="after">
                 <page string="Periods" name="service_periods" invisible="state != 'sale'">

@@ -11,15 +11,29 @@ class SaleOrder(models.Model):
     cost_center_account_id = fields.Many2one(
         "account.analytic.account",
         string="Cost center",
+        compute="_compute_cost_center_account_id",
+        store=True,
+        readonly=False,
+        precompute=True,
         tracking=True,
         copy=True,
         check_company=True,
         domain="[('root_plan_id', '=', service_cost_center_plan_id), "
         "('company_id', 'in', [company_id, False])]",
-        help="Permanent business relation with the customer within a business line. Filled "
-        "in when the order is confirmed (found or created from the customer and the business "
-        "line of the service); it can be chosen by hand before.",
+        help="Permanent business relation with the customer within a business line. Proposed "
+        "from the customer and the business line of the service (the cost center account "
+        "linked to the customer); if there is none, it is created when the order is confirmed "
+        "(when automatic creation is enabled). It can be chosen by hand.",
     )
+
+    @api.depends("partner_id", "service_product_id")
+    def _compute_cost_center_account_id(self):
+        for order in self:
+            if order.state == "sale" or not order.is_service_order:
+                continue
+            account = order._service_existing_cost_center()
+            if account or not order.cost_center_account_id:
+                order.cost_center_account_id = account
 
     def action_confirm(self):
         res = super().action_confirm()
@@ -50,6 +64,26 @@ class SaleOrder(models.Model):
             else:
                 order._service_project_set_cost_center()
 
+    def _service_existing_cost_center(self):
+        """Cost center account of the customer in the business line of the service."""
+        self.ensure_one()
+        company = self.company_id
+        line_plan = self.service_product_id.product_tmpl_id.service_business_line_id
+        customer = self.partner_id.commercial_partner_id
+        if not company.service_cost_center_plan_id or not line_plan or not customer:
+            return self.env["account.analytic.account"]
+        # sudo: analytic accounts are accounting configuration the contract user may not
+        # read; the search is limited to the business line plan of the service
+        account = self.env["account.analytic.account"].sudo().search(
+            [
+                ("plan_id", "=", line_plan.id),
+                ("partner_id", "=", customer.id),
+                ("company_id", "in", [company.id, False]),
+            ],
+            limit=1,
+        )
+        return account.sudo(False)
+
     def _service_find_or_create_cost_center(self):
         self.ensure_one()
         company = self.company_id
@@ -58,17 +92,8 @@ class SaleOrder(models.Model):
         customer = self.partner_id.commercial_partner_id
         if not plan or not line_plan:
             return
-        # sudo: analytic accounts are accounting configuration the contract user may not
-        # read; the search and the creation are limited to the cost center plan of the company
         Account = self.env["account.analytic.account"].sudo()
-        account = Account.search(
-            [
-                ("plan_id", "=", line_plan.id),
-                ("partner_id", "=", customer.id),
-                ("company_id", "in", [company.id, False]),
-            ],
-            limit=1,
-        )
+        account = self._service_existing_cost_center()
         if account:
             self.cost_center_account_id = account
             return

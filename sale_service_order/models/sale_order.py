@@ -112,13 +112,15 @@ class SaleOrder(models.Model):
         string="Accepts extension (months)",
         tracking=True,
         help="Months of extension the purchase order accepts. Zero means the contract can't "
-        "be extended and must be tendered again.",
+        "be extended and must be tendered again. Informative: extensions are loaded as new "
+        "orders of type Extension, and these months aren't checked.",
     )
     expansion_percent_accepted = fields.Float(
         string="Accepts expansion (%)",
         tracking=True,
         help="Percentage by which the purchase order allows increasing the contract (e.g. "
-        "100% means it can be doubled), as stated in its terms. Informative.",
+        "100% means it can be doubled), as stated in its terms. Informative: expansions are "
+        "loaded as new orders of type Expansion, and this percentage isn't checked.",
     )
     service_product_id = fields.Many2one(
         "product.product",

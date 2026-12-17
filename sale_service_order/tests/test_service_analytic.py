@@ -107,3 +107,11 @@ class TestServiceAnalytic(ServiceOrderCommon):
         order._create_service_invoices({period: period.amount_cap})
         order.with_user(self.user_create).service_product_id = self.service_product
         self.assertEqual(order.cost_center_account_id.plan_id, self.line_plan)
+
+    def test_cost_center_proposed_before_confirming(self):
+        account = self.env["account.analytic.account"].create(
+            {"name": "Hospital de Prueba (CC)", "plan_id": self.line_plan.id, "partner_id": self.customer.id}
+        )
+        order = self._create_service_order()
+        self.assertEqual(order.state, "draft")
+        self.assertEqual(order.cost_center_account_id, account)

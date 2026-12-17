@@ -14,7 +14,13 @@ class SaleOrderLine(models.Model):
     )
     service_item_number = fields.Char(
         string="Item",
-        help="Item (renglón) of the customer's purchase order.",
+        compute="_compute_service_item_number",
+        store=True,
+        readonly=False,
+        precompute=True,
+        help="Item (renglón) number of the customer's purchase order, as stated in it. New "
+        "items propose the next number. It names the item in periods, service deliveries and "
+        "invoices, orders the invoice lines and is the {{renglon}} variable of the texts.",
     )
     service_location_id = fields.Many2one(
         "res.partner",
@@ -62,6 +68,19 @@ class SaleOrderLine(models.Model):
     )
 
     # === COMPUTE METHODS === #
+
+    @api.depends("order_id")
+    def _compute_service_item_number(self):
+        """Propose the next number of the order; numbers typed by hand are kept."""
+        for line in self:
+            if line.service_item_number or not line.order_id.is_service_order or line.display_type:
+                continue
+            numbers = [
+                int(other.service_item_number)
+                for other in line.order_id.order_line
+                if other != line and (other.service_item_number or "").isdigit()
+            ]
+            line.service_item_number = str(max(numbers, default=0) + 1)
 
     @api.depends("order_id")
     def _compute_service_texts(self):
