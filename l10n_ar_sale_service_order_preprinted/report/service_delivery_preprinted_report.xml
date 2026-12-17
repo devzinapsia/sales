@@ -41,9 +41,9 @@
                  name and address 15 mm to the left and cut before "Localidad", the quantity
                  25 mm to the left and on the same line as the description. -->
             <!-- Date: day / month / year (the slashes are on the paper) -->
-            <div t-attf-style="position: absolute; top: #{34.5 + top}mm; left: #{154.0 + left}mm;" t-out="o.date.strftime('%d')"/>
-            <div t-attf-style="position: absolute; top: #{34.5 + top}mm; left: #{165.0 + left}mm;" t-out="o.date.strftime('%m')"/>
-            <div t-attf-style="position: absolute; top: #{34.5 + top}mm; left: #{177.0 + left}mm;" t-out="o.date.strftime('%Y')"/>
+            <div t-attf-style="position: absolute; top: #{31.5 + top}mm; left: #{149.0 + left}mm;" t-out="o.date.strftime('%d')"/>
+            <div t-attf-style="position: absolute; top: #{31.5 + top}mm; left: #{160.0 + left}mm;" t-out="o.date.strftime('%m')"/>
+            <div t-attf-style="position: absolute; top: #{31.5 + top}mm; left: #{172.0 + left}mm;" t-out="o.date.strftime('%Y')"/>
             <!-- Customer: name and address are cut where the room of their line ends -->
             <div t-attf-style="position: absolute; top: #{78.0 + top}mm; left: #{36.0 + left}mm; width: 115mm; white-space: nowrap; overflow: hidden; text-overflow: clip;" t-out="customer.name"/>
             <div t-attf-style="position: absolute; top: #{84.5 + top}mm; left: #{24.5 + left}mm; width: 112mm; white-space: nowrap; overflow: hidden; text-overflow: clip;" t-out="' '.join(filter(None, [customer.street, customer.street2]))"/>
