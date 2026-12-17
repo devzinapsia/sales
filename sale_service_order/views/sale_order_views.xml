@@ -114,11 +114,6 @@
                 <attribute name="string">Invoice address</attribute>
                 <attribute name="domain">['|', ('id', '=', service_commercial_partner_id), '&amp;', ('parent_id', '=', service_commercial_partner_id), ('type', '=', 'invoice')]</attribute>
             </field>
-            <!-- The invoice address goes under the payment terms, so the left column keeps the
-                 same height whether it shows or not -->
-            <xpath expr="//group[@name='sale_header']//field[@name='payment_term_id']" position="after">
-                <xpath expr="//group[@name='sale_header']//field[@name='partner_invoice_id']" position="move"/>
-            </xpath>
             <field name="partner_shipping_id" position="attributes">
                 <attribute name="invisible">1</attribute>
             </field>
