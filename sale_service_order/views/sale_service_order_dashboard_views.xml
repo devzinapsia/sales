@@ -13,11 +13,11 @@
                         <a name="action_open" type="object"
                            t-attf-class="d-block text-reset p-2 border-start border-5 o_service_alert_#{record.color.raw_value}">
                             <div class="d-flex align-items-start justify-content-between">
-                                <div>
+                                <div class="flex-grow-1" style="min-width: 0;">
                                     <field name="name" class="fw-bold fs-5"/>
                                     <div class="text-muted"><field name="detail"/></div>
                                 </div>
-                                <span t-attf-class="badge rounded-pill fs-3 ms-2 o_service_alert_badge_#{record.color.raw_value}">
+                                <span t-attf-class="badge rounded-pill ms-2 o_service_alert_count #{record.record_count.raw_value &gt;= 1000 ? 'fs-6' : (record.record_count.raw_value &gt;= 100 ? 'fs-5' : 'fs-3')} o_service_alert_badge_#{record.color.raw_value}">
                                     <field name="record_count"/>
                                 </span>
                             </div>
@@ -76,7 +76,12 @@
                     <field name="commercial_partner_id" invisible="1"/>
                     <field name="operation" widget="radio"/>
                 </group>
-                <group invisible="operation == 'add'">
+                <group invisible="operation != 'cost_center'">
+                    <field name="service_cost_center_plan_id" invisible="1"/>
+                    <field name="current_cost_center_id"/>
+                    <field name="new_cost_center_id" options="{'no_create': True}" required="operation == 'cost_center'"/>
+                </group>
+                <group invisible="operation in ('add', 'cost_center')">
                     <field name="line_id" options="{'no_create': True}" required="operation != 'add'"/>
                     <field name="line_price_unit" invisible="not line_id"/>
                     <field name="line_price_total" invisible="not line_id"/>

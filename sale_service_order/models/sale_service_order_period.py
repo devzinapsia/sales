@@ -115,7 +115,24 @@ class SaleServiceOrderPeriod(models.Model):
         help="Posted invoices of the order for this period, net of credit notes, plus what "
         "was invoiced outside the order.",
     )
-    balance = fields.Monetary(compute="_compute_invoiced_amount", store=True)
+    discount_amount = fields.Monetary(
+        string="Discounted",
+        compute="_compute_invoiced_amount",
+        store=True,
+        help="Discounts granted on the posted invoices of the period (discount % of the "
+        "invoice line, taxes included), net of credit notes. They settle the period: the "
+        "balance doesn't ask for them again.",
+    )
+    discount_reason = fields.Char(
+        string="Discount reason",
+        compute="_compute_invoiced_amount",
+        store=True,
+    )
+    balance = fields.Monetary(
+        compute="_compute_invoiced_amount",
+        store=True,
+        help="Amount of the period less what was invoiced and discounted.",
+    )
     state = fields.Selection(
         PERIOD_STATE_SELECTION,
         compute="_compute_state",
@@ -175,18 +192,27 @@ class SaleServiceOrderPeriod(models.Model):
         "outside_amount",
         "invoice_line_ids.parent_state",
         "invoice_line_ids.price_total",
+        "invoice_line_ids.discount",
+        "invoice_line_ids.service_discount_reason",
         "invoice_line_ids.move_id.move_type",
     )
     def _compute_invoiced_amount(self):
         for period in self:
-            period.invoiced_amount = period._get_invoiced_in_order() + period.outside_amount
-            period.balance = period.amount_cap - period.invoiced_amount
+            # sudo: see _get_invoiced_in_order
+            posted = period.sudo().invoice_line_ids.filtered(lambda line: line.parent_state == "posted")
+            period.invoiced_amount = posted._service_signed_amount() + period.outside_amount
+            period.discount_amount = posted._service_signed_discount()
+            period.discount_reason = ", ".join(
+                dict.fromkeys(r for r in posted.filtered("discount").mapped("service_discount_reason") if r)
+            ) or False
+            period.balance = period.amount_cap - period.invoiced_amount - period.discount_amount
 
     @api.depends(
         "closed",
         "outside_delivered",
         "outside_amount",
         "invoiced_amount",
+        "discount_amount",
         "amount_cap",
         "order_id.service_order_type_id.requires_delivery",
         "delivery_ids.state",
@@ -309,7 +335,8 @@ class SaleServiceOrderPeriod(models.Model):
         if self.closed:
             return "closed"
         currency = self.currency_id or self.env.company.currency_id
-        fully_invoiced = currency.compare_amounts(self.invoiced_amount, self.amount_cap) >= 0
+        # A discount settles the period like an invoiced amount
+        fully_invoiced = currency.compare_amounts(self.invoiced_amount + self.discount_amount, self.amount_cap) >= 0
         if fully_invoiced and self.outside_amount and not self._get_invoiced_in_order():
             return "invoiced_outside"
         if self.requires_delivery and not fully_invoiced:

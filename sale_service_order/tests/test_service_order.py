@@ -88,6 +88,34 @@ class TestServiceOrder(ServiceOrderCommon):
         self.assertEqual(extension.file_ref, "EX-2024-1")
         self.assertEqual(extension.procedure_ref, "LP 99/26")
 
+    def test_linked_order_proposes_texts_and_cost_center(self):
+        """Even with the service chosen first, the linked order proposes its general texts
+        and its cost center."""
+        plan = self.env["account.analytic.plan"].create({"name": "CC test"})
+        cost_center = self.env["account.analytic.account"].create(
+            {"name": "Cliente - Limpieza", "plan_id": plan.id, "partner_id": self.customer.id}
+        )
+        original = self._create_service_order(
+            invoice_text_default="Factura propia {{periodo}}",
+            delivery_text_default="Remito propio {{periodo}}",
+        )
+        original.cost_center_account_id = cost_center
+        with Form(
+            self.env["sale.order"].with_context(default_is_service_order=True),
+            view="sale_service_order.view_order_form_service_order",
+        ) as form:
+            form.partner_id = self.customer
+            form.service_product_id = self.service_product
+            form.service_order_type_id = self.type_extension
+            form.linked_order_id = original
+            self.assertEqual(form.invoice_text_default, "Factura propia {{periodo}}")
+            self.assertEqual(form.delivery_text_default, "Remito propio {{periodo}}")
+            self.assertEqual(form.cost_center_account_id, cost_center)
+            form.service_start_date = date(2026, 12, 1)
+            form.service_end_date = date(2027, 11, 30)
+        self.assertEqual(form.record.cost_center_account_id, cost_center)
+        self.assertEqual(form.record.invoice_text_default, "Factura propia {{periodo}}")
+
     def test_linked_order_allowed_types(self):
         original = self._create_service_order()
         redetermination = self._create_service_order(

@@ -260,9 +260,21 @@ msgstr "%s no participa del semáforo."
 
 #. module: sale_service_order
 #. odoo-python
+#: code:addons/sale_service_order/wizard/sale_service_order_invoice_wizard.py:0
+msgid "%s: indicate the reason of the discount."
+msgstr "%s: indicá el motivo del descuento."
+
+#. module: sale_service_order
+#. odoo-python
 #: code:addons/sale_service_order/models/sale_service_order_period.py:0
 msgid "%s: service delivery without conformity"
 msgstr "%s: remito de servicio sin conformidad"
+
+#. module: sale_service_order
+#. odoo-python
+#: code:addons/sale_service_order/wizard/sale_service_order_invoice_wizard.py:0
+msgid "%s: the discount must be between 0 and 100%%."
+msgstr "%s: el descuento debe estar entre 0 y 100%%."
 
 #. module: sale_service_order
 #. odoo-python
@@ -530,6 +542,18 @@ msgstr ""
 "defecto su saldo. Cero si fuera solo se emitió el remito."
 
 #. module: sale_service_order
+#: model:ir.model.fields,help:sale_service_order.field_sale_service_order_invoice_wizard_line__net_amount
+msgid "Amount of the invoice line, taxes included, after the discount."
+msgstr ""
+"Importe de la línea de la factura, con impuestos, después del descuento."
+
+#. module: sale_service_order
+#: model:ir.model.fields,help:sale_service_order.field_sale_service_order_invoice_wizard_line__balance
+#: model:ir.model.fields,help:sale_service_order.field_sale_service_order_period__balance
+msgid "Amount of the period less what was invoiced and discounted."
+msgstr "Importe del período menos lo facturado y lo descontado."
+
+#. module: sale_service_order
 #: model:ir.model.fields,field_description:sale_service_order.field_sale_service_order_invoice_wizard_line__amount
 msgid "Amount to invoice"
 msgstr "Importe a facturar"
@@ -566,6 +590,15 @@ msgstr ""
 "Subplan analítico del plan de centros de costos al que pertenece este "
 "servicio (por ejemplo, Limpieza Integral). Las órdenes de servicio de este "
 "servicio buscan o crean ahí el centro de costos del cliente."
+
+#. module: sale_service_order
+#: model:ir.model.fields,help:sale_service_order.field_sale_service_order_amend_wizard__new_cost_center_id
+msgid ""
+"Applies to the invoices issued from now on; the posted ones keep their cost "
+"center."
+msgstr ""
+"Se aplica a las facturas que se emitan desde ahora; las ya validadas "
+"conservan su centro de costos."
 
 #. module: sale_service_order
 #: model:ir.model.fields,help:sale_service_order.field_sale_service_order_amend_wizard__new_price
@@ -608,11 +641,6 @@ msgid "Attachment Required"
 msgstr "Adjunto obligatorio"
 
 #. module: sale_service_order
-#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_order_invoice_wizard__authorization_warning
-msgid "Authorization Warning"
-msgstr "Aviso de autorización"
-
-#. module: sale_service_order
 #: model:ir.model.fields,field_description:sale_service_order.field_sale_service_delivery_generate_wizard__available_order_ids
 msgid "Available Order"
 msgstr "Órdenes disponibles"
@@ -627,12 +655,6 @@ msgstr "Volver al color automático"
 #: model:ir.model.fields,field_description:sale_service_order.field_sale_service_order_period__balance
 msgid "Balance"
 msgstr "Saldo"
-
-#. module: sale_service_order
-#: model:ir.model.fields,help:sale_service_order.field_sale_order__service_discount_amount
-msgid "Balance left in past periods that were invoiced below their amount."
-msgstr ""
-"Saldo que quedó en períodos pasados facturados por debajo de su importe."
 
 #. module: sale_service_order
 #: model_terms:ir.ui.view,arch_db:sale_service_order.sale_service_order_type_view_form
@@ -759,6 +781,11 @@ msgid "Cancelled"
 msgstr "Anulado"
 
 #. module: sale_service_order
+#: model:ir.model.fields.selection,name:sale_service_order.selection__sale_service_order_amend_wizard__operation__cost_center
+msgid "Change the cost center"
+msgstr "Cambiar el centro de costos"
+
+#. module: sale_service_order
 #: model:ir.model.fields.selection,name:sale_service_order.selection__sale_service_order_amend_wizard__operation__price
 msgid "Change the monthly price of an item"
 msgstr "Cambiar el precio mensual de un renglón"
@@ -812,6 +839,12 @@ msgid "Choose the item."
 msgstr "Elija el renglón."
 
 #. module: sale_service_order
+#. odoo-python
+#: code:addons/sale_service_order/wizard/sale_service_order_amend_wizard.py:0
+msgid "Choose the new cost center."
+msgstr "Elija el nuevo centro de costos."
+
+#. module: sale_service_order
 #: model_terms:ir.ui.view,arch_db:sale_service_order.sale_service_order_close_wizard_view_form
 msgid "Close"
 msgstr "Cerrar"
@@ -835,6 +868,9 @@ msgstr "Cerrar desde el mes"
 
 #. module: sale_service_order
 #: model:ir.model.fields,field_description:sale_service_order.field_sale_service_order_period__closed
+#: model:ir.model.fields.selection,name:sale_service_order.selection__sale_order__traffic_light__closed
+#: model:ir.model.fields.selection,name:sale_service_order.selection__sale_order__traffic_light_manual__closed
+#: model:ir.model.fields.selection,name:sale_service_order.selection__sale_order__traffic_light_notified__closed
 #: model:ir.model.fields.selection,name:sale_service_order.selection__sale_service_order_period__state__closed
 msgid "Closed"
 msgstr "Cerrado"
@@ -916,6 +952,18 @@ msgstr "Confirmar"
 #: model_terms:ir.ui.view,arch_db:sale_service_order.view_order_search_service_order
 msgid "Confirmed"
 msgstr "Confirmada"
+
+#. module: sale_service_order
+#. odoo-python
+#: code:addons/sale_service_order/models/sale_order_analytic.py:0
+msgid ""
+"Confirmed without cost center: its invoices won't carry the customer's cost "
+"center. Create it in Accounting (analytic account in the business line plan,"
+" with the customer) and set it on the order."
+msgstr ""
+"Confirmada sin centro de costos: sus facturas no van a llevar el centro de "
+"costos del cliente. Crealo en Contabilidad (cuenta analítica en el plan de "
+"la línea de negocio, con el cliente) y asignalo en la orden."
 
 #. module: sale_service_order
 #: model_terms:ir.ui.view,arch_db:sale_service_order.sale_service_delivery_view_form
@@ -1024,6 +1072,7 @@ msgstr "Centro de costos %(account)s creado para %(customer)s en %(line)s."
 #: model:ir.model.fields,field_description:sale_service_order.field_res_company__service_cost_center_plan_id
 #: model:ir.model.fields,field_description:sale_service_order.field_res_config_settings__service_cost_center_plan_id
 #: model:ir.model.fields,field_description:sale_service_order.field_sale_order__service_cost_center_plan_id
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_order_amend_wizard__service_cost_center_plan_id
 msgid "Cost center plan"
 msgstr "Plan de centros de costos"
 
@@ -1040,6 +1089,7 @@ msgstr "Cree una orden de servicio"
 #. module: sale_service_order
 #: model:ir.model.fields,field_description:sale_service_order.field_res_company__service_cost_center_auto_create
 #: model:ir.model.fields,field_description:sale_service_order.field_res_config_settings__service_cost_center_auto_create
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_order__service_cost_center_auto_create
 msgid "Create cost centers automatically"
 msgstr "Crear centros de costos automáticamente"
 
@@ -1098,12 +1148,12 @@ msgstr "Se crea sobre"
 #: model_terms:ir.ui.view,arch_db:sale_service_order.sale_service_order_invoice_batch_wizard_view_form
 msgid ""
 "Creates draft invoices, one per service order and period, with the full balance\n"
-"                    of each period of the month (and of earlier months still pending). Discounts,\n"
-"                    customer authorizations and complements are invoiced from each order."
+"                    of each period of the month (and of earlier months still pending). Discounts and\n"
+"                    complements are invoiced from each order."
 msgstr ""
-"Crea facturas borrador, una por orden de servicio y período, con el saldo completo\n"
-"                    de cada período del mes (y de meses anteriores todavía pendientes). Los descuentos,\n"
-"                    autorizaciones del cliente y complementos se facturan desde cada orden."
+"Crea facturas en borrador, una por orden de servicio y período, con el saldo"
+" completo de cada período del mes (y de los meses anteriores todavía "
+"pendientes). Los descuentos y complementos se facturan desde cada orden."
 
 #. module: sale_service_order
 #: model:res.groups,comment:sale_service_order.group_service_order_create
@@ -1129,6 +1179,11 @@ msgid "Currency"
 msgstr "Moneda"
 
 #. module: sale_service_order
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_order_amend_wizard__current_cost_center_id
+msgid "Current cost center"
+msgstr "Centro de costos actual"
+
+#. module: sale_service_order
 #: model:ir.model.fields,field_description:sale_service_order.field_sale_service_order_amend_wizard__line_price_unit
 msgid "Current monthly price"
 msgstr "Precio mensual actual"
@@ -1145,11 +1200,6 @@ msgstr "Cliente"
 #: model:ir.model.fields,field_description:sale_service_order.field_sale_order__client_order_ref
 msgid "Customer Reference"
 msgstr "Referencia del cliente"
-
-#. module: sale_service_order
-#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_order_invoice_wizard__customer_authorization
-msgid "Customer authorization"
-msgstr "Autorización del cliente"
 
 #. module: sale_service_order
 #: model:ir.model.fields,field_description:sale_service_order.field_sale_order__service_commercial_partner_id
@@ -1272,9 +1322,66 @@ msgid "Discard"
 msgstr "Descartar"
 
 #. module: sale_service_order
+#. odoo-python
+#: code:addons/sale_service_order/models/account_move.py:0
+#: code:addons/sale_service_order/models/sale_order.py:0
+msgid "Discount %(percent)s%%: %(reason)s"
+msgstr "Descuento %(percent)s%%: %(reason)s"
+
+#. module: sale_service_order
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_order_invoice_wizard_line__discount_percent
+msgid "Discount (%)"
+msgstr "Descuento (%)"
+
+#. module: sale_service_order
+#: model:ir.model.fields,help:sale_service_order.field_sale_service_order_invoice_wizard_line__discount_percent
+msgid ""
+"Discount granted on the period (e.g. for a nonconformity). The invoice line "
+"shows the full price and this discount, and the discounted amount settles "
+"the period: it isn't asked again. Needs the permission to authorize "
+"discounts."
+msgstr ""
+"Descuento otorgado sobre el período (ej. por una disconformidad). La línea "
+"de la factura muestra el precio completo y este descuento, y el importe "
+"descontado salda el período: no se vuelve a pedir. Requiere el permiso para "
+"autorizar descuentos."
+
+#. module: sale_service_order
+#: model:ir.model.fields,field_description:sale_service_order.field_account_move_line__service_discount_reason
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_order_invoice_wizard_line__discount_reason
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_order_period__discount_reason
+msgid "Discount reason"
+msgstr "Motivo del descuento"
+
+#. module: sale_service_order
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_order_period__discount_amount
+msgid "Discounted"
+msgstr "Descontado"
+
+#. module: sale_service_order
 #: model:ir.model.fields,field_description:sale_service_order.field_sale_order__service_discount_amount
 msgid "Discounts"
 msgstr "Descuentos"
+
+#. module: sale_service_order
+#: model:ir.model.fields,help:sale_service_order.field_sale_order__service_discount_amount
+msgid ""
+"Discounts granted on the invoices (discount %), plus the balance left in "
+"past periods that were invoiced below their amount."
+msgstr ""
+"Descuentos otorgados en las facturas (% de descuento), más el saldo que "
+"quedó en períodos pasados facturados por debajo de su importe."
+
+#. module: sale_service_order
+#: model:ir.model.fields,help:sale_service_order.field_sale_service_order_period__discount_amount
+msgid ""
+"Discounts granted on the posted invoices of the period (discount % of the "
+"invoice line, taxes included), net of credit notes. They settle the period: "
+"the balance doesn't ask for them again."
+msgstr ""
+"Descuentos otorgados en las facturas publicadas del período (% de descuento "
+"de la línea, con impuestos), netos de notas de crédito. Saldan el período: "
+"el saldo no los vuelve a pedir."
 
 #. module: sale_service_order
 #: model:ir.model.fields,field_description:sale_service_order.field_account_move__display_name
@@ -1437,13 +1544,13 @@ msgstr "Ampliación"
 msgid ""
 "Expiration of the order: green with more days left than the yellow "
 "threshold, yellow and red below their thresholds, expired (bordeaux) when it"
-" ended without renewal. Renewed and not renewed orders, and "
+" ended without renewal. Renewed, not renewed and closed orders, and "
 "redeterminations, aren't followed. Refreshed every day."
 msgstr ""
-"Vencimiento de la orden: verde con más días que el umbral de amarillo, "
-"amarillo y rojo por debajo de sus umbrales, vencida (bordó) cuando terminó "
-"sin renovarse. Las órdenes renovadas o no renovadas, y las "
-"redeterminaciones, no se siguen. Se actualiza todos los días."
+"Vencimiento de la orden: verde con más días restantes que el umbral "
+"amarillo, amarillo y rojo por debajo de sus umbrales, vencida (bordó) cuando"
+" terminó sin renovación. Las órdenes renovadas, no renovadas y cerradas, y "
+"las redeterminaciones, no se siguen. Se actualiza todos los días."
 
 #. module: sale_service_order
 #: model:ir.model.fields,field_description:sale_service_order.field_sale_order__service_uses_traffic_light
@@ -1739,6 +1846,11 @@ msgstr "Facturar órdenes de servicio en lote"
 #: model:ir.model.fields,field_description:sale_service_order.field_sale_order_line__invoice_text
 msgid "Invoice text"
 msgstr "Texto de factura"
+
+#. module: sale_service_order
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_order_invoice_wizard_line__net_amount
+msgid "Invoice total"
+msgstr "Total de la factura"
 
 #. module: sale_service_order
 #: model:ir.model.fields,field_description:sale_service_order.field_sale_order__service_invoiced_amount
@@ -2191,6 +2303,11 @@ msgid "New"
 msgstr "Nuevo"
 
 #. module: sale_service_order
+#: model:ir.model.fields,field_description:sale_service_order.field_sale_service_order_amend_wizard__new_cost_center_id
+msgid "New cost center"
+msgstr "Nuevo centro de costos"
+
+#. module: sale_service_order
 #: model:ir.model.fields,field_description:sale_service_order.field_sale_service_order_amend_wizard__new_price
 msgid "New monthly price"
 msgstr "Nuevo precio mensual"
@@ -2237,18 +2354,16 @@ msgstr ""
 "cliente y elíjala en la orden, en lugar de crear un duplicado."
 
 #. module: sale_service_order
-#. odoo-python
-#: code:addons/sale_service_order/wizard/sale_service_order_invoice_wizard.py:0
+#: model_terms:ir.ui.view,arch_db:sale_service_order.view_order_form_service_order
 msgid ""
-"No invoice text of these items has the {{autorizacion}} variable, so the "
-"authorization won't appear on the invoice. Add {{autorizacion}} to the "
-"invoice text of the items (tab Texts of the order, then apply them to the "
-"items)."
+"No cost center: if the order is confirmed like this, its invoices won't carry the\n"
+"                    customer's cost center. Create it in Accounting (analytic account in the business\n"
+"                    line plan of the service, with the customer) and choose it before confirming."
 msgstr ""
-"Ningún texto de factura de estos renglones tiene la variable "
-"{{autorizacion}}, así que la autorización no va a aparecer en la factura. "
-"Agregá {{autorizacion}} al texto de factura de los renglones (solapa Textos "
-"de la orden y luego aplicarlos a los renglones)."
+"Sin centro de costos: si la orden se confirma así, sus facturas no van a "
+"llevar el centro de costos del cliente. Crealo en Contabilidad (cuenta "
+"analítica en el plan de la línea de negocio del servicio, con el cliente) y "
+"elegilo antes de confirmar."
 
 #. module: sale_service_order
 #: model_terms:ir.ui.view,arch_db:sale_service_order.sale_service_delivery_view_form
@@ -2713,6 +2828,7 @@ msgstr "Períodos: %s"
 
 #. module: sale_service_order
 #: model:ir.model.fields,help:sale_service_order.field_sale_order__cost_center_account_id
+#: model:ir.model.fields,help:sale_service_order.field_sale_service_order_amend_wizard__current_cost_center_id
 msgid ""
 "Permanent business relation with the customer within a business line. "
 "Proposed from the customer and the business line of the service (the cost "
@@ -2903,21 +3019,6 @@ msgid "Redetermination"
 msgstr "Redeterminación"
 
 #. module: sale_service_order
-#: model:ir.model.fields,help:sale_service_order.field_sale_service_order_invoice_wizard__customer_authorization
-msgid ""
-"Reference of the document with which some customers authorize the amount of "
-"each invoice (e.g. a disposition or a note number). It is written where the "
-"invoice text of the item has the {{autorizacion}} variable; without that "
-"variable it doesn't appear on the invoice. Leave it empty if the customer "
-"doesn't require it."
-msgstr ""
-"Referencia del documento con el que algunos clientes autorizan el importe de"
-" cada factura (por ejemplo, un número de disposición o de nota). Se escribe "
-"donde el texto de factura del renglón tiene la variable {{autorizacion}}; "
-"sin esa variable no aparece en la factura. Dejarlo vacío si el cliente no lo"
-" exige."
-
-#. module: sale_service_order
 #: model_terms:ir.ui.view,arch_db:sale_service_order.sale_service_delivery_sign_wizard_view_form
 msgid "Register"
 msgstr "Registrar"
@@ -2980,6 +3081,15 @@ msgid "Replaces linked order"
 msgstr "Reemplaza a la OC vinculada"
 
 #. module: sale_service_order
+#: model:ir.model.fields,help:sale_service_order.field_sale_service_order_invoice_wizard_line__discount_reason
+msgid ""
+"Required with a discount. Proposed from the observations of the service "
+"deliveries of the period; it can be edited."
+msgstr ""
+"Obligatorio con descuento. Se propone a partir de las observaciones de los "
+"remitos del período; se puede editar."
+
+#. module: sale_service_order
 #: model:ir.model.fields,field_description:sale_service_order.field_sale_order__service_requires_linked_order
 #: model:ir.model.fields,field_description:sale_service_order.field_sale_service_order_type__requires_linked_order
 msgid "Requires linked order"
@@ -3026,6 +3136,7 @@ msgstr "Roles de órdenes de servicio y los usuarios que tiene cada uno."
 #: model:ir.model.fields,help:sale_service_order.field_res_company__service_cost_center_plan_id
 #: model:ir.model.fields,help:sale_service_order.field_res_config_settings__service_cost_center_plan_id
 #: model:ir.model.fields,help:sale_service_order.field_sale_order__service_cost_center_plan_id
+#: model:ir.model.fields,help:sale_service_order.field_sale_service_order_amend_wizard__service_cost_center_plan_id
 msgid ""
 "Root analytic plan of the cost centers. Its sub-plans are the business units"
 " and lines; each customer has a cost center account in a business line."
@@ -3498,11 +3609,13 @@ msgstr ""
 #. module: sale_service_order
 #: model:ir.model.fields,help:sale_service_order.field_sale_service_order_invoice_wizard_line__amount
 msgid ""
-"Taxes included. By default the balance of the period; lower it for an "
-"authorized discount or an amount set by the customer."
+"Taxes included, before the discount. By default the balance of the period. "
+"Lowering it invoices part of the period and leaves the rest pending; to "
+"grant a discount that settles the period, use the discount % instead."
 msgstr ""
-"Impuestos incluidos. Por defecto el saldo del período; bájelo para un "
-"descuento autorizado o un importe fijado por el cliente."
+"Con impuestos, antes del descuento. Por defecto, el saldo del período. Si se"
+" baja, se factura una parte del período y el resto queda pendiente; para "
+"otorgar un descuento que salde el período, usar el % de descuento."
 
 #. module: sale_service_order
 #: model:ir.model.fields,help:sale_service_order.field_sale_service_order_type__code
@@ -3693,11 +3806,31 @@ msgstr ""
 #. odoo-python
 #: code:addons/sale_service_order/models/account_move.py:0
 msgid ""
+"The invoice has a discount on the period %(period)s: it needs the permission"
+" to authorize discounts."
+msgstr ""
+"La factura tiene un descuento en el período %(period)s: requiere el permiso "
+"para autorizar descuentos."
+
+#. module: sale_service_order
+#. odoo-python
+#: code:addons/sale_service_order/models/account_move.py:0
+msgid ""
 "The invoice leaves a balance in the period %(period)s (a discount): it needs"
 " the permission to authorize discounts."
 msgstr ""
 "La factura deja saldo en el período %(period)s (un descuento): requiere el "
 "permiso para autorizar descuentos."
+
+#. module: sale_service_order
+#. odoo-python
+#: code:addons/sale_service_order/models/account_move.py:0
+msgid ""
+"The line of %(period)s has a discount: indicate its reason in the Discount "
+"reason column of the invoice line."
+msgstr ""
+"La línea de %(period)s tiene descuento: indicá su motivo en la columna "
+"Motivo del descuento de la línea de la factura."
 
 #. module: sale_service_order
 #: model:ir.model.fields,help:sale_service_order.field_sale_order_line__service_cut
@@ -3736,6 +3869,12 @@ msgid ""
 msgstr ""
 "Las observaciones se resolvieron (ej.: se facturó un descuento) y el remito "
 "pasa a Firmado. ¿Continuar?"
+
+#. module: sale_service_order
+#. odoo-python
+#: code:addons/sale_service_order/wizard/sale_service_order_amend_wizard.py:0
+msgid "The order already has that cost center."
+msgstr "La orden ya tiene ese centro de costos."
 
 #. module: sale_service_order
 #: model:ir.model.fields,help:sale_service_order.field_sale_order__service_has_invoices
@@ -4088,22 +4227,22 @@ msgstr "Órdenes vigentes sin facturas hace %s meses."
 msgid ""
 "Variables: {{oc}}, {{expediente}}, {{procedimiento}}, {{renglon}}, {{periodo}},\n"
 "                            {{servicio}}, {{direccion_servicio}}, {{cliente}}, {{inicio}}, {{fin}},\n"
-"                            {{total_os}}, {{total_servicio}}, {{mensual}}, {{autorizacion}}."
+"                            {{total_os}}, {{total_servicio}}, {{mensual}}."
 msgstr ""
-"Variables: {{oc}}, {{expediente}}, {{procedimiento}}, {{renglon}}, {{periodo}},\n"
-"                            {{servicio}}, {{direccion_servicio}}, {{cliente}}, {{inicio}}, {{fin}},\n"
-"                            {{total_os}}, {{total_servicio}}, {{mensual}}, {{autorizacion}}."
+"Variables: {{oc}}, {{expediente}}, {{procedimiento}}, {{renglon}}, "
+"{{periodo}}, {{servicio}}, {{direccion_servicio}}, {{cliente}}, {{inicio}}, "
+"{{fin}}, {{total_os}}, {{total_servicio}}, {{mensual}}."
 
 #. module: sale_service_order
 #: model_terms:ir.ui.view,arch_db:sale_service_order.view_order_form_service_order
 msgid ""
 "Variables: {{oc}}, {{expediente}}, {{procedimiento}}, {{renglon}}, {{periodo}},\n"
 "                        {{servicio}}, {{direccion_servicio}}, {{cliente}}, {{inicio}}, {{fin}},\n"
-"                        {{total_os}}, {{total_servicio}}, {{mensual}}, {{autorizacion}}."
+"                        {{total_os}}, {{total_servicio}}, {{mensual}}."
 msgstr ""
-"Variables: {{oc}}, {{expediente}}, {{procedimiento}}, {{renglon}}, {{periodo}},\n"
-"                        {{servicio}}, {{direccion_servicio}}, {{cliente}}, {{inicio}}, {{fin}},\n"
-"                        {{total_os}}, {{total_servicio}}, {{mensual}}, {{autorizacion}}."
+"Variables: {{oc}}, {{expediente}}, {{procedimiento}}, {{renglon}}, "
+"{{periodo}}, {{servicio}}, {{direccion_servicio}}, {{cliente}}, {{inicio}}, "
+"{{fin}}, {{total_os}}, {{total_servicio}}, {{mensual}}."
 
 #. module: sale_service_order
 #: model:ir.model.fields,field_description:sale_service_order.field_sale_service_delivery__website_message_ids
@@ -4123,6 +4262,7 @@ msgstr "Qué puede hacer"
 #. module: sale_service_order
 #: model:ir.model.fields,help:sale_service_order.field_res_company__service_cost_center_auto_create
 #: model:ir.model.fields,help:sale_service_order.field_res_config_settings__service_cost_center_auto_create
+#: model:ir.model.fields,help:sale_service_order.field_sale_order__service_cost_center_auto_create
 msgid ""
 "When a confirmed service order finds no cost center for its customer in the "
 "business line of its service, one is created. Turn it on only after linking "
@@ -4147,6 +4287,15 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:sale_service_order.sale_service_order_type_view_form
 msgid "When to use this type..."
 msgstr "Cuándo usar este tipo..."
+
+#. module: sale_service_order
+#: model:ir.model.fields,help:sale_service_order.field_account_move_line__service_discount_reason
+msgid ""
+"Why the period was invoiced with a discount (e.g. a nonconformity in its "
+"service delivery). The discounted amount settles the period."
+msgstr ""
+"Por qué el período se facturó con descuento (ej. una disconformidad en su "
+"remito). El importe descontado salda el período."
 
 #. module: sale_service_order
 #: model_terms:ir.ui.view,arch_db:sale_service_order.sale_service_order_period_view_search
@@ -4231,6 +4380,18 @@ msgstr "complemento de un período ya facturado: %(amount)s"
 
 #. module: sale_service_order
 #. odoo-python
+#: code:addons/sale_service_order/wizard/sale_service_order_amend_wizard.py:0
+msgid "cost center from %(old)s to %(new)s (invoices from now on)"
+msgstr "centro de costos de %(old)s a %(new)s (facturas desde ahora)"
+
+#. module: sale_service_order
+#. odoo-python
+#: code:addons/sale_service_order/wizard/sale_service_order_invoice_wizard.py:0
+msgid "discount of %(percent)s%% (%(amount)s) for: %(reason)s"
+msgstr "descuento del %(percent)s%% (%(amount)s) por: %(reason)s"
+
+#. module: sale_service_order
+#. odoo-python
 #: code:addons/sale_service_order/wizard/sale_service_order_invoice_wizard.py:0
 msgid "discount: %(amount)s invoiced of a balance of %(balance)s"
 msgstr "descuento: %(amount)s facturado de un saldo de %(balance)s"
@@ -4239,11 +4400,6 @@ msgstr "descuento: %(amount)s facturado de un saldo de %(balance)s"
 #: model_terms:ir.ui.view,arch_db:sale_service_order.view_order_form_service_order
 msgid "e.g. 103-4033-OC24, or S/N"
 msgstr "por ejemplo, 103-4033-OC24, o S/N"
-
-#. module: sale_service_order
-#: model_terms:ir.ui.view,arch_db:sale_service_order.sale_service_order_invoice_wizard_view_form
-msgid "e.g. Disposición 5580"
-msgstr "ej. Disposición 5580"
 
 #. module: sale_service_order
 #: model_terms:ir.ui.view,arch_db:sale_service_order.sale_service_order_type_view_form
@@ -4284,3 +4440,9 @@ msgid ""
 msgstr ""
 "precio mensual del renglón %(item)s de %(old)s a %(new)s (%(count)s períodos"
 " pendientes)"
+
+#. module: sale_service_order
+#. odoo-python
+#: code:addons/sale_service_order/wizard/sale_service_order_amend_wizard.py:0
+msgid "none"
+msgstr "ninguno"

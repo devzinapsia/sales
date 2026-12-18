@@ -111,6 +111,10 @@ class TestServicePeriod(ServiceOrderCommon):
         self.assertEqual(set(closed.mapped("state")), {"closed"})
         self.assertEqual(order.service_closed_from, date(2027, 3, 1))
         self.assertIn("Final order arrived", order.message_ids[0].body)
+        # Closed in the future: followed until the day before the closing month
+        self.assertNotEqual(order.traffic_light, "closed")
+        order.service_closed_from = date(2020, 1, 1)
+        self.assertEqual(order.traffic_light, "closed")
 
     def test_mark_outside_the_order(self):
         order = self._create_service_order()

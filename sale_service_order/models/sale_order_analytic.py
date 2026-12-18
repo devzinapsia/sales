@@ -26,12 +26,24 @@ class SaleOrder(models.Model):
         "(when automatic creation is enabled). It can be chosen by hand.",
     )
 
-    @api.depends("partner_id", "service_product_id")
+    service_cost_center_auto_create = fields.Boolean(
+        related="company_id.service_cost_center_auto_create",
+    )
+
+    @api.depends("partner_id", "service_product_id", "linked_order_id")
     def _compute_cost_center_account_id(self):
         for order in self:
             if order.state == "sale" or not order.is_service_order:
                 continue
-            account = order._service_existing_cost_center()
+            # An extension, expansion or redetermination keeps the cost center of the
+            # order it links (same customer)
+            linked = order.linked_order_id
+            account = (
+                linked.cost_center_account_id
+                if linked.cost_center_account_id
+                and linked.partner_id.commercial_partner_id == order.partner_id.commercial_partner_id
+                else order._service_existing_cost_center()
+            )
             if account or not order.cost_center_account_id:
                 order.cost_center_account_id = account
 
@@ -59,6 +71,14 @@ class SaleOrder(models.Model):
         for order in self:
             if not order.cost_center_account_id:
                 order._service_find_or_create_cost_center()
+            if not order.cost_center_account_id:
+                order.message_post(
+                    body=_(
+                        "Confirmed without cost center: its invoices won't carry the customer's "
+                        "cost center. Create it in Accounting (analytic account in the business "
+                        "line plan, with the customer) and set it on the order."
+                    )
+                )
             if not order.project_id:
                 order._service_create_project()
             else:
@@ -161,9 +181,10 @@ class SaleOrder(models.Model):
         self.project_id = project
         self._service_project_set_cost_center()
 
-    def _service_project_set_cost_center(self):
-        """Put the cost center in its plan column of the project, if still empty, and spread
-        it on the order lines (sale_project adds the project accounts to them)."""
+    def _service_project_set_cost_center(self, force=False):
+        """Put the cost center in its plan column of the project, if still empty (or always,
+        with force: the cost center was changed), and spread it on the order lines
+        (sale_project adds the project accounts to them)."""
         self.ensure_one()
         # sudo: same bookkeeping project as above, written only in the cost center column
         project = self.project_id.sudo()
@@ -171,7 +192,7 @@ class SaleOrder(models.Model):
         if not project or not account:
             return
         column = account.root_plan_id._column_name()
-        if column not in project._fields or project[column]:
+        if column not in project._fields or (project[column] and not force):
             return
         project[column] = account
         self.order_line._compute_analytic_distribution()

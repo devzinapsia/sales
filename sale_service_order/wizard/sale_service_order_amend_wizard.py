@@ -17,6 +17,7 @@ class SaleServiceOrderAmendWizard(models.TransientModel):
             ("price", "Change the monthly price of an item"),
             ("add", "Add an item"),
             ("cut", "Remove an item"),
+            ("cost_center", "Change the cost center"),
         ],
         required=True,
         default="price",
@@ -48,6 +49,18 @@ class SaleServiceOrderAmendWizard(models.TransientModel):
     line_price_unit = fields.Float(
         related="line_id.price_unit", string="Current monthly price"
     )
+    current_cost_center_id = fields.Many2one(
+        related="order_id.cost_center_account_id", string="Current cost center"
+    )
+    service_cost_center_plan_id = fields.Many2one(related="order_id.service_cost_center_plan_id")
+    new_cost_center_id = fields.Many2one(
+        "account.analytic.account",
+        string="New cost center",
+        domain="[('root_plan_id', '=', service_cost_center_plan_id), "
+        "('company_id', 'in', [company_id, False])]",
+        help="Applies to the invoices issued from now on; the posted ones keep their cost "
+        "center.",
+    )
     addendum_ref = fields.Char(
         string="Document reference",
         help="Optional: number of the document of the customer that authorizes the change "
@@ -71,8 +84,10 @@ class SaleServiceOrderAmendWizard(models.TransientModel):
             detail = self._amend_price()
         elif self.operation == "add":
             detail = self._amend_add()
-        else:
+        elif self.operation == "cut":
             detail = self._amend_cut()
+        else:
+            detail = self._amend_cost_center()
         self._check_not_below_invoiced()
         lines = [_("%(user)s amended the order: %(detail)s", user=self.env.user.name, detail=detail)]
         if self.addendum_ref:
@@ -165,10 +180,37 @@ class SaleServiceOrderAmendWizard(models.TransientModel):
             months=months,
         )
 
+    def _amend_cost_center(self):
+        order = self.order_id
+        account = self.new_cost_center_id
+        if not account:
+            raise UserError(_("Choose the new cost center."))
+        old = order.cost_center_account_id
+        if account == old:
+            raise UserError(_("The order already has that cost center."))
+        order.sudo().cost_center_account_id = account
+        order.sudo()._service_project_set_cost_center(force=True)
+        # The lines already carry the old cost center: swap it in their distribution, so
+        # the invoices created from now on take the new one
+        for line in order.order_line.filtered(lambda l: not l.display_type and l.analytic_distribution):
+            line.sudo().analytic_distribution = {
+                ",".join(
+                    str(account.id) if old and account_id == str(old.id) else account_id
+                    for account_id in key.split(",")
+                ): percentage
+                for key, percentage in line.analytic_distribution.items()
+            }
+        return _(
+            "cost center from %(old)s to %(new)s (invoices from now on)",
+            old=old.display_name or _("none"),
+            new=account.display_name,
+        )
+
     def _check_not_below_invoiced(self):
         order = self.order_id
         for line in order.order_line.filtered(lambda l: not l.display_type):
-            invoiced = sum(line.service_period_ids.mapped("invoiced_amount"))
+            periods = line.service_period_ids
+            invoiced = sum(periods.mapped("invoiced_amount")) + sum(periods.mapped("discount_amount"))
             if line.currency_id.compare_amounts(line.price_total, invoiced) < 0:
                 raise UserError(
                     _(

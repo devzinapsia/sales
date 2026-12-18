@@ -19,6 +19,12 @@ class AccountMoveLine(models.Model):
         copy=True,
         check_company=True,
     )
+    service_discount_reason = fields.Char(
+        string="Discount reason",
+        copy=True,
+        help="Why the period was invoiced with a discount (e.g. a nonconformity in its "
+        "service delivery). The discounted amount settles the period.",
+    )
 
     def _service_signed_amount(self):
         """Amount of the line for the service caps, taxes included (the purchase orders of
@@ -27,6 +33,42 @@ class AccountMoveLine(models.Model):
             line.price_total * (-1 if line.move_id.move_type == "out_refund" else 1)
             for line in self
         )
+
+    def _service_signed_discount(self):
+        """Discount granted on the lines (discount %), taxes included: the difference
+        between the line before and after its discount. Invoices add, credit notes
+        subtract. A discounted period is settled by it."""
+        total = 0.0
+        for line in self.filtered(lambda l: l.discount and l.discount < 100):
+            gross = line.price_total * 100.0 / (100.0 - line.discount)
+            total += (gross - line.price_total) * (-1 if line.move_id.move_type == "out_refund" else 1)
+        return total
+
+    def _service_discount_text(self):
+        """Printed line of the discount, added to the description of the line."""
+        self.ensure_one()
+        return _("Discount %(percent)s%%: %(reason)s", percent=formatLang(self.env, self.discount), reason=self.service_discount_reason)
+
+    def _service_apply_discount_text(self):
+        """Discounted lines of service periods need their reason, which is printed in the
+        description of the line (whether the discount came from the invoicing wizard or
+        was typed on the draft invoice)."""
+        for line in self.filtered(lambda l: l.service_period_id and l.discount):
+            if not (line.service_discount_reason or "").strip():
+                raise UserError(
+                    _(
+                        "The line of %(period)s has a discount: indicate its reason in the "
+                        "Discount reason column of the invoice line.",
+                        period=line.service_period_id.name,
+                    )
+                )
+            text = line._service_discount_text()
+            if text not in (line.name or ""):
+                line.name = "%s\n%s" % (line.name, text) if line.name else text
+
+    def _service_signed_settled(self):
+        """What the lines settle of their periods: invoiced plus discounted."""
+        return self._service_signed_amount() + self._service_signed_discount()
 
 
 class AccountMove(models.Model):
@@ -104,6 +146,7 @@ class AccountMove(models.Model):
     # === BUSINESS METHODS === #
 
     def _post(self, soft=True):
+        self.filtered(lambda m: m.move_type == "out_invoice").invoice_line_ids._service_apply_discount_text()
         self._check_service_order_invoicing()
         posted = super()._post(soft=soft)
         posted._service_record_outside_order()
@@ -161,8 +204,10 @@ class AccountMove(models.Model):
         for period in periods:
             currency = period.currency_id
             other = _other_posted(period)
-            already = other._service_signed_amount() + period.outside_amount
-            new = new_lines.filtered(lambda l, p=period: l.service_period_id == p)._service_signed_amount()
+            # Discounts (discount % on the lines) settle the period like an invoiced amount
+            already = other._service_signed_settled() + period.outside_amount
+            period_new_lines = new_lines.filtered(lambda l, p=period: l.service_period_id == p)
+            new = period_new_lines._service_signed_settled()
             total = already + new
             period_totals[period] = total
             if currency.compare_amounts(total, period.amount_cap) > 0:
@@ -188,7 +233,17 @@ class AccountMove(models.Model):
                 )
             if su or currency.compare_amounts(new, 0.0) <= 0:
                 continue
-            if currency.compare_amounts(other._service_signed_amount(), 0.0) > 0 and not user.has_group(
+            if period_new_lines.filtered("discount") and not user.has_group(
+                "sale_service_order.group_service_order_discount"
+            ):
+                raise AccessError(
+                    _(
+                        "The invoice has a discount on the period %(period)s: it needs the "
+                        "permission to authorize discounts.",
+                        period=period.name,
+                    )
+                )
+            if currency.compare_amounts(other._service_signed_settled(), 0.0) > 0 and not user.has_group(
                 "sale_service_order.group_service_order_complement"
             ):
                 raise AccessError(
@@ -210,7 +265,9 @@ class AccountMove(models.Model):
                 )
 
         def _total_of(other_periods):
-            return sum(period_totals.get(p, p.invoiced_amount) for p in other_periods)
+            return sum(
+                period_totals.get(p, p.invoiced_amount + p.discount_amount) for p in other_periods
+            )
 
         for line in periods.order_line_id:
             total = _total_of(line.service_period_ids)

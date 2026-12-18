@@ -55,7 +55,7 @@ change.
 * **Analytics**: the project of each order, and the cost center of the customer in the
   business line of the service (found, or created when a setting allows it, proposing a
   similar account instead of duplicating it).
-* **Amendments** of invoiced orders (monthly price, new item, cut item) with reason and
+* **Amendments** of invoiced orders (monthly price, new item, cut item, cost center) with reason and
   addendum reference, and an operational **dashboard** of alerts.
 * **Permissions**: read only, user and invoicing levels, plus eleven special permissions
   (create orders, amend invoiced orders, change validity, traffic light, outside the order,
@@ -65,8 +65,7 @@ change.
 Replacement variables of the texts (closed list, resolved in a single pass, never
 evaluated as code): ``{{oc}}``, ``{{expediente}}``, ``{{procedimiento}}``, ``{{renglon}}``,
 ``{{periodo}}``, ``{{servicio}}``, ``{{direccion_servicio}}``, ``{{cliente}}``,
-``{{inicio}}``, ``{{fin}}``, ``{{total_os}}``, ``{{total_servicio}}``, ``{{mensual}}``,
-``{{autorizacion}}`` (the customer authorization typed when invoicing).
+``{{inicio}}``, ``{{fin}}``, ``{{total_os}}``, ``{{total_servicio}}`` and ``{{mensual}}``.
 
 **Table of contents**
 
@@ -127,15 +126,15 @@ Usage
 #. When it comes back signed, **Register conformity** with the signed file, signer, date
    and observations.
 #. **Invoice periods** from the order, or from *Accounting > Customers > Service periods to
-   invoice* in batch. Lower the amount only for an authorized discount, and use the
-   *Customer authorization* field when the customer requires a reference on each invoice.
+   invoice* in batch. For a discount (e.g. a nonconformity) use the
+   *Discount (%)* column with its reason: it settles the period.
 
 **Special cases**
 
 * Periods invoiced or delivered before loading the order: select them in *Periods* and use
   **Outside the order**.
 * An extension replaced by the final order: **Close from a period** on the extension.
-* Changes of an invoiced order: **Amend** (new monthly price, new item or removed item).
+* Changes of an invoiced order: **Amend** (new monthly price, new item, removed item or cost center; a new cost center applies to the invoices issued from then on).
 * A lost renewal: **Traffic light > Mark as not renewed**.
 
 The **Dashboard** lists places without service delivery, deliveries without conformity,

@@ -98,6 +98,13 @@
                 <div class="alert alert-secondary" role="alert" invisible="not service_not_renewed">
                     Not renewed: <field name="service_not_renewed_reason" class="oe_inline" readonly="1"/>
                 </div>
+                <field name="service_cost_center_auto_create" invisible="1"/>
+                <div class="alert alert-warning" role="alert"
+                     invisible="state not in ('draft', 'sent') or cost_center_account_id or service_cost_center_auto_create or not service_product_id">
+                    No cost center: if the order is confirmed like this, its invoices won't carry the
+                    customer's cost center. Create it in Accounting (analytic account in the business
+                    line plan of the service, with the customer) and choose it before confirming.
+                </div>
                 <div class="alert alert-info" role="alert" invisible="not service_closed_from">
                     Closed from <field name="service_closed_from" class="oe_inline" readonly="1"/>.
                 </div>
@@ -162,11 +169,11 @@
                                decoration-warning="traffic_light == 'yellow'"
                                decoration-danger="traffic_light in ('red', 'expired')"
                                decoration-info="traffic_light == 'renewed'"
-                               decoration-muted="traffic_light == 'not_renewed'"/>
+                               decoration-muted="traffic_light in ('not_renewed', 'closed')"/>
                         <field name="traffic_light_legend" nolabel="1" colspan="2" class="text-muted small"
                                invisible="state != 'sale' or not service_uses_traffic_light"/>
                         <field name="service_days_to_end"
-                               invisible="state != 'sale' or traffic_light in ('none', 'renewed', 'not_renewed')"/>
+                               invisible="state != 'sale' or traffic_light in ('none', 'renewed', 'not_renewed', 'closed')"/>
                         <field name="billing_periodicity" required="1" readonly="state in ['cancel', 'sale']"/>
                     </group>
                 </group>
@@ -240,7 +247,7 @@
                         <div class="text-muted">
                             Variables: {{oc}}, {{expediente}}, {{procedimiento}}, {{renglon}}, {{periodo}},
                             {{servicio}}, {{direccion_servicio}}, {{cliente}}, {{inicio}}, {{fin}},
-                            {{total_os}}, {{total_servicio}}, {{mensual}}, {{autorizacion}}.
+                            {{total_os}}, {{total_servicio}}, {{mensual}}.
                         </div>
                     </form>
                 </field>
@@ -297,7 +304,7 @@
                     <div class="text-muted mt-2">
                         Variables: {{oc}}, {{expediente}}, {{procedimiento}}, {{renglon}}, {{periodo}},
                         {{servicio}}, {{direccion_servicio}}, {{cliente}}, {{inicio}}, {{fin}},
-                        {{total_os}}, {{total_servicio}}, {{mensual}}, {{autorizacion}}.
+                        {{total_os}}, {{total_servicio}}, {{mensual}}.
                     </div>
                 </page>
             </xpath>
@@ -349,6 +356,7 @@
                             <field name="currency_id" column_invisible="1"/>
                             <field name="amount_cap"/>
                             <field name="invoiced_amount"/>
+                            <field name="discount_amount" optional="show"/>
                             <field name="balance"/>
                             <field name="state" widget="badge"
                                    decoration-success="state == 'ok'"
@@ -381,7 +389,7 @@
                        decoration-warning="traffic_light == 'yellow'"
                        decoration-danger="traffic_light in ('red', 'expired')"
                        decoration-info="traffic_light == 'renewed'"
-                       decoration-muted="traffic_light == 'not_renewed'"/>
+                       decoration-muted="traffic_light in ('not_renewed', 'closed')"/>
                 <field name="service_days_to_end" optional="show"/>
                 <field name="service_invoiced_amount" optional="hide"/>
                 <field name="service_progress_invoiced" widget="progressbar" optional="hide"/>

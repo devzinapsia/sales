@@ -25,6 +25,7 @@
             </xpath>
             <xpath expr="//field[@name='invoice_line_ids']/list/field[@name='name']" position="after">
                 <field name="service_period_id" optional="hide" readonly="1"/>
+                <field name="service_discount_reason" optional="show" readonly="not service_period_id or parent.state != 'draft'"/>
             </xpath>
         </field>
     </record>
@@ -84,15 +85,13 @@
                         <field name="currency_id" column_invisible="1"/>
                         <field name="balance" readonly="1"/>
                         <field name="amount"/>
+                        <field name="discount_percent" groups="sale_service_order.group_service_order_discount"/>
+                        <field name="discount_reason" required="discount_percent"
+                               invisible="not discount_percent"
+                               groups="sale_service_order.group_service_order_discount"/>
+                        <field name="net_amount" groups="sale_service_order.group_service_order_discount"/>
                     </list>
                 </field>
-                <group>
-                    <field name="customer_authorization" placeholder="e.g. Disposición 5580"/>
-                </group>
-                <field name="authorization_warning" invisible="1"/>
-                <div class="alert alert-info" role="alert" invisible="not authorization_warning">
-                    <field name="authorization_warning" readonly="1"/>
-                </div>
                 <footer>
                     <button name="action_create_invoices" type="object" string="Create invoices" class="btn-primary"/>
                     <button special="cancel" string="Cancel"/>
@@ -108,8 +107,8 @@
             <form>
                 <p class="text-muted">
                     Creates draft invoices, one per service order and period, with the full balance
-                    of each period of the month (and of earlier months still pending). Discounts,
-                    customer authorizations and complements are invoiced from each order.
+                    of each period of the month (and of earlier months still pending). Discounts and
+                    complements are invoiced from each order.
                 </p>
                 <group>
                     <field name="date"/>

@@ -8,6 +8,17 @@ $o-service-bordeaux: #7b1e2b;
 .o_service_alert_bordeaux { border-color: $o-service-bordeaux !important; }
 .o_service_alert_secondary { border-color: #adb5bd !important; }
 
+// Dashboard count: never shrunk or cut with "..."; the template lowers the font size
+// from 3 digits on
+.o_service_alert_count {
+    flex: 0 0 auto;
+    min-width: 2.2em;
+    white-space: nowrap;
+    overflow: visible !important;
+    text-overflow: clip !important;
+    .o_field_widget, span { overflow: visible !important; text-overflow: clip !important; max-width: none !important; }
+}
+
 .o_service_alert_badge_success { background-color: #28a745; color: #fff; }
 .o_service_alert_badge_warning { background-color: #ffc107; color: #000; }
 .o_service_alert_badge_danger { background-color: #dc3545; color: #fff; }

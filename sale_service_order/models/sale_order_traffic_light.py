@@ -11,6 +11,7 @@ TRAFFIC_LIGHT_SELECTION = [
     ("expired", "Bordeaux (expired)"),
     ("renewed", "Renewed"),
     ("not_renewed", "Not renewed"),
+    ("closed", "Closed"),
 ]
 # Colors that can be set by hand
 MANUAL_COLORS = ("green", "yellow", "red", "expired")
@@ -27,8 +28,8 @@ class SaleOrder(models.Model):
         index=True,
         help="Expiration of the order: green with more days left than the yellow threshold, "
         "yellow and red below their thresholds, expired (bordeaux) when it ended without "
-        "renewal. Renewed and not renewed orders, and redeterminations, aren't followed. "
-        "Refreshed every day.",
+        "renewal. Renewed, not renewed and closed orders, and redeterminations, aren't "
+        "followed. Refreshed every day.",
     )
     traffic_light_manual = fields.Selection(
         TRAFFIC_LIGHT_SELECTION,
@@ -77,6 +78,7 @@ class SaleOrder(models.Model):
         "service_end_date",
         "service_renewed",
         "service_not_renewed",
+        "service_closed_from",
         "traffic_light_manual",
         "service_order_type_id.uses_traffic_light",
         "company_id.service_traffic_yellow_days",
@@ -85,9 +87,11 @@ class SaleOrder(models.Model):
     def _compute_traffic_light(self):
         today = fields.Date.context_today(self)
         for order in self:
-            order.service_days_to_end = (
-                (order.service_end_date - today).days if order.service_end_date else 0
-            )
+            # An order closed early ends the day before its closing month
+            end = order.service_end_date
+            if end and order.service_closed_from:
+                end = min(end, order.service_closed_from - relativedelta(days=1))
+            order.service_days_to_end = (end - today).days if end else 0
             if (
                 not order.is_service_order
                 or order.state != "sale"
@@ -99,6 +103,9 @@ class SaleOrder(models.Model):
                 order.traffic_light = "renewed"
             elif order.service_not_renewed:
                 order.traffic_light = "not_renewed"
+            elif order.service_closed_from and order.service_closed_from <= today:
+                # Closed early (e.g. replaced by the final order): nothing left to follow
+                order.traffic_light = "closed"
             elif order.traffic_light_manual:
                 order.traffic_light = order.traffic_light_manual
             else:
@@ -173,7 +180,7 @@ class SaleOrder(models.Model):
             # A new color replaces the alert of the previous one; renewed or not renewed
             # orders (and green ones) need no alert at all
             order._service_clear_alert_activities()
-            if color in ("none", "green", "renewed", "not_renewed") and not order.traffic_light_manual:
+            if color in ("none", "green", "renewed", "not_renewed", "closed") and not order.traffic_light_manual:
                 continue
             order._service_alert_traffic_light(color)
 

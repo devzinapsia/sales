@@ -108,7 +108,7 @@ class SaleOrderLine(models.Model):
 
     # === BUSINESS METHODS === #
 
-    def _get_service_text_values(self, date_from=False, date_to=False, authorization=""):
+    def _get_service_text_values(self, date_from=False, date_to=False):
         """Values of the replacement variables for this item and period, as plain text."""
         self.ensure_one()
         order = self.order_id
@@ -138,7 +138,6 @@ class SaleOrderLine(models.Model):
             "total_os": _amount(order.amount_total),
             "total_servicio": _amount(self.price_total),
             "mensual": _amount(self.price_unit),
-            "autorizacion": authorization or "",
         }
 
     def _service_price_unit_from_total(self, unit_total):
@@ -166,9 +165,9 @@ class SaleOrderLine(models.Model):
                 # sudo: periods are read-only system records
                 last.sudo().amount_cap = last.amount_cap + difference
 
-    def _render_service_text(self, text, date_from=False, date_to=False, authorization=""):
+    def _render_service_text(self, text, date_from=False, date_to=False):
         self.ensure_one()
-        return render_service_text(text, self._get_service_text_values(date_from, date_to, authorization))
+        return render_service_text(text, self._get_service_text_values(date_from, date_to))
 
     def _service_has_movements(self):
         """The item has invoices, service deliveries or periods marked outside the order."""

@@ -21,7 +21,6 @@ SERVICE_TEXT_VARIABLES = (
     "total_os",
     "total_servicio",
     "mensual",
-    "autorizacion",
 )
 
 VARIABLE_RE = re.compile(r"\{\{\s*([a-z_]+)\s*\}\}")

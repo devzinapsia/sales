@@ -54,7 +54,8 @@ class SaleOrder(models.Model):
         string="Discounts",
         compute="_compute_service_progress",
         compute_sudo=True,
-        help="Balance left in past periods that were invoiced below their amount.",
+        help="Discounts granted on the invoices (discount %), plus the balance left in past "
+        "periods that were invoiced below their amount.",
     )
 
     @api.depends("service_period_ids.invoice_line_ids", "service_period_ids.outside_amount")
@@ -82,7 +83,7 @@ class SaleOrder(models.Model):
                 order.service_progress_time = 100.0 * elapsed / ((end - start).days + 1)
             else:
                 order.service_progress_time = 0.0
-            order.service_discount_amount = sum(
+            order.service_discount_amount = sum(periods.mapped("discount_amount")) + sum(
                 period.balance
                 for period in periods
                 if period.date_to < month_start

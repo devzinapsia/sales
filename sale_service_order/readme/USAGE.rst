@@ -17,15 +17,15 @@
 #. When it comes back signed, **Register conformity** with the signed file, signer, date
    and observations.
 #. **Invoice periods** from the order, or from *Accounting > Customers > Service periods to
-   invoice* in batch. Lower the amount only for an authorized discount, and use the
-   *Customer authorization* field when the customer requires a reference on each invoice.
+   invoice* in batch. For a discount (e.g. a nonconformity) use the
+   *Discount (%)* column with its reason: it settles the period.
 
 **Special cases**
 
 * Periods invoiced or delivered before loading the order: select them in *Periods* and use
   **Outside the order**.
 * An extension replaced by the final order: **Close from a period** on the extension.
-* Changes of an invoiced order: **Amend** (new monthly price, new item or removed item).
+* Changes of an invoiced order: **Amend** (new monthly price, new item, removed item or cost center; a new cost center applies to the invoices issued from then on).
 * A lost renewal: **Traffic light > Mark as not renewed**.
 
 The **Dashboard** lists places without service delivery, deliveries without conformity,

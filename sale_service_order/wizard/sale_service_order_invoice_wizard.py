@@ -1,5 +1,3 @@
-import re
-
 from dateutil.relativedelta import relativedelta
 
 from odoo import _, api, fields, models
@@ -13,29 +11,7 @@ class SaleServiceOrderInvoiceWizard(models.TransientModel):
     line_ids = fields.One2many(
         "sale.service.order.invoice.wizard.line", "wizard_id", string="Periods"
     )
-    customer_authorization = fields.Char(
-        string="Customer authorization",
-        help="Reference of the document with which some customers authorize the amount of "
-        "each invoice (e.g. a disposition or a note number). It is written where the invoice "
-        "text of the item has the {{autorizacion}} variable; without that variable it doesn't "
-        "appear on the invoice. Leave it empty if the customer doesn't require it.",
-    )
     conformity_warning = fields.Text(compute="_compute_conformity_warning")
-    authorization_warning = fields.Char(compute="_compute_authorization_warning")
-
-    @api.depends("customer_authorization", "line_ids.to_invoice", "line_ids.period_id")
-    def _compute_authorization_warning(self):
-        variable = re.compile(r"\{\{\s*autorizacion\s*\}\}")
-        for wizard in self:
-            texts = wizard.line_ids.filtered("to_invoice").period_id.order_line_id.mapped("invoice_text")
-            wizard.authorization_warning = False
-            if wizard.customer_authorization and not any(variable.search(text or "") for text in texts):
-                wizard.authorization_warning = _(
-                    "No invoice text of these items has the {{autorizacion}} variable, so the "
-                    "authorization won't appear on the invoice. Add {{autorizacion}} to the "
-                    "invoice text of the items (tab Texts of the order, then apply them to the "
-                    "items)."
-                )
 
     @api.model
     def default_get(self, fields_list):
@@ -75,6 +51,7 @@ class SaleServiceOrderInvoiceWizard(models.TransientModel):
         periods.order_id.check_access("read")
         user = self.env.user
         amounts = {}
+        discounts = {}
         special = []
         for line in lines:
             period = line.period_id
@@ -91,7 +68,14 @@ class SaleServiceOrderInvoiceWizard(models.TransientModel):
                         balance=period.balance,
                     )
                 )
-            if currency.compare_amounts(line.amount, period.balance) < 0 and not user.has_group(
+            if line.discount_percent:
+                if not 0 < line.discount_percent < 100:
+                    raise UserError(_("%s: the discount must be between 0 and 100%%.", period.name))
+                if not (line.discount_reason or "").strip():
+                    raise UserError(_("%s: indicate the reason of the discount.", period.name))
+            if (
+                line.discount_percent or currency.compare_amounts(line.amount, period.balance) < 0
+            ) and not user.has_group(
                 "sale_service_order.group_service_order_discount"
             ):
                 raise AccessError(
@@ -111,6 +95,12 @@ class SaleServiceOrderInvoiceWizard(models.TransientModel):
                         period=period.name,
                     )
                 )
+            if line.discount_percent:
+                discounts[period] = (line.discount_percent, line.discount_reason.strip())
+                special.append((period, _("discount of %(percent)s%% (%(amount)s) for: %(reason)s",
+                                          percent=line.discount_percent,
+                                          amount=line.amount - line.net_amount,
+                                          reason=line.discount_reason.strip())))
             if currency.compare_amounts(line.amount, period.balance) < 0:
                 special.append((period, _("discount: %(amount)s invoiced of a balance of %(balance)s",
                                           amount=line.amount, balance=period.balance)))
@@ -119,7 +109,7 @@ class SaleServiceOrderInvoiceWizard(models.TransientModel):
                                           amount=line.amount)))
             amounts[period] = line.amount
         moves = SaleOrder.with_context(service_order_invoicing=True)._create_service_invoices(
-            amounts, authorization=self.customer_authorization or ""
+            amounts, discounts=discounts
         )
         for period, detail in special:
             period.order_id.message_post(
@@ -154,9 +144,46 @@ class SaleServiceOrderInvoiceWizardLine(models.TransientModel):
     balance = fields.Monetary(related="period_id.balance")
     amount = fields.Monetary(
         string="Amount to invoice",
-        help="Taxes included. By default the balance of the period; lower it for an authorized "
-        "discount or an amount set by the customer.",
+        help="Taxes included, before the discount. By default the balance of the period. "
+        "Lowering it invoices part of the period and leaves the rest pending; to grant a "
+        "discount that settles the period, use the discount % instead.",
     )
+    discount_percent = fields.Float(
+        string="Discount (%)",
+        digits="Discount",
+        help="Discount granted on the period (e.g. for a nonconformity). The invoice line "
+        "shows the full price and this discount, and the discounted amount settles the "
+        "period: it isn't asked again. Needs the permission to authorize discounts.",
+    )
+    discount_reason = fields.Char(
+        string="Discount reason",
+        compute="_compute_discount_reason",
+        store=True,
+        readonly=False,
+        help="Required with a discount. Proposed from the observations of the service "
+        "deliveries of the period; it can be edited.",
+    )
+    net_amount = fields.Monetary(
+        string="Invoice total",
+        compute="_compute_net_amount",
+        help="Amount of the invoice line, taxes included, after the discount.",
+    )
+
+    @api.depends("discount_percent", "period_id")
+    def _compute_discount_reason(self):
+        for line in self:
+            if not line.discount_percent:
+                line.discount_reason = False
+            elif not line.discount_reason:
+                observations = line.period_id.delivery_ids.filtered(
+                    lambda d: d.state != "cancel" and d.observations
+                ).mapped("observations")
+                line.discount_reason = " / ".join(observations) or False
+
+    @api.depends("amount", "discount_percent")
+    def _compute_net_amount(self):
+        for line in self:
+            line.net_amount = line.amount * (1.0 - (line.discount_percent or 0.0) / 100.0)
 
 
 class SaleServiceOrderInvoiceBatchWizard(models.TransientModel):

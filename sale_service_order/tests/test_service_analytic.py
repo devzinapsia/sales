@@ -28,6 +28,7 @@ class TestServiceAnalytic(ServiceOrderCommon):
         order.action_confirm()
         self.assertFalse(order.cost_center_account_id)
         self.assertTrue(order.project_id)  # the project is always created
+        self.assertTrue(any("without cost center" in (b or "") or "sin centro de costos" in (b or "") for b in order.message_ids.mapped("body")))
 
     def test_cost_center_created_then_reused(self):
         self.company.service_cost_center_auto_create = True
@@ -49,7 +50,7 @@ class TestServiceAnalytic(ServiceOrderCommon):
         order = self._create_service_order()
         order.action_confirm()
         self.assertFalse(order.cost_center_account_id)
-        self.assertIn(similar.name, order.message_ids[0].body)
+        self.assertTrue(any(similar.name in (b or "") for b in order.message_ids.mapped("body")))
         self.assertEqual(
             self.env["account.analytic.account"].search_count([("plan_id", "=", self.line_plan.id)]), 1
         )
@@ -67,6 +68,31 @@ class TestServiceAnalytic(ServiceOrderCommon):
         invoice = order._create_service_invoices({period: period.amount_cap})
         self.assertEqual(
             self._distribution_accounts(invoice.invoice_line_ids.analytic_distribution), expected
+        )
+
+    def test_amend_changes_cost_center_for_new_invoices(self):
+        self.company.service_cost_center_auto_create = True
+        order = self._create_service_order()
+        order.action_confirm()
+        old = order.cost_center_account_id
+        first, second = order.service_period_ids.sorted("date_from")[:2]
+        posted = order._create_service_invoices({first: first.amount_cap})
+        new = self.env["account.analytic.account"].create(
+            {"name": "Other cost center", "plan_id": self.line_plan.id, "partner_id": self.customer.id}
+        )
+        wizard = self.env["sale.service.order.amend.wizard"].create(
+            {"order_id": order.id, "operation": "cost_center", "new_cost_center_id": new.id,
+             "reason": "Wrong business line"}
+        )
+        wizard.action_confirm()
+        self.assertEqual(order.cost_center_account_id, new)
+        project_account = order.project_id.account_id
+        for line in order.order_line:
+            self.assertEqual(self._distribution_accounts(line.analytic_distribution), project_account | new)
+        self.assertIn(old, self._distribution_accounts(posted.invoice_line_ids.analytic_distribution))
+        invoice = order._create_service_invoices({second: second.amount_cap})
+        self.assertEqual(
+            self._distribution_accounts(invoice.invoice_line_ids.analytic_distribution), project_account | new
         )
 
     def test_service_set_after_confirm_completes_cost_center(self):

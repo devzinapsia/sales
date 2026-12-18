@@ -30,11 +30,9 @@ class TestServiceInvoicing(ServiceOrderCommon):
     def _periods(self, month=date(2024, 12, 1)):
         return self.order.service_period_ids.filtered(lambda p: p.date_from == month)
 
-    def _invoice(self, periods, user, amounts=None, authorization=""):
+    def _invoice(self, periods, user, amounts=None):
         action = periods.with_user(user).action_invoice()
-        wizard = self.env[action["res_model"]].with_user(user).with_context(action["context"]).create(
-            {"customer_authorization": authorization}
-        )
+        wizard = self.env[action["res_model"]].with_user(user).with_context(action["context"]).create({})
         for line in wizard.line_ids:
             if amounts and line.period_id in amounts:
                 line.amount = amounts[line.period_id]
@@ -57,7 +55,7 @@ class TestServiceInvoicing(ServiceOrderCommon):
 
     def test_invoice_full_period(self):
         periods = self._periods()
-        invoice = self._invoice(periods, self.user_invoice, authorization="según Disposición 5580")
+        invoice = self._invoice(periods, self.user_invoice)
         self.assertEqual(len(invoice), 1)
         self.assertEqual(invoice.service_order_id, self.order)
         self.assertEqual(invoice.partner_id, self.customer)
@@ -118,6 +116,56 @@ class TestServiceInvoicing(ServiceOrderCommon):
         invoice.with_user(self.user_discount).action_post()
         self.assertEqual(period.state, "pending_delivery")
         self.assertAlmostEqual(period.balance, period.amount_cap - 1000.0, places=2)
+
+    def test_discount_percent_settles_period(self):
+        """A discount % settles the period: the line shows the full price and the
+        discount, and the period is invoiced with no balance left."""
+        period = self._periods()[0]
+        action = period.with_user(self.user_discount).action_invoice()
+        wizard = self.env[action["res_model"]].with_user(self.user_discount).with_context(action["context"]).create({})
+        line = wizard.line_ids
+        line.discount_percent = 10.0
+        line.discount_reason = False
+        with self.assertRaises(UserError):
+            wizard.action_create_invoices()
+        line.discount_reason = "Disconformidad remito 0001-00000001"
+        self.assertAlmostEqual(line.net_amount, period.balance * 0.9, places=2)
+        cap = period.amount_cap
+        result = wizard.action_create_invoices()
+        invoice = self.env["account.move"].browse(result["res_id"])
+        inv_line = invoice.invoice_line_ids.filtered(lambda l: l.service_period_id == period)
+        self.assertEqual(inv_line.discount, 10.0)
+        self.assertEqual(inv_line.service_discount_reason, "Disconformidad remito 0001-00000001")
+        self.assertIn("Disconformidad remito 0001-00000001", inv_line.name)
+        self.assertAlmostEqual(inv_line.price_total, cap * 0.9, places=1)
+        # Posting needs the discount permission
+        with self.assertRaises(AccessError):
+            invoice.with_user(self.user_accountant).action_post()
+        invoice.with_user(self.user_discount).action_post()
+        self.assertAlmostEqual(period.balance, 0.0, places=1)
+        self.assertAlmostEqual(period.discount_amount, cap * 0.1, places=1)
+        self.assertEqual(period.discount_reason, "Disconformidad remito 0001-00000001")
+        self.assertIn(period.state, ("ok", "pending_delivery"))
+        self.assertNotEqual(period.state, "pending_invoice")
+        # A credit note of the invoice frees the period again
+        reversal = invoice._reverse_moves()
+        reversal.action_post()
+        self.assertAlmostEqual(period.balance, cap, places=1)
+        self.assertAlmostEqual(period.discount_amount, 0.0, places=1)
+
+    def test_discount_typed_on_draft_invoice(self):
+        """A discount typed by hand on the draft invoice needs its reason, is printed in
+        the line and settles the period too."""
+        period = self._periods()[0]
+        invoice = self._invoice(period, self.user_discount)
+        line = invoice.invoice_line_ids.filtered(lambda l: l.service_period_id == period)
+        line.discount = 10.0
+        with self.assertRaises(UserError):
+            invoice.with_user(self.user_discount).action_post()
+        line.service_discount_reason = "Faltó personal"
+        invoice.with_user(self.user_discount).action_post()
+        self.assertIn("Faltó personal", line.name)
+        self.assertAlmostEqual(period.balance, 0.0, places=1)
 
     def test_complement_needs_permission(self):
         period = self._periods()[0]
@@ -221,12 +269,6 @@ class TestServiceInvoicing(ServiceOrderCommon):
         invoice = self._invoice(self._periods(), self.user_invoice)
         invoice.with_user(self.user_invoice).action_post()
         self.assertFalse(invoice.service_outside_order_warning)
-
-    def test_authorization_variable(self):
-        """{{autorizacion}} takes the customer authorization."""
-        self.order.order_line.sudo().write({"invoice_text": "Mes {{periodo}} {{autorizacion}}"})
-        invoice = self._invoice(self._periods(), self.user_invoice, authorization="Disposición 5580")
-        self.assertIn("Disposición 5580", invoice.invoice_line_ids[0].name)
 
     def test_texts_editable_after_invoicing(self):
         """The purchase order number and the texts of an invoiced order can be corrected;

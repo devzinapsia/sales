@@ -4,6 +4,7 @@ from dateutil.relativedelta import relativedelta
 
 from odoo import Command, _, api, fields, models
 from odoo.exceptions import AccessError, UserError, ValidationError
+from odoo.tools.misc import formatLang
 
 PERIODICITY_SELECTION = [
     ("1", "Monthly"),
@@ -260,12 +261,20 @@ class SaleOrder(models.Model):
                 order.service_start_date, order.service_end_date
             )
 
-    @api.depends("service_product_id")
+    @api.depends("service_product_id", "linked_order_id")
     def _compute_invoice_text_default(self):
         """Both texts start with the description of the service followed by the place and
         the period, so one text fits every item; the invoice text adds the purchase order.
-        The delivery text keeps what was typed once it has a text of its own."""
+        The delivery text keeps what was typed once it has a text of its own. An order
+        linked to a previous one (extension, expansion, redetermination) takes its texts."""
         for order in self:
+            linked = order.linked_order_id
+            if order.state not in ("sale", "cancel") and linked and (
+                linked.invoice_text_default or linked.delivery_text_default
+            ):
+                order.invoice_text_default = linked.invoice_text_default
+                order.delivery_text_default = linked.delivery_text_default
+                continue
             product = order.service_product_id
             text = (product.description_sale or product.name) if product else False
             # Spanish on purpose: printed as typed on the customer's documents
@@ -470,10 +479,6 @@ class SaleOrder(models.Model):
             self.partner_id = linked.partner_id
         if not self.service_product_id:
             self.service_product_id = linked.service_product_id
-        if not self.invoice_text_default:
-            self.invoice_text_default = linked.invoice_text_default
-        if not self.delivery_text_default:
-            self.delivery_text_default = linked.delivery_text_default
         if not self.order_line.filtered(lambda l: not l.display_type):
             items = linked.order_line.filtered(lambda l: not l.display_type and not l.service_cut)
             self.order_line = [
@@ -749,13 +754,15 @@ class SaleOrder(models.Model):
             vals["journal_id"] = journal_id
         return vals
 
-    def _create_service_invoices(self, amounts, authorization=""):
+    def _create_service_invoices(self, amounts, discounts=None):
         """Create one draft invoice per order and period start, with one line per item.
         Orders invoiced by place of service get one invoice per place too, addressed to it.
 
         :param amounts: {period: amount to invoice, taxes included}
-        :param authorization: customer's reference enabling the amount ({{autorizacion}} variable)
+        :param discounts: {period: (discount %, reason)}: the line is the amount with that
+            discount, and the discounted part settles the period
         :return: the invoices"""
+        discounts = discounts or {}
         Move = self.env["account.move"]
         groups = {}
         for period, amount in amounts.items():
@@ -776,16 +783,24 @@ class SaleOrder(models.Model):
             for period, amount in sorted(items, key=lambda i: (i[0].service_item_number or "", i[0].id)):
                 line = period.order_line_id
                 quantity = period.months or 1
+                discount, reason = discounts.get(period, (0.0, ""))
                 line_vals = line._prepare_invoice_line(
                     quantity=quantity,
                     price_unit=amount / quantity,
-                    discount=0.0,
+                    discount=discount,
                     name=line._render_service_text(
-                        line.invoice_text or line.name, period.date_from, period.date_to, authorization
+                        line.invoice_text or line.name, period.date_from, period.date_to
                     ) or line.name,
                     service_period_id=period.id,
                 )
+                # The amount is before the discount: the line shows the full price and its %
                 line_vals["price_unit"] = line._service_price_unit_from_total(amount / quantity)
+                if discount:
+                    line_vals["service_discount_reason"] = reason
+                    line_vals["name"] = "%s\n%s" % (
+                        line_vals["name"],
+                        _("Discount %(percent)s%%: %(reason)s", percent=formatLang(self.env, discount), reason=reason),
+                    )
                 line._set_analytic_distribution(line_vals)
                 vals["invoice_line_ids"].append(fields.Command.create(line_vals))
             moves |= Move.with_context(default_move_type="out_invoice").create(vals)
