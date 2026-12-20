@@ -50,7 +50,7 @@
             <div t-attf-style="position: absolute; top: #{85.5 + top}mm; left: #{158.5 + left}mm; width: 40mm; white-space: nowrap; overflow: hidden;" t-out="customer.city"/>
             <div t-attf-style="position: absolute; top: #{92.0 + top}mm; left: #{158.0 + left}mm; width: 40mm; white-space: nowrap;" t-out="customer.l10n_ar_formatted_vat or customer.vat or ''"/>
             <!-- VAT condition box -->
-            <t t-set="box_left" t-value="{'ri': 65.8, 'not_responsible': 131.8, 'exempt': 179.3}[iva_box]"/>
+            <t t-set="box_left" t-value="{'ri': 50.8, 'not_responsible': 131.8, 'exempt': 179.3}[iva_box]"/>
             <div t-attf-style="position: absolute; top: #{103.6 + top}mm; left: #{box_left + left}mm; font-weight: bold; font-size: 12pt;">X</div>
             <!-- Quantity: always 1, on the line of the first description line -->
             <div t-attf-style="position: absolute; top: #{124.2 + top}mm; left: #{21.0 + left}mm;">1</div>
