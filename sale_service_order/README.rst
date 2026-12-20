@@ -79,14 +79,16 @@ Configuration
    for the company and set:
 
    * **Service locations parent**: the view location under which each place of service
-     gets its consumption location (e.g. *Servicios a clientes*).
+     gets its consumption location (e.g. *Servicios a clientes*), and the **Consumption
+     account of the places of service** set on the consumption location of each new place.
    * **Expiration traffic light**: days for yellow (60) and red (30), and the months without
      invoices that raise an alert (2).
    * **Signer and signature date required** (on by default) and **Block invoicing without
      conformity** (off by default).
    * **Cost centers**: the root analytic plan of the cost centers, and **Create cost centers
      automatically** (leave it off until the existing cost centers are linked to their
-     customers).
+     customers), and **Cost center required to confirm** (an order can be saved without it,
+     but not confirmed).
 
 #. On the service products, set the **Business line** (an analytic sub-plan of the cost
    center plan, e.g. *Limpieza Integral*).

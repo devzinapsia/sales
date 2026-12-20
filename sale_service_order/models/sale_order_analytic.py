@@ -1,4 +1,5 @@
 from odoo import _, api, fields, models
+from odoo.exceptions import UserError
 
 
 class SaleOrder(models.Model):
@@ -48,6 +49,18 @@ class SaleOrder(models.Model):
                 order.cost_center_account_id = account
 
     def action_confirm(self):
+        missing = self.filtered(
+            lambda o: o.is_service_order
+            and o.company_id.service_cost_center_required
+            and not o.cost_center_account_id
+        )
+        if missing:
+            raise UserError(
+                _(
+                    "Set the cost center of %(orders)s before confirming.",
+                    orders=", ".join(missing.mapped("name")),
+                )
+            )
         res = super().action_confirm()
         self.filtered("is_service_order")._service_setup_analytics()
         return res

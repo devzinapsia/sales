@@ -140,6 +140,8 @@ class ResPartner(models.Model):
                     )
                 partner_sudo.property_stock_customer = location
             location_vals = {}
+            if company.service_location_account_id and not location.valuation_account_id:
+                location_vals["valuation_account_id"] = company.service_location_account_id.id
             if location.name != partner.name:
                 location_vals["name"] = partner.name
             if location.active != partner.active:

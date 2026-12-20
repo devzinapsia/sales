@@ -61,6 +61,18 @@ class ResCompany(models.Model):
         "business line of its service, one is created. Turn it on only after linking the "
         "existing cost centers with their customers, or duplicates will be created.",
     )
+    service_cost_center_required = fields.Boolean(
+        string="Cost center required to confirm",
+        help="A service order can be saved without cost center, but it can't be confirmed "
+        "until one is set.",
+    )
+    service_location_account_id = fields.Many2one(
+        "account.account",
+        string="Consumption account of the places of service",
+        check_company=True,
+        help="Account set on the consumption location created for each new place of service: "
+        "the supplies shipped to it are booked as consumption in services.",
+    )
     service_location_parent_id = fields.Many2one(
         "stock.location",
         string="Service locations parent",

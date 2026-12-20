@@ -377,6 +377,16 @@ msgid "A period can't end before it starts."
 msgstr "Un período no puede terminar antes de empezar."
 
 #. module: sale_service_order
+#: model:ir.model.fields,help:sale_service_order.field_res_company__service_cost_center_required
+#: model:ir.model.fields,help:sale_service_order.field_res_config_settings__service_cost_center_required
+msgid ""
+"A service order can be saved without cost center, but it can't be confirmed "
+"until one is set."
+msgstr ""
+"Una orden de servicio se puede guardar sin centro de costos, pero no se "
+"puede confirmar hasta que se cargue."
+
+#. module: sale_service_order
 #: model_terms:ir.actions.act_window,help:sale_service_order.action_service_orders
 msgid ""
 "A service order is a contract: a customer's purchase order with its "
@@ -429,6 +439,16 @@ msgstr "Acepta ampliación (%)"
 #: model:ir.model.fields,field_description:sale_service_order.field_sale_order__extension_months_accepted
 msgid "Accepts extension (months)"
 msgstr "Acepta prórroga (meses)"
+
+#. module: sale_service_order
+#: model:ir.model.fields,help:sale_service_order.field_res_company__service_location_account_id
+#: model:ir.model.fields,help:sale_service_order.field_res_config_settings__service_location_account_id
+msgid ""
+"Account set on the consumption location created for each new place of "
+"service: the supplies shipped to it are booked as consumption in services."
+msgstr ""
+"Cuenta que se carga en la ubicación de consumo de cada lugar de prestación "
+"nuevo: los insumos enviados se registran como consumo en servicios."
 
 #. module: sale_service_order
 #: model:ir.model.fields,field_description:sale_service_order.field_sale_service_order_traffic_wizard__action
@@ -1004,6 +1024,13 @@ msgid ""
 msgstr "Consulta órdenes de servicio, períodos, remitos y el tablero."
 
 #. module: sale_service_order
+#: model:ir.model.fields,field_description:sale_service_order.field_res_company__service_location_account_id
+#: model:ir.model.fields,field_description:sale_service_order.field_res_config_settings__service_location_account_id
+#: model_terms:ir.ui.view,arch_db:sale_service_order.res_config_settings_view_form_service_order
+msgid "Consumption account of the places of service"
+msgstr "Cuenta de consumo de los lugares de prestación"
+
+#. module: sale_service_order
 #: model:ir.model,name:sale_service_order.model_res_partner
 msgid "Contact"
 msgstr "Contacto"
@@ -1075,6 +1102,12 @@ msgstr "Centro de costos %(account)s creado para %(customer)s en %(line)s."
 #: model:ir.model.fields,field_description:sale_service_order.field_sale_service_order_amend_wizard__service_cost_center_plan_id
 msgid "Cost center plan"
 msgstr "Plan de centros de costos"
+
+#. module: sale_service_order
+#: model:ir.model.fields,field_description:sale_service_order.field_res_company__service_cost_center_required
+#: model:ir.model.fields,field_description:sale_service_order.field_res_config_settings__service_cost_center_required
+msgid "Cost center required to confirm"
+msgstr "Centro de costos obligatorio para confirmar"
 
 #. module: sale_service_order
 #: model_terms:ir.ui.view,arch_db:sale_service_order.res_config_settings_view_form_service_order
@@ -1538,6 +1571,14 @@ msgstr "Cada lugar de prestación ya tiene su remito de servicio para ese mes."
 #: model:sale.service.order.type,name:sale_service_order.service_order_type_expansion
 msgid "Expansion"
 msgstr "Ampliación"
+
+#. module: sale_service_order
+#: model_terms:ir.ui.view,arch_db:sale_service_order.res_config_settings_view_form_service_order
+msgid ""
+"Expense account of the consumption location of each new place of service."
+msgstr ""
+"Cuenta de gasto de la ubicación de consumo de cada lugar de prestación "
+"nuevo."
 
 #. module: sale_service_order
 #: model:ir.model.fields,help:sale_service_order.field_sale_order__traffic_light
@@ -3460,6 +3501,12 @@ msgstr ""
 #: model:ir.model.fields.selection,name:sale_service_order.selection__sale_service_order_traffic_wizard__action__manual
 msgid "Set the color by hand"
 msgstr "Fijar el color a mano"
+
+#. module: sale_service_order
+#. odoo-python
+#: code:addons/sale_service_order/models/sale_order_analytic.py:0
+msgid "Set the cost center of %(orders)s before confirming."
+msgstr "Cargá el centro de costos de %(orders)s antes de confirmar."
 
 #. module: sale_service_order
 #. odoo-python
