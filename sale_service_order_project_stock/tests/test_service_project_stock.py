@@ -76,3 +76,33 @@ class TestServiceProjectStock(ServiceOrderCommon):
 
     def test_not_a_place_of_service(self):
         self.assertFalse(self._create_picking(partner=self.customer).project_id)
+
+    def test_candidates_and_warning_with_two_orders(self):
+        other = self._create_service_order(start="2026-01-01", end="2026-12-31")
+        other.action_confirm()
+        picking = self._create_picking()
+        self.assertEqual(picking.service_project_ids, self.order.project_id | other.project_id)
+        self.assertIn("2", picking.service_project_warning)
+        picking.project_id = other.project_id
+        self.assertFalse(picking.service_project_warning)
+        picking.project_id = self.env["project.project"].create({"name": "Other (test)"})
+        self.assertTrue(picking.service_project_warning)
+
+    def test_warning_when_no_order_in_force(self):
+        picking = self._create_picking(date="2028-02-01")
+        self.assertFalse(picking.service_project_ids)
+        self.assertTrue(picking.service_project_warning)
+        picking.project_id = self.env["project.project"].create({"name": "Manual (test)"})
+        self.assertFalse(picking.service_project_warning)
+
+    def test_no_warning_with_the_proposed_project(self):
+        picking = self._create_picking()
+        self.assertEqual(picking.service_project_ids, self.order.project_id)
+        self.assertFalse(picking.service_project_warning)
+
+    def test_warning_when_address_is_not_a_place(self):
+        self.assertTrue(self._create_picking(partner=self.customer).service_project_warning)
+
+    def test_no_warning_without_analytic_costs(self):
+        self.picking_type.analytic_costs = False
+        self.assertFalse(self._create_picking(partner=self.customer).service_project_warning)

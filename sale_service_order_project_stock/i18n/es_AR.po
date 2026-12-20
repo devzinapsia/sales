@@ -1,15 +1,90 @@
 # Translation of Odoo Server.
 # This file contains the translation of the following modules:
-#	* sale_service_order_project_stock
+# 	* sale_service_order_project_stock
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Odoo Server 19.0\n"
+"Project-Id-Version: Odoo Server 19.0+e\n"
 "Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-20 23:01+0000\n"
+"PO-Revision-Date: 2026-12-20 23:01+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
+"Language: es_AR\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
-"Language: es_AR\n"
 "Plural-Forms: \n"
+
+#. module: sale_service_order_project_stock
+#: model:ir.model.fields,field_description:sale_service_order_project_stock.field_stock_picking__display_name
+msgid "Display Name"
+msgstr "Nombre para mostrar"
+
+#. module: sale_service_order_project_stock
+#: model:ir.model.fields,field_description:sale_service_order_project_stock.field_stock_picking__id
+msgid "ID"
+msgstr "ID"
+
+#. module: sale_service_order_project_stock
+#: model:ir.model.fields,field_description:sale_service_order_project_stock.field_stock_picking__service_project_warning
+msgid "Project warning"
+msgstr "Aviso de proyecto"
+
+#. module: sale_service_order_project_stock
+#: model:ir.model.fields,field_description:sale_service_order_project_stock.field_stock_picking__service_project_ids
+msgid "Projects of the service orders in force"
+msgstr "Proyectos de las órdenes de servicio vigentes"
+
+#. module: sale_service_order_project_stock
+#: model:ir.model.fields,help:sale_service_order_project_stock.field_stock_picking__service_project_ids
+msgid ""
+"Projects of the service orders in force at the destination place of service "
+"on the scheduled date. When there are any, only these can be chosen."
+msgstr ""
+"Proyectos de las órdenes de servicio vigentes en el lugar de prestación de "
+"destino en la fecha programada. Si hay alguno, solo se puede elegir entre "
+"ellos."
+
+#. module: sale_service_order_project_stock
+#. odoo-python
+#: code:addons/sale_service_order_project_stock/models/stock_picking.py:0
+msgid ""
+"The delivery address is not a place of service: choose the place, so the "
+"project of its service order is proposed."
+msgstr ""
+"La dirección de entrega no es un lugar de prestación: elegí el lugar, así se"
+" propone el proyecto de su orden de servicio."
+
+#. module: sale_service_order_project_stock
+#. odoo-python
+#: code:addons/sale_service_order_project_stock/models/stock_picking.py:0
+msgid "The project is not one of the service orders in force at %(place)s."
+msgstr ""
+"El proyecto no es de ninguna de las órdenes de servicio vigentes en "
+"%(place)s."
+
+#. module: sale_service_order_project_stock
+#. odoo-python
+#: code:addons/sale_service_order_project_stock/models/stock_picking.py:0
+msgid ""
+"There are %(count)s service orders in force at %(place)s: choose the project"
+" in Additional info."
+msgstr ""
+"Hay %(count)s órdenes de servicio vigentes en %(place)s: elegí el proyecto "
+"en Información adicional."
+
+#. module: sale_service_order_project_stock
+#. odoo-python
+#: code:addons/sale_service_order_project_stock/models/stock_picking.py:0
+msgid ""
+"There is no service order in force at %(place)s on the scheduled date: "
+"choose the project in Additional info."
+msgstr ""
+"No hay ninguna orden de servicio vigente en %(place)s en la fecha "
+"programada: elegí el proyecto en Información adicional."
+
+#. module: sale_service_order_project_stock
+#: model:ir.model,name:sale_service_order_project_stock.model_stock_picking
+msgid "Transfer"
+msgstr "Transferencia"
