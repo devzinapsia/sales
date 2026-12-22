@@ -58,6 +58,8 @@ class TestPreprintedServiceDelivery(ServiceOrderCommon):
         self.assertEqual(self.book.l10n_ar_next_delivery_number, 31819)
 
     def test_print_and_reprint_keep_number(self):
+        # Without a document layout, Odoo asks an administrator to choose it before printing
+        self.company.external_report_layout_id = self.env.ref("web.external_layout_standard")
         delivery = self._issued_delivery()
         action = delivery.action_print()
         self.assertEqual(

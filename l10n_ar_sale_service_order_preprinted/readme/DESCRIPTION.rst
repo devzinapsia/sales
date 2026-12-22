@@ -17,3 +17,5 @@ Prints the service deliveries of ``sale_service_order`` on the pre-printed deliv
   maintained by the developers.
 * **Calibration**: top and left offsets (mm) per book, to adjust each printer.
 * Reprinting keeps the number; cancelling keeps it registered.
+
+This version of the module is for Odoo 20.0.

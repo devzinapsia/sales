@@ -22,7 +22,6 @@
         <field name="model">sale.service.delivery</field>
         <field name="report_type">qweb-pdf</field>
         <field name="report_name">l10n_ar_sale_service_order_preprinted.report_service_delivery_preprinted_a4</field>
-        <field name="report_file">l10n_ar_sale_service_order_preprinted.report_service_delivery_preprinted_a4</field>
         <field name="print_report_name">'Service delivery - %s' % (object.name or '')</field>
         <field name="paperformat_id" ref="paperformat_service_delivery_preprinted_a4"/>
         <field name="binding_model_id" eval="False"/>
