@@ -180,7 +180,7 @@ class SaleOrder(models.Model):
     )
     delivery_text_default = fields.Text(
         string="Default service delivery text",
-        compute="_compute_invoice_text_default",
+        compute="_compute_delivery_text_default",
         store=True,
         readonly=False,
         precompute=True,
@@ -261,31 +261,52 @@ class SaleOrder(models.Model):
                 order.service_start_date, order.service_end_date
             )
 
+    def _get_default_service_texts(self):
+        """Invoice and service delivery texts proposed for the order. Both start with the
+        description of the service followed by the place and the period, so one text fits
+        every item; the invoice text adds the purchase order."""
+        self.ensure_one()
+        product = self.service_product_id
+        text = (product.description_sale or product.name) if product else False
+        # Spanish on purpose: printed as typed on the customer's documents
+        delivery_text = text and "%s en {{servicio}} - {{periodo}}" % text
+        return delivery_text and "%s - OC {{oc}}" % delivery_text, delivery_text
+
+    def _get_linked_order_with_texts(self):
+        """An order linked to a previous one (extension, expansion, redetermination) takes
+        its texts."""
+        self.ensure_one()
+        linked = self.linked_order_id
+        if self.state not in ("sale", "cancel") and (
+            linked.invoice_text_default or linked.delivery_text_default
+        ):
+            return linked
+        return linked.browse()
+
+    # One compute method per field: with a shared one, an order created with one of the
+    # texts would be left without the other
     @api.depends("service_product_id", "linked_order_id")
     def _compute_invoice_text_default(self):
-        """Both texts start with the description of the service followed by the place and
-        the period, so one text fits every item; the invoice text adds the purchase order.
-        The delivery text keeps what was typed once it has a text of its own. An order
-        linked to a previous one (extension, expansion, redetermination) takes its texts."""
         for order in self:
-            linked = order.linked_order_id
-            if order.state not in ("sale", "cancel") and linked and (
-                linked.invoice_text_default or linked.delivery_text_default
-            ):
+            linked = order._get_linked_order_with_texts()
+            if linked:
                 order.invoice_text_default = linked.invoice_text_default
+                continue
+            order.invoice_text_default = (
+                order._get_default_service_texts()[0] or order.invoice_text_default
+            )
+
+    @api.depends("service_product_id", "linked_order_id")
+    def _compute_delivery_text_default(self):
+        """The delivery text keeps what was typed once it has a text of its own."""
+        for order in self:
+            linked = order._get_linked_order_with_texts()
+            if linked:
                 order.delivery_text_default = linked.delivery_text_default
                 continue
-            product = order.service_product_id
-            text = (product.description_sale or product.name) if product else False
-            # Spanish on purpose: printed as typed on the customer's documents
-            delivery_text = text and "%s en {{servicio}} - {{periodo}}" % text
-            invoice_text = delivery_text and "%s - OC {{oc}}" % delivery_text
-            if invoice_text:
-                order.invoice_text_default = invoice_text
-            elif not order.invoice_text_default:
-                order.invoice_text_default = False
-            if not order.delivery_text_default:
-                order.delivery_text_default = delivery_text
+            order.delivery_text_default = (
+                order.delivery_text_default or order._get_default_service_texts()[1]
+            )
 
     @api.depends("state")
     def _compute_service_status(self):
@@ -728,7 +749,14 @@ class SaleOrder(models.Model):
                 )
         return Delivery.create(vals_list) if vals_list else Delivery
 
-    def _create_invoices(self, grouped=False, final=False, date=None):
+    def _get_update_prices_lines(self):
+        """The monthly prices are the ones of the customer's purchase order: changing the
+        customer or the price list must not replace them with list prices."""
+        if self.is_service_order:
+            return self.env["sale.order.line"]
+        return super()._get_update_prices_lines()
+
+    def _create_invoices(self, final=False, grouped=False):
         if not self.env.context.get("service_order_invoicing") and self.filtered("is_service_order"):
             raise UserError(
                 _(
@@ -737,7 +765,7 @@ class SaleOrder(models.Model):
                     "from Service orders > Invoice periods."
                 )
             )
-        return super()._create_invoices(grouped=grouped, final=final, date=date)
+        return super()._create_invoices(final=final, grouped=grouped)
 
     def _prepare_service_invoice_values(self, date_from, date_to):
         """Header of the invoice of a period. Localizations add their own service dates."""
@@ -789,8 +817,8 @@ class SaleOrder(models.Model):
                     price_unit=amount / quantity,
                     discount=discount,
                     name=line._render_service_text(
-                        line.invoice_text or line.name, period.date_from, period.date_to
-                    ) or line.name,
+                        line.invoice_text or line.label, period.date_from, period.date_to
+                    ) or line.label,
                     service_period_id=period.id,
                 )
                 # The amount is before the discount: the line shows the full price and its %

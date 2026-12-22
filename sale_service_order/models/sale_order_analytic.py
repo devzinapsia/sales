@@ -121,7 +121,9 @@ class SaleOrder(models.Model):
         self.ensure_one()
         company = self.company_id
         plan = company.service_cost_center_plan_id
-        line_plan = self.service_product_id.product_tmpl_id.service_business_line_id
+        # sudo: analytic plans are accounting configuration the contract user may not read;
+        # only the name of the business line is used
+        line_plan = self.service_product_id.product_tmpl_id.service_business_line_id.sudo()
         customer = self.partner_id.commercial_partner_id
         if not plan or not line_plan:
             return
@@ -204,8 +206,10 @@ class SaleOrder(models.Model):
         account = self.cost_center_account_id
         if not project or not account:
             return
-        column = account.root_plan_id._column_name()
+        column = account.sudo().root_plan_id._column_name()
         if column not in project._fields or (project[column] and not force):
             return
         project[column] = account
-        self.order_line._compute_analytic_distribution()
+        # sudo: called directly, it runs with the rights of the user, who may not read the
+        # analytic distribution models
+        self.order_line.sudo()._compute_analytic_distribution()

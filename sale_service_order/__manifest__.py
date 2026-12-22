@@ -2,7 +2,7 @@
     "name": "Órdenes de servicios",
     "summary": "Contratos de servicio con períodos, remitos de servicio, conformidad, "
     "facturación con tope y semáforo de vencimiento",
-    "version": "19.0.1.0.29",
+    "version": "20.0.1.0.30",
     "category": "Sales/Sales",
     "license": "AGPL-3",
     "author": "Zinapsia",
@@ -19,8 +19,7 @@
     ],
     "data": [
         "security/security.xml",
-        "security/ir.model.access.csv",
-        "security/ir_rules.xml",
+        "security/ir.access.csv",
         "data/ir_sequence_data.xml",
         "data/sale_service_order_type_data.xml",
         "data/ir_cron_data.xml",

@@ -24,7 +24,7 @@ class ServiceOrderCommon(TransactionCase):
         if "service_delivery_picking_type_id" in cls.company._fields:
             cls.company.service_delivery_picking_type_id = False
         cls.customer = cls.env["res.partner"].create(
-            {"name": "Hospital de Prueba", "is_company": True, "vat": False}
+            {"name": "Hospital de Prueba", "vat": False}
         )
         cls.place = cls.env["res.partner"].create(
             {

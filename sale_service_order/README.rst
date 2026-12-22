@@ -67,6 +67,8 @@ evaluated as code): ``{{oc}}``, ``{{expediente}}``, ``{{procedimiento}}``, ``{{r
 ``{{periodo}}``, ``{{servicio}}``, ``{{direccion_servicio}}``, ``{{cliente}}``,
 ``{{inicio}}``, ``{{fin}}``, ``{{total_os}}``, ``{{total_servicio}}`` and ``{{mensual}}``.
 
+This version of the module is for Odoo 20.0.
+
 **Table of contents**
 
 .. contents::

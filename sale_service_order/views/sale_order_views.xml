@@ -73,15 +73,15 @@
             </xpath>
             <xpath expr="//div[@name='button_box']" position="inside">
                 <button name="action_view_service_deliveries" type="object" class="oe_stat_button"
-                        icon="fa-file-text-o" invisible="not service_delivery_count">
+                        icon="article" invisible="not service_delivery_count">
                     <field name="service_delivery_count" widget="statinfo" string="Service deliveries"/>
                 </button>
                 <button name="action_view_service_invoices" type="object" class="oe_stat_button"
-                        icon="fa-pencil-square-o" invisible="state != 'sale'">
+                        icon="edit_square" invisible="state != 'sale'">
                     <span class="o_stat_text">Service invoices</span>
                 </button>
                 <button name="action_view_service_periods" type="object" class="oe_stat_button"
-                        icon="fa-calendar" invisible="state != 'sale'">
+                        icon="calendar_today" icon_class="oi-filled" invisible="state != 'sale'">
                     <span class="o_stat_text">Periods</span>
                 </button>
             </xpath>
@@ -318,13 +318,7 @@
                  signature and payment, stock delivery, marketing tracking, the project already
                  shown in the header). The invoicing journal is shown to everyone: if set, the
                  invoices of the order use it instead of the one of the settings. -->
-            <xpath expr="//page[@name='other_information']//field[@name='require_signature']" position="attributes">
-                <attribute name="invisible">1</attribute>
-            </xpath>
-            <xpath expr="//page[@name='other_information']//label[@for='require_payment']" position="attributes">
-                <attribute name="invisible">1</attribute>
-            </xpath>
-            <xpath expr="//page[@name='other_information']//div[@id='require_payment']" position="attributes">
+            <xpath expr="//page[@name='other_information']//group[@name='confirmation_info']" position="attributes">
                 <attribute name="invisible">1</attribute>
             </xpath>
             <xpath expr="//page[@name='other_information']//field[@name='reference']" position="attributes">

@@ -1,0 +1,28 @@
+id,name,model_id,group_id/id,operation,domain
+access_sale_service_order_type_readonly,sale.service.order.type readonly,sale.service.order.type,sale_service_order.group_service_order_readonly,r,
+access_sale_service_order_type_supervisor,sale.service.order.type supervisor,sale.service.order.type,sale_service_order.group_service_order_supervisor,crud,
+access_sale_service_order_type_sale_manager,sale.service.order.type sale manager,sale.service.order.type,sales_team.group_sale_manager,crud,
+sale_service_order_type_comp_rule,Service order type: multi-company,sale.service.order.type,,crud,"['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]"
+sale_order_service_order_rule,Service orders: all service orders,sale.order,sale_service_order.group_service_order_readonly,r,"[('is_service_order', '=', True)]"
+sale_order_service_order_operator,Service orders: operators work on all service orders,sale.order,sale_service_order.group_service_order_user,cru,"[('is_service_order', '=', True)]"
+sale_order_line_service_order_rule,Service orders: all service order lines,sale.order.line,sale_service_order.group_service_order_readonly,r,"[('is_service_order', '=', True)]"
+sale_order_line_service_order_operator,Service orders: operators work on all service order lines,sale.order.line,sale_service_order.group_service_order_user,crud,"[('is_service_order', '=', True)]"
+access_sale_service_order_period_readonly,sale.service.order.period readonly,sale.service.order.period,sale_service_order.group_service_order_readonly,r,
+access_sale_service_order_period_system,sale.service.order.period system,sale.service.order.period,base.group_system,crud,
+sale_service_order_period_comp_rule,Service order period: multi-company,sale.service.order.period,,crud,"['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]"
+access_sale_service_delivery_readonly,sale.service.delivery readonly,sale.service.delivery,sale_service_order.group_service_order_readonly,r,
+access_sale_service_delivery_user,sale.service.delivery user,sale.service.delivery,sale_service_order.group_service_order_user,crud,
+sale_service_delivery_comp_rule,Service delivery: multi-company,sale.service.delivery,,crud,"['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]"
+access_sale_service_delivery_generate_wizard,sale.service.delivery.generate.wizard,sale.service.delivery.generate.wizard,sale_service_order.group_service_order_user,crud,
+access_sale_service_delivery_cancel_wizard,sale.service.delivery.cancel.wizard,sale.service.delivery.cancel.wizard,sale_service_order.group_service_order_user,crud,
+access_sale_service_delivery_sign_wizard,sale.service.delivery.sign.wizard,sale.service.delivery.sign.wizard,sale_service_order.group_service_order_conformity,crud,
+access_sale_service_order_invoice_wizard,sale.service.order.invoice.wizard,sale.service.order.invoice.wizard,sale_service_order.group_service_order_invoice,crud,
+access_sale_service_order_invoice_wizard_line,sale.service.order.invoice.wizard.line,sale.service.order.invoice.wizard.line,sale_service_order.group_service_order_invoice,crud,
+access_sale_service_order_close_wizard,sale.service.order.close.wizard,sale.service.order.close.wizard,sale_service_order.group_service_order_close,crud,
+access_sale_service_period_outside_wizard,sale.service.period.outside.wizard,sale.service.period.outside.wizard,sale_service_order.group_service_order_outside,crud,
+access_sale_service_order_traffic_wizard,sale.service.order.traffic.wizard,sale.service.order.traffic.wizard,sale_service_order.group_service_order_traffic_light,crud,
+access_sale_service_order_alert_readonly,sale.service.order.alert readonly,sale.service.order.alert,sale_service_order.group_service_order_readonly,r,
+sale_service_order_alert_comp_rule,Service order alert: multi-company,sale.service.order.alert,,crud,"[('company_id', 'in', company_ids)]"
+access_sale_service_order_amend_wizard,sale.service.order.amend.wizard,sale.service.order.amend.wizard,sale_service_order.group_service_order_amend,crud,
+access_sale_service_period_outside_wizard_line,sale.service.period.outside.wizard.line,sale.service.period.outside.wizard.line,sale_service_order.group_service_order_outside,crud,
+access_sale_service_order_invoice_batch_wizard,sale.service.order.invoice.batch.wizard,sale.service.order.invoice.batch.wizard,sale_service_order.group_service_order_invoice,crud,

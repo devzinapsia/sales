@@ -1,5 +1,3 @@
-import base64
-
 from dateutil.relativedelta import relativedelta
 
 from odoo import Command, _, api, fields, models
@@ -172,7 +170,7 @@ class SaleServiceDeliverySignWizard(models.TransientModel):
             raise UserError(_("Issue the service delivery before registering its conformity."))
         if self.signature_required and (not self.signed_by or not self.signed_date):
             raise UserError(_("Complete who signed the service delivery and when."))
-        content = base64.b64decode(self.attachment or b"")
+        content = self.attachment.content if self.attachment else b""
         if not content and self.attachment_required:
             raise UserError(_("Attach the signed service delivery."))
         attachment = self.env["ir.attachment"]
@@ -197,7 +195,7 @@ class SaleServiceDeliverySignWizard(models.TransientModel):
         return self.env["ir.attachment"].create(
             {
                 "name": self.attachment_name or _("Signed %s", delivery.name),
-                "datas": self.attachment,
+                "raw": content,
                 "mimetype": mimetype,
                 "res_model": delivery._name,
                 "res_id": delivery.id,

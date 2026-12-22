@@ -9,7 +9,7 @@
                  shouldn't take the place of the tax data at the top of the right column -->
             <xpath expr="//span[@name='address_name']/following-sibling::div[hasclass('o_address_format')][1]" position="after">
                 <field name="is_service_location" invisible="not parent_id or type != 'delivery'"/>
-                <field name="service_invoice_by_location" invisible="not is_company"/>
+                <field name="service_invoice_by_location" invisible="parent_id and not is_company"/>
             </xpath>
             <!-- Under the address of the child popup: next to the address type radio it
                  would render outside a group, without its label. -->

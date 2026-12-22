@@ -23,7 +23,7 @@
             <xpath expr="//group[@id='header_right_group']" position="inside">
                 <field name="service_order_id" invisible="not service_order_id" options="{'no_create': True}"/>
             </xpath>
-            <xpath expr="//field[@name='invoice_line_ids']/list/field[@name='name']" position="after">
+            <xpath expr="//field[@name='invoice_line_ids']/list/column[@name='product_and_description']" position="after">
                 <field name="service_period_id" optional="hide" readonly="1"/>
                 <field name="service_discount_reason" optional="show" readonly="not service_period_id or parent.state != 'draft'"/>
             </xpath>

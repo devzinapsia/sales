@@ -6,3 +6,4 @@ from . import test_service_traffic_light
 from . import test_service_analytic
 from . import test_service_permissions
 from . import test_service_settings
+from . import test_odoo20

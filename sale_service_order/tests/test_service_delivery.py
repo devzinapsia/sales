@@ -1,11 +1,10 @@
-import base64
 from datetime import date
 
 from psycopg2 import IntegrityError
 
 from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tests import Form, new_test_user, tagged
-from odoo.tools import mute_logger
+from odoo.tools import BinaryBytes, mute_logger
 
 from odoo.addons.sale_service_order.models.service_text import render_service_text
 
@@ -41,7 +40,7 @@ class TestServiceDelivery(ServiceOrderCommon):
             "delivery_id": delivery.id,
             "signed_by": "Jane Doe",
             "signed_date": date(2026, 7, 2),
-            "attachment": base64.b64encode(content),
+            "attachment": BinaryBytes(content),
             "attachment_name": "signed.pdf",
         }
         values.update(vals)

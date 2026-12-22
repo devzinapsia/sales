@@ -26,6 +26,15 @@ class AccountMoveLine(models.Model):
         "service delivery). The discounted amount settles the period.",
     )
 
+    @api.depends("service_period_id")
+    def _compute_label(self):
+        """The invoice prints the text of the service order as is, without the name of the
+        product before it: it is the text the customer's purchase order asks for."""
+        service_lines = self.filtered(lambda l: l.service_period_id and l.name)
+        super(AccountMoveLine, self - service_lines)._compute_label()
+        for line in service_lines:
+            line.label = line.name
+
     def _service_signed_amount(self):
         """Amount of the line for the service caps, taxes included (the purchase orders of
         public bodies carry final prices): invoices add, credit notes subtract."""

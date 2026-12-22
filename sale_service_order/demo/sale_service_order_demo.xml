@@ -15,7 +15,6 @@
 
     <record id="demo_customer" model="res.partner">
         <field name="name">Ministerio de Salud de Ejemplo</field>
-        <field name="is_company" eval="True"/>
         <field name="street">Calle 51 N° 1000</field>
         <field name="city">La Plata</field>
     </record>

@@ -291,14 +291,7 @@ class TestServiceInvoicing(ServiceOrderCommon):
         self.env.cr.precommit.run()
         bodies = " ".join(self.order.message_ids.mapped("body"))
         self.assertIn("Nuevo texto", bodies)
-        tracked = self.env["mail.tracking.value"].sudo().search(
-            [
-                ("mail_message_id.model", "=", "sale.order"),
-                ("mail_message_id.res_id", "=", self.order.id),
-                ("field_id.name", "=", "client_order_ref"),
-            ]
-        )
-        self.assertEqual(tracked[:1].new_value_char, "100-0002-OC24")
+        self.assertIn("100-0002-OC24", bodies)
         with self.assertRaises(AccessError):
             order.write({"order_line": [(1, line.id, {"price_unit": 1.0})]})
 

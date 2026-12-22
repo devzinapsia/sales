@@ -56,3 +56,5 @@ Replacement variables of the texts (closed list, resolved in a single pass, neve
 evaluated as code): ``{{oc}}``, ``{{expediente}}``, ``{{procedimiento}}``, ``{{renglon}}``,
 ``{{periodo}}``, ``{{servicio}}``, ``{{direccion_servicio}}``, ``{{cliente}}``,
 ``{{inicio}}``, ``{{fin}}``, ``{{total_os}}``, ``{{total_servicio}}`` and ``{{mensual}}``.
+
+This version of the module is for Odoo 20.0.

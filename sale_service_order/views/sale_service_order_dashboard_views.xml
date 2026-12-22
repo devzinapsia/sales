@@ -38,7 +38,7 @@
                 <field name="name"/>
                 <field name="detail"/>
                 <field name="record_count" decoration-danger="record_count &gt; 0"/>
-                <button name="action_open" type="object" string="Open" icon="fa-arrow-right"/>
+                <button name="action_open" type="object" string="Open" icon="arrow_forward"/>
             </list>
         </field>
     </record>

@@ -32,7 +32,7 @@ class SaleOrderLine(models.Model):
     )
     invoice_text = fields.Text(
         string="Invoice text",
-        compute="_compute_service_texts",
+        compute="_compute_invoice_text",
         store=True,
         readonly=False,
         precompute=True,
@@ -40,7 +40,7 @@ class SaleOrderLine(models.Model):
     )
     delivery_text = fields.Text(
         string="Service delivery text",
-        compute="_compute_service_texts",
+        compute="_compute_delivery_text",
         store=True,
         readonly=False,
         precompute=True,
@@ -82,16 +82,19 @@ class SaleOrderLine(models.Model):
             ]
             line.service_item_number = str(max(numbers, default=0) + 1)
 
+    # New lines take the default texts of their order; afterwards each line keeps its own
+    # texts (the order's 'apply to lines' action overwrites them on purpose). One compute
+    # method per field: with a shared one, a line created with one of the texts would be left
+    # without the other
     @api.depends("order_id")
-    def _compute_service_texts(self):
-        """New lines take the default texts of their order; afterwards each line keeps its
-        own texts (the order's 'apply to lines' action overwrites them on purpose)."""
+    def _compute_invoice_text(self):
         for line in self:
-            order = line.order_id
-            if not line.invoice_text:
-                line.invoice_text = order.invoice_text_default
-            if not line.delivery_text:
-                line.delivery_text = order.delivery_text_default
+            line.invoice_text = line.invoice_text or line.order_id.invoice_text_default
+
+    @api.depends("order_id")
+    def _compute_delivery_text(self):
+        for line in self:
+            line.delivery_text = line.delivery_text or line.order_id.delivery_text_default
 
     @api.depends("service_item_number", "service_location_id")
     def _compute_display_name(self):
