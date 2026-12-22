@@ -9,3 +9,5 @@ using the current price, before the adjustment is applied.
 
 Before writing any price, the wizard shows a preview of the resulting
 prices so changes can be reviewed and confirmed or discarded.
+
+This version of the module is for Odoo 20.0.

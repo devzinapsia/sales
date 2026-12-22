@@ -1,0 +1,239 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* sales_base
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 20.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-09-12 00:34+0000\n"
+"PO-Revision-Date: 2026-09-12 00:34+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: sales_base
+#. odoo-python
+#: code:addons/sales_base/models/pricelist_mass_update.py:0
+msgid "%(count)s product prices were updated."
+msgstr ""
+
+#. module: sales_base
+#: model:ir.model.fields,field_description:sales_base.field_sales_base_pricelist_mass_update__adjustment_type
+msgid "Adjustment type"
+msgstr ""
+
+#. module: sales_base
+#: model_terms:ir.ui.view,arch_db:sales_base.pricelist_mass_update_view_form
+msgid "Back"
+msgstr ""
+
+#. module: sales_base
+#. odoo-python
+#: code:addons/sales_base/models/pricelist_mass_update.py:0
+msgid "Backed-up price"
+msgstr ""
+
+#. module: sales_base
+#: model:ir.model.fields,field_description:sales_base.field_sales_base_pricelist_mass_update__reference_pricelist_id
+msgid "Backup price list"
+msgstr ""
+
+#. module: sales_base
+#: model_terms:ir.ui.view,arch_db:sales_base.pricelist_mass_update_view_form
+msgid "Cancel"
+msgstr ""
+
+#. module: sales_base
+#: model:ir.model.fields.selection,name:sales_base.selection__sales_base_pricelist_mass_update__state__config
+msgid "Config"
+msgstr ""
+
+#. module: sales_base
+#: model_terms:ir.ui.view,arch_db:sales_base.pricelist_mass_update_view_form
+msgid "Confirm"
+msgstr ""
+
+#. module: sales_base
+#: model:ir.model.fields,field_description:sales_base.field_sales_base_pricelist_mass_update__create_uid
+#: model:ir.model.fields,field_description:sales_base.field_sales_base_pricelist_mass_update_line__create_uid
+msgid "Created by"
+msgstr ""
+
+#. module: sales_base
+#: model:ir.model.fields,field_description:sales_base.field_sales_base_pricelist_mass_update__create_date
+#: model:ir.model.fields,field_description:sales_base.field_sales_base_pricelist_mass_update_line__create_date
+msgid "Created on"
+msgstr ""
+
+#. module: sales_base
+#: model:ir.model.fields,field_description:sales_base.field_sales_base_pricelist_mass_update_line__current_price
+msgid "Current price"
+msgstr ""
+
+#. module: sales_base
+#: model:ir.model.fields,field_description:sales_base.field_product_pricelist__display_name
+#: model:ir.model.fields,field_description:sales_base.field_sales_base_pricelist_mass_update__display_name
+#: model:ir.model.fields,field_description:sales_base.field_sales_base_pricelist_mass_update_line__display_name
+msgid "Display Name"
+msgstr ""
+
+#. module: sales_base
+#: model:ir.model.fields,field_description:sales_base.field_sales_base_pricelist_mass_update__fixed_amount
+#: model:ir.model.fields.selection,name:sales_base.selection__sales_base_pricelist_mass_update__adjustment_type__fixed
+msgid "Fixed amount"
+msgstr ""
+
+#. module: sales_base
+#. odoo-python
+#: code:addons/sales_base/models/pricelist_mass_update.py:0
+msgid "Fixed amount: %s"
+msgstr ""
+
+#. module: sales_base
+#: model:ir.model.fields,field_description:sales_base.field_product_pricelist__id
+#: model:ir.model.fields,field_description:sales_base.field_sales_base_pricelist_mass_update__id
+#: model:ir.model.fields,field_description:sales_base.field_sales_base_pricelist_mass_update_line__id
+msgid "ID"
+msgstr ""
+
+#. module: sales_base
+#: model:ir.model.fields,field_description:sales_base.field_sales_base_pricelist_mass_update__write_uid
+#: model:ir.model.fields,field_description:sales_base.field_sales_base_pricelist_mass_update_line__write_uid
+msgid "Last Updated by"
+msgstr ""
+
+#. module: sales_base
+#: model:ir.model.fields,field_description:sales_base.field_sales_base_pricelist_mass_update__write_date
+#: model:ir.model.fields,field_description:sales_base.field_sales_base_pricelist_mass_update_line__write_date
+msgid "Last Updated on"
+msgstr ""
+
+#. module: sales_base
+#. odoo-python
+#: code:addons/sales_base/models/pricelist_mass_update.py:0
+#: code:addons/sales_base/models/product_pricelist.py:0
+#: model_terms:ir.ui.view,arch_db:sales_base.pricelist_mass_update_view_form
+#: model_terms:ir.ui.view,arch_db:sales_base.product_pricelist_view_form_inherit_sales_base
+msgid "Mass price update"
+msgstr ""
+
+#. module: sales_base
+#. odoo-python
+#: code:addons/sales_base/models/pricelist_mass_update.py:0
+msgid ""
+"Mass price update process executed on %(pricelist)s. Prices from right "
+"before that update were backed up here."
+msgstr ""
+
+#. module: sales_base
+#. odoo-python
+#: code:addons/sales_base/models/pricelist_mass_update.py:0
+msgid "Mass price update process executed. %(adjustment)s"
+msgstr ""
+
+#. module: sales_base
+#: model:ir.model,name:sales_base.model_sales_base_pricelist_mass_update
+msgid "Mass price update wizard for pricelists"
+msgstr ""
+
+#. module: sales_base
+#: model:ir.model,name:sales_base.model_sales_base_pricelist_mass_update_line
+msgid "Mass price update wizard preview line"
+msgstr ""
+
+#. module: sales_base
+#. odoo-python
+#: code:addons/sales_base/models/pricelist_mass_update.py:0
+#: model:ir.model.fields,field_description:sales_base.field_sales_base_pricelist_mass_update_line__new_price
+msgid "New price"
+msgstr ""
+
+#. module: sales_base
+#: model:ir.model.fields,help:sales_base.field_sales_base_pricelist_mass_update__reference_pricelist_id
+msgid ""
+"Optional. When you confirm, the prices this pricelist had right before the "
+"update are saved here as a backup (a Product-level item is created for a "
+"product if one doesn't already exist here for it)."
+msgstr ""
+
+#. module: sales_base
+#: model:ir.model.fields,field_description:sales_base.field_sales_base_pricelist_mass_update__percentage
+#: model:ir.model.fields.selection,name:sales_base.selection__sales_base_pricelist_mass_update__adjustment_type__percentage
+msgid "Percentage"
+msgstr ""
+
+#. module: sales_base
+#. odoo-python
+#: code:addons/sales_base/models/pricelist_mass_update.py:0
+msgid "Percentage: %s%%"
+msgstr ""
+
+#. module: sales_base
+#: model:ir.model.fields.selection,name:sales_base.selection__sales_base_pricelist_mass_update__state__preview
+msgid "Preview"
+msgstr ""
+
+#. module: sales_base
+#: model_terms:ir.ui.view,arch_db:sales_base.pricelist_mass_update_view_form
+msgid "Preview changes"
+msgstr ""
+
+#. module: sales_base
+#: model:ir.model.fields,field_description:sales_base.field_sales_base_pricelist_mass_update__preview_line_ids
+msgid "Preview lines"
+msgstr ""
+
+#. module: sales_base
+#. odoo-python
+#: code:addons/sales_base/models/pricelist_mass_update.py:0
+msgid "Previous price"
+msgstr ""
+
+#. module: sales_base
+#. odoo-python
+#: code:addons/sales_base/models/pricelist_mass_update.py:0
+msgid "Previous prices were backed up in %s."
+msgstr ""
+
+#. module: sales_base
+#: model:ir.model,name:sales_base.model_product_pricelist
+#: model:ir.model.fields,field_description:sales_base.field_sales_base_pricelist_mass_update__pricelist_id
+msgid "Pricelist"
+msgstr ""
+
+#. module: sales_base
+#: model:ir.model.fields,field_description:sales_base.field_sales_base_pricelist_mass_update_line__pricelist_item_id
+msgid "Pricelist item"
+msgstr ""
+
+#. module: sales_base
+#. odoo-python
+#: code:addons/sales_base/models/pricelist_mass_update.py:0
+#: model:ir.model.fields,field_description:sales_base.field_sales_base_pricelist_mass_update_line__product_tmpl_id
+msgid "Product"
+msgstr ""
+
+#. module: sales_base
+#: model:ir.model.fields,field_description:sales_base.field_sales_base_pricelist_mass_update__round_to_integer
+msgid "Round to whole numbers"
+msgstr ""
+
+#. module: sales_base
+#: model:ir.model.fields,field_description:sales_base.field_sales_base_pricelist_mass_update__state
+msgid "State"
+msgstr ""
+
+#. module: sales_base
+#. odoo-python
+#: code:addons/sales_base/models/pricelist_mass_update.py:0
+msgid "There are no Product-level items to update in pricelist %(pricelist)s."
+msgstr ""
+
+#. module: sales_base
+#: model:ir.model.fields,field_description:sales_base.field_sales_base_pricelist_mass_update_line__wizard_id
+msgid "Wizard"
+msgstr ""
