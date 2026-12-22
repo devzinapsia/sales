@@ -122,7 +122,8 @@ class TestScreens(ServiceOrderCommon, HttpCase):
             self.env, "so_screen", groups="sale_service_order.group_service_order_manager",
             company_id=self.company.id,
         )
-        user.res_users_settings_id.color_scheme = "light"
+        if "color_scheme" in user._fields:  # Enterprise only
+            user.res_users_settings_id.color_scheme = "light"
         order = self._create_service_order()
         order.action_confirm()
         action = self.env.ref("sale_service_order.action_service_orders")
