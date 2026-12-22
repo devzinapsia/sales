@@ -15,6 +15,8 @@ validity of the order in its first and last months.
 
 It installs automatically when both modules are installed.
 
+This version of the module is for Odoo 20.0.
+
 **Table of contents**
 
 .. contents::

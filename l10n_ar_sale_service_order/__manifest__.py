@@ -1,7 +1,7 @@
 {
     "name": "Órdenes de servicios (Argentina)",
     "summary": "Fechas de servicio de ARCA en las facturas de las órdenes de servicios",
-    "version": "19.0.1.0.1",
+    "version": "20.0.1.0.2",
     "category": "Localization/Argentina",
     "license": "AGPL-3",
     "author": "Zinapsia",
