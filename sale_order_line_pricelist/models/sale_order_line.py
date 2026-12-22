@@ -50,7 +50,7 @@ class SaleOrderLine(models.Model):
     def _compute_pricelist_item_id(self):
         # Core always looks the rule up in the order's price list: look it up
         # in the line's own price list instead, so that every core pricing
-        # path (product/quantity change, discount, "Update Prices") uses it.
+        # path (product/quantity change, discount, order's price list) uses it.
         super()._compute_pricelist_item_id()
         for line in self:
             pricelist = line.line_pricelist_id

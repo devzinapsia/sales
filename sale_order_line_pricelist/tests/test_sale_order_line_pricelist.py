@@ -178,9 +178,9 @@ class TestSaleOrderLinePricelist(TransactionCase):
 
         self.assertEqual(following.line_pricelist_id, self.new_order_pricelist)
         self.assertEqual(overridden.line_pricelist_id, self.alt_pricelist)
-        # Same as core: changing the order's price list alone doesn't
-        # reprice anything, the "Update Prices" button does.
-        self.assertEqual(following.price_unit, 100.0)
+        # Same as core: changing the order's price list reprices the lines,
+        # each one from its own price list.
+        self.assertEqual(following.price_unit, 50.0)
         self.assertEqual(overridden.price_unit, 250.0)
 
     def test_order_pricelist_change_before_saving_keeps_overrides(self):
@@ -215,7 +215,7 @@ class TestSaleOrderLinePricelist(TransactionCase):
 
         self.order_pricelist.item_ids.fixed_price = 999.0
         self.alt_pricelist.item_ids.filtered(lambda i: not i.min_quantity).fixed_price = 777.0
-        order.action_update_prices()
+        order._recompute_prices()
 
         self.assertEqual(following.price_unit, 999.0)
         self.assertEqual(overridden.price_unit, 777.0)
@@ -228,7 +228,7 @@ class TestSaleOrderLinePricelist(TransactionCase):
 
         with Form(order) as order_form:
             order_form.pricelist_id = self.new_order_pricelist
-        order.action_update_prices()
+        order._recompute_prices()
 
         self.assertEqual(following.price_unit, 50.0)
         self.assertEqual(overridden.price_unit, 250.0)
@@ -248,8 +248,8 @@ class TestSaleOrderLinePricelist(TransactionCase):
             'currency_id': self.company_currency.id,
             'item_ids': [Command.create({
                 'applied_on': '3_global',
-                'compute_price': 'percentage',
-                'percent_price': 20,
+                'compute_price': 'discount',
+                'price_discount': 20,
             })],
         })
         order = self._create_order()
@@ -342,19 +342,19 @@ class TestSaleOrderLinePricelist(TransactionCase):
         self.env['res.currency.rate'].create({
             'currency_id': currency.id, 'name': '2025-06-01', 'rate': 0.25,
         })
-        order.action_update_prices()
+        order._recompute_prices()
         self.assertEqual(line.price_unit, 200.0)
 
         # Moving the order date and updating the prices takes the new rate.
         order.date_order = '2025-07-01 12:00:00'
-        order.action_update_prices()
+        order._recompute_prices()
         self.assertEqual(line.price_unit, 400.0)
 
     def test_foreign_pricelist_percentage_rule(self):
         # 10% off the sales price (10, company currency): computed in the
         # price list currency (10 -> 5 -> 4.5) and converted back: 9.
         pricelist = self._create_foreign_rule_pricelist(
-            self.foreign_currency, compute_price='percentage', percent_price=10,
+            self.foreign_currency, compute_price='discount', price_discount=10,
         )
         order = self._create_order()
         line = self._add_line(order, pricelist=pricelist)
@@ -367,7 +367,7 @@ class TestSaleOrderLinePricelist(TransactionCase):
         # currency (it would be 14 if computed in the order's currency).
         pricelist = self._create_foreign_rule_pricelist(
             self.foreign_currency,
-            compute_price='formula',
+            compute_price='discount',
             base='list_price',
             price_discount=10,
             price_round=1.0,
@@ -380,7 +380,7 @@ class TestSaleOrderLinePricelist(TransactionCase):
     def test_foreign_pricelist_discount(self):
         self.env.user.group_ids += self.env.ref('sale.group_discount_per_so_line')
         pricelist = self._create_foreign_rule_pricelist(
-            self.foreign_currency, compute_price='percentage', percent_price=10,
+            self.foreign_currency, compute_price='discount', price_discount=10,
         )
         order = self._create_order()
         line = self._add_line(order, pricelist=pricelist)
@@ -411,11 +411,6 @@ class TestSaleOrderLinePricelist(TransactionCase):
         self.assertEqual(order.currency_id, self.foreign_currency)
         self.assertEqual(following.line_pricelist_id, self.foreign_pricelist)
         self.assertEqual(overridden.line_pricelist_id, self.alt_pricelist)
-        # Same as core: nothing is repriced until "Update Prices".
-        self.assertEqual(following.price_unit, 100.0)
-        self.assertEqual(overridden.price_unit, 250.0)
-
-        order.action_update_prices()
         self.assertEqual(following.price_unit, 100.0)
         # 250 in company currency = 125 in the order's new currency.
         self.assertEqual(overridden.price_unit, 125.0)

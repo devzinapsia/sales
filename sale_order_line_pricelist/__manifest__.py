@@ -1,7 +1,7 @@
 {
     'name': "Lista de precios por línea de pedido de venta",
     'summary': "Allow each sale order line to use its own price list",
-    'version': '19.0.1.1.3',
+    'version': '20.0.1.1.4',
     'category': 'Sales/Sales',
     'author': "Zinapsia",
     'website': "https://www.zinapsia.com",

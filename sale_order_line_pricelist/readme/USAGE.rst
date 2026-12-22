@@ -27,6 +27,6 @@ Changing the order's price list:
   switch to the order's new price list. Lines with a price list chosen on
   the line keep it. Picking the order's price list again on a line makes it
   follow the order again.
-* As in standard Odoo, changing the order's price list does not reprice the
-  lines by itself: use the **Update Prices** button next to it. Each line
-  is then repriced from its own price list.
+* As in standard Odoo, changing the order's price list in the form reprices
+  the lines at once, also the ones with a price typed by hand. Each line is
+  repriced from its own price list.

@@ -18,8 +18,8 @@ the order's price list or any other line.
 
 The line's price list is used by every price computation of the line, the
 same way Odoo uses the order's price list: when the line's price list,
-product, quantity or unit of measure changes, and when the **Update
-Prices** button is used. This includes quantity tiers, discount rules,
+product, quantity or unit of measure changes, and when the order's price
+list changes. This includes quantity tiers, discount rules,
 taxes included in the price with fiscal position mapping, and the
 conversion to the order's currency when the line's price list uses a
 different currency.
@@ -27,6 +27,8 @@ different currency.
 This makes it possible, for example, to add the same product twice on the
 same order with two different prices, each coming from a different price
 list.
+
+This version of the module is for Odoo 20.0.
 
 **Table of contents**
 
@@ -77,9 +79,9 @@ Changing the order's price list:
   switch to the order's new price list. Lines with a price list chosen on
   the line keep it. Picking the order's price list again on a line makes it
   follow the order again.
-* As in standard Odoo, changing the order's price list does not reprice the
-  lines by itself: use the **Update Prices** button next to it. Each line
-  is then repriced from its own price list.
+* As in standard Odoo, changing the order's price list in the form reprices
+  the lines at once, also the ones with a price typed by hand. Each line is
+  repriced from its own price list.
 
 Bug Tracker
 ===========
