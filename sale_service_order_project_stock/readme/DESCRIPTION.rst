@@ -9,3 +9,5 @@ order.
 * With no order, or more than one order in force at the place (e.g. two business lines at
   the same hospital), nothing is proposed and the user picks the project.
 * A project already set on the shipment is never replaced.
+
+This version of the module is for Odoo 20.0.

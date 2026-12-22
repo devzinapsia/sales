@@ -20,6 +20,8 @@ order.
   the same hospital), nothing is proposed and the user picks the project.
 * A project already set on the shipment is never replaced.
 
+This version of the module is for Odoo 20.0.
+
 **Table of contents**
 
 .. contents::

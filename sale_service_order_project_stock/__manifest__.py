@@ -2,7 +2,7 @@
     "name": "Órdenes de servicio - Proyecto en envíos a servicios",
     "summary": "Propone el proyecto de la orden de servicio vigente al enviar insumos a un "
     "lugar de prestación",
-    "version": "19.0.1.1.0",
+    "version": "20.0.1.1.1",
     "category": "Sales/Sales",
     "license": "AGPL-3",
     "author": "Zinapsia",
