@@ -23,6 +23,46 @@ class SaleServiceDelivery(models.Model):
         "proposes the number. The same book as the supplies deliveries.",
     )
 
+    # === CONSTRAINT METHODS === #
+
+    @api.constrains("name", "l10n_ar_picking_type_id")
+    def _check_l10n_ar_delivery_numbers(self):
+        """The book is shared with the transfers of every warehouse and its sheets are
+        handed out among employees: a number can't be used twice, on any of them."""
+        for delivery in self.filtered(lambda d: d.name and d.l10n_ar_picking_type_id):
+            book = delivery.l10n_ar_picking_type_id
+            numbers = book._l10n_ar_split_delivery_numbers(delivery.name)
+            book._l10n_ar_check_delivery_numbers(numbers, deliveries=delivery)
+
+    # === CRUD METHODS === #
+
+    def _l10n_ar_normalize_name_vals(self, vals, book):
+        if vals.get("name") and book and book.l10n_ar_voucher_print_mode == "preprinted":
+            vals = dict(vals, name=", ".join(book._l10n_ar_normalize_delivery_numbers(vals["name"])))
+        return vals
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        PickingType = self.env["stock.picking.type"]
+        new_vals_list = []
+        for vals in vals_list:
+            book = PickingType.browse(vals["l10n_ar_picking_type_id"]) if vals.get(
+                "l10n_ar_picking_type_id"
+            ) else self.env.company.service_delivery_picking_type_id
+            new_vals_list.append(self._l10n_ar_normalize_name_vals(vals, book))
+        return super().create(new_vals_list)
+
+    def write(self, vals):
+        if not vals.get("name"):
+            return super().write(vals)
+        PickingType = self.env["stock.picking.type"]
+        for delivery in self:
+            book = PickingType.browse(vals["l10n_ar_picking_type_id"]) if vals.get(
+                "l10n_ar_picking_type_id"
+            ) else delivery.l10n_ar_picking_type_id
+            super(SaleServiceDelivery, delivery).write(delivery._l10n_ar_normalize_name_vals(vals, book))
+        return True
+
     # === BUSINESS METHODS === #
 
     def _get_preprinted_pages(self):
@@ -54,14 +94,8 @@ class SaleServiceDelivery(models.Model):
             raise UserError(
                 _("The delivery book %s isn't pre-printed.", picking_type.display_name)
             )
-        # sudo: the sequence of the delivery book belongs to inventory configuration; the
-        # user issuing the delivery only consumes its next numbers, as when validating a
-        # supplies delivery
-        picking_type_sudo = picking_type.sudo()
-        picking_type_sudo._ensure_l10n_ar_stock_sequence()
-        sequence = picking_type_sudo.l10n_ar_sequence_id
         sheets = len(self._get_preprinted_pages())
-        return ", ".join(sequence.next_by_id() for __ in range(sheets))
+        return ", ".join(picking_type._l10n_ar_next_free_delivery_numbers(sheets))
 
     def _get_print_action(self):
         books = self.l10n_ar_picking_type_id

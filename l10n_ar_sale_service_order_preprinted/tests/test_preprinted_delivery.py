@@ -1,8 +1,12 @@
 from datetime import date
+from unittest.mock import patch
 
-from odoo.exceptions import AccessError
+from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tests import new_test_user, tagged
 
+from odoo.addons.l10n_ar_stock_preprinted.models.stock_picking import (
+    StockPicking as PreprintedPicking,
+)
 from odoo.addons.sale_service_order.tests.common import ServiceOrderCommon
 
 
@@ -109,3 +113,75 @@ class TestPreprintedServiceDelivery(ServiceOrderCommon):
         self.assertEqual(Delivery._preprinted_iva_box(self.place), "exempt")
         self.customer.l10n_ar_afip_responsibility_type_id = final
         self.assertEqual(Delivery._preprinted_iva_box(self.customer), "not_responsible")
+
+    # === Number typed by hand on the shared book === #
+
+    def _picking(self, number=False):
+        return self.env["stock.picking"].create(
+            {
+                "picking_type_id": self.book.id,
+                "partner_id": self.customer.id,
+                "location_id": self.book.default_location_src_id.id,
+                "location_dest_id": self.env.ref("stock.stock_location_customers").id,
+                "l10n_ar_delivery_guide_number": number,
+            }
+        )
+
+    def test_typed_number_is_used_and_completed(self):
+        delivery = self.order._generate_service_deliveries(date(2026, 6, 30))
+        delivery.name = "150"
+        self.assertEqual(delivery.name, "0001-00000150")
+        delivery.action_issue()
+        self.assertEqual(delivery.name, "0001-00000150")
+        # the book wasn't consumed
+        self.assertEqual(self.book.l10n_ar_next_delivery_number, 31817)
+
+    def test_typed_number_of_another_point_of_sale(self):
+        delivery = self.order._generate_service_deliveries(date(2026, 6, 30))
+        with self.assertRaises(UserError):
+            delivery.name = "0002-00000150"
+        with self.assertRaises(UserError):
+            delivery.name = "0001-ABC"
+
+    def test_number_used_by_a_transfer_is_refused(self):
+        self._picking("1-31900")
+        delivery = self.order._generate_service_deliveries(date(2026, 6, 30))
+        with self.assertRaises(ValidationError):
+            delivery.name = "0001-00031900"
+
+    def test_number_used_by_a_service_delivery_is_refused_on_transfers(self):
+        delivery = self.order._generate_service_deliveries(date(2026, 6, 30))
+        delivery.name = "0001-00031900"
+        picking = self._picking()
+        with self.assertRaises(ValidationError):
+            picking.l10n_ar_delivery_guide_number = "31900"
+        with self.assertRaises(ValidationError):
+            picking.l10n_ar_delivery_guide_number = "0001-00031901,0001-00031901"
+        picking.l10n_ar_delivery_guide_number = "31901"
+        self.assertEqual(picking.l10n_ar_delivery_guide_number, "0001-00031901")
+        self.assertTrue(picking.l10n_ar_cai_data)
+
+    def test_cancelled_delivery_keeps_its_number_used(self):
+        delivery = self._issued_delivery()
+        delivery._cancel("Torn form")
+        second = self.order._generate_service_deliveries(date(2026, 6, 30))
+        with self.assertRaises(ValidationError):
+            second.name = delivery.name
+
+    def test_proposal_skips_numbers_typed_by_hand(self):
+        self._picking("0001-00031817")
+        self._picking("0001-00031818")
+        delivery = self._issued_delivery()
+        self.assertEqual(delivery.name, "0001-00031819")
+
+    def test_transfer_guide_skips_used_numbers_and_keeps_typed_one(self):
+        delivery = self.order._generate_service_deliveries(date(2026, 6, 30))
+        delivery.name = "31817"
+        picking = self._picking()
+        with patch.object(PreprintedPicking, "_l10n_ar_count_preprinted_sheets", return_value=1):
+            picking.l10n_ar_action_create_delivery_guide()
+            self.assertEqual(picking.l10n_ar_delivery_guide_number, "0001-00031818")
+            typed = self._picking("31950")
+            typed.l10n_ar_action_create_delivery_guide()
+        self.assertEqual(typed.l10n_ar_delivery_guide_number, "0001-00031950")
+        self.assertEqual(self.book.l10n_ar_next_delivery_number, 31819)

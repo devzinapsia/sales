@@ -50,9 +50,22 @@ Usage
 =====
 
 #. Generate and review the service delivery as usual.
-#. **Issue**: the number (or numbers, one per sheet) is taken from the delivery book.
+#. Type the number of the sheet you will print on, checking it against the pre-printed
+   book (``150`` is enough: the point of sale and the zeros are completed). Leave it empty
+   and **Issue** takes the next free number (or numbers, one per sheet) of the delivery book.
 #. **Print** on the pre-printed form. It can be printed again without changing the number.
 #. If a form is torn or wasted, **Cancel** the delivery: its number stays registered.
+
+The pre-printed book is shared by service deliveries and supplies transfers, and its sheets
+are handed out among employees:
+
+* The delivery guide number of transfers can also be typed by hand; when empty,
+  **Generate delivery guide** takes the next free numbers of the book.
+* A number can't be used twice in the book, on a transfer or a service delivery (cancelled
+  ones included: their sheet was used).
+* The numbers proposed by the book skip the ones already typed by hand.
+* When typing several sheets by hand, separate the numbers with commas: Odoo can't check
+  how many sheets were printed.
 
 Bug Tracker
 ===========

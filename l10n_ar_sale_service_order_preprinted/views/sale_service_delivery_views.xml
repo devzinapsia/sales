@@ -9,7 +9,7 @@
                 <field name="l10n_ar_picking_type_id" options="{'no_create': True}" readonly="state != 'draft'"/>
             </field>
             <field name="name" position="attributes">
-                <attribute name="placeholder">Proposed by the delivery book when issuing</attribute>
+                <attribute name="placeholder">Type the number of the delivery to print, checking it against the pre-printed book</attribute>
             </field>
         </field>
     </record>

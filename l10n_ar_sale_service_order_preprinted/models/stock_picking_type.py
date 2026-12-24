@@ -1,5 +1,12 @@
+import re
+
 from odoo import _, api, fields, models
-from odoo.exceptions import ValidationError
+from odoo.exceptions import UserError, ValidationError
+
+# A typed delivery guide number: optional point of sale, dash, number
+DELIVERY_NUMBER_RE = re.compile(r"^(?:(\d{1,5})-)?(\d{1,8})$")
+# Proposing the next free number skips at most this many numbers already used by hand
+MAX_SKIPPED_NUMBERS = 1000
 
 CALIBRATION_FIELDS = {
     "service_delivery_report_id",
@@ -54,3 +61,120 @@ class StockPickingType(models.Model):
                 self.check_access("read")
                 return super(StockPickingType, self.sudo()).write(vals)
         return super().write(vals)
+
+    # === BUSINESS METHODS === #
+
+    @api.model
+    def _l10n_ar_split_delivery_numbers(self, numbers):
+        """The numbers of a delivery: one per sheet, comma separated."""
+        return [number for number in re.split(r"[,;\s]+", numbers or "") if number]
+
+    def _l10n_ar_normalize_delivery_numbers(self, numbers):
+        """Complete the numbers typed by hand with the point of sale of the delivery book
+        and the zeros, so "150" becomes "0001-00000150", and check they belong to it.
+        Returns the list of numbers."""
+        self.ensure_one()
+        point_of_sale = (self.l10n_ar_sequence_id.prefix or "").rstrip("-")
+        result = []
+        for number in self._l10n_ar_split_delivery_numbers(numbers):
+            match = DELIVERY_NUMBER_RE.match(number)
+            if not match:
+                raise UserError(
+                    _("%(number)s isn't a valid delivery guide number: type it as on the "
+                      "pre-printed form, e.g. %(example)s.",
+                      number=number, example="%s-00000150" % (point_of_sale or "0001"))
+                )
+            typed_pos, sequence_number = match.groups()
+            if point_of_sale and typed_pos and typed_pos.zfill(len(point_of_sale)) != point_of_sale:
+                raise UserError(
+                    _("%(number)s doesn't belong to the delivery book %(book)s, whose point of "
+                      "sale is %(pos)s.",
+                      number=number, book=self.display_name, pos=point_of_sale)
+                )
+            pos = point_of_sale or (typed_pos.zfill(4) if typed_pos else "")
+            result.append("%s-%s" % (pos, sequence_number.zfill(8)) if pos else sequence_number.zfill(8))
+        return result
+
+    def _l10n_ar_shared_books(self):
+        """Operation types that share the paper book (the number sequence) of these ones,
+        e.g. the deliveries of every warehouse printed on the same pre-printed book."""
+        sequences = self.l10n_ar_sequence_id
+        if not sequences:
+            return self
+        # sudo: the check spans every warehouse sharing the book, whatever the user sees
+        return self.sudo().with_context(active_test=False).search(
+            [("l10n_ar_sequence_id", "in", sequences.ids)]
+        )
+
+    def _l10n_ar_used_delivery_numbers(self, numbers, pickings=None, deliveries=None):
+        """Numbers among ``numbers`` already used by a transfer or a service delivery of the
+        same paper book, other than ``pickings`` / ``deliveries``. Cancelled ones count:
+        their sheet was used. Returns {number: document}."""
+        self.ensure_one()
+        books = self._l10n_ar_shared_books()
+        used = {}
+        # sudo: numbers of the book are checked across warehouses and users
+        Picking = self.env["stock.picking"].sudo().with_context(active_test=False)
+        Delivery = self.env["sale.service.delivery"].sudo().with_context(active_test=False)
+        for number in numbers:
+            candidates = Picking.search([
+                ("picking_type_id", "in", books.ids),
+                ("l10n_ar_delivery_guide_number", "ilike", number),
+                ("id", "not in", (pickings or Picking).ids),
+            ])
+            for picking in candidates:
+                if number in self._l10n_ar_split_delivery_numbers(picking.l10n_ar_delivery_guide_number):
+                    used[number] = picking.name
+                    break
+            if number in used:
+                continue
+            candidates = Delivery.search([
+                ("l10n_ar_picking_type_id", "in", books.ids),
+                ("name", "ilike", number),
+                ("id", "not in", (deliveries or Delivery).ids),
+            ])
+            for delivery in candidates:
+                if number in self._l10n_ar_split_delivery_numbers(delivery.name):
+                    used[number] = delivery.display_name
+                    break
+        return used
+
+    def _l10n_ar_check_delivery_numbers(self, numbers, pickings=None, deliveries=None):
+        self.ensure_one()
+        repeated = {number for number in numbers if numbers.count(number) > 1}
+        if repeated:
+            raise ValidationError(
+                _("The number %s is repeated in the same delivery.", ", ".join(sorted(repeated)))
+            )
+        used = self._l10n_ar_used_delivery_numbers(numbers, pickings=pickings, deliveries=deliveries)
+        if used:
+            raise ValidationError(
+                _("The delivery book %(book)s already used these numbers: %(used)s. Check the "
+                  "number against the pre-printed form.",
+                  book=self.display_name,
+                  used=", ".join("%s (%s)" % item for item in sorted(used.items())))
+            )
+
+    def _l10n_ar_next_free_delivery_numbers(self, count):
+        """Next ``count`` numbers of the book, skipping the ones already typed by hand on
+        other documents: the sequence doesn't move when a number is typed."""
+        self.ensure_one()
+        # sudo: the sequence of the book belongs to inventory configuration; users issuing
+        # deliveries only consume its next numbers
+        book = self.sudo()
+        book._ensure_l10n_ar_stock_sequence()
+        sequence = book.l10n_ar_sequence_id
+        numbers = []
+        skipped = 0
+        while len(numbers) < count:
+            number = sequence.next_by_id()
+            if self._l10n_ar_used_delivery_numbers([number]):
+                skipped += 1
+                if skipped > MAX_SKIPPED_NUMBERS:
+                    raise UserError(
+                        _("Too many numbers of the delivery book %s are already used: update "
+                          "its next number.", self.display_name)
+                    )
+                continue
+            numbers.append(number)
+        return numbers
