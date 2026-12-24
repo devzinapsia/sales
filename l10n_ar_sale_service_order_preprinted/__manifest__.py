@@ -2,7 +2,7 @@
     "name": "Remitos de servicio preimpresos (Argentina)",
     "summary": "Imprime el remito de servicio sobre el formulario preimpreso de remitos, "
     "con el talonario del tipo de operación",
-    "version": "19.0.1.2.0",
+    "version": "19.0.1.3.0",
     "category": "Localization/Argentina",
     "license": "AGPL-3",
     "author": "Zinapsia",

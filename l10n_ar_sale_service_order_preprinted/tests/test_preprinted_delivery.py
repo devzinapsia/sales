@@ -193,24 +193,42 @@ class TestPreprintedServiceDelivery(ServiceOrderCommon):
         self.env.invalidate_all()
         self.assertEqual(self.book.l10n_ar_next_delivery_number, 31819)
 
-    def test_typed_numbers_must_match_the_sheets(self):
+    def test_first_number_completes_the_next_sheets(self):
         delivery = self.order._generate_service_deliveries(date(2026, 6, 30))
         delivery.description = "\n".join("Line %s" % i for i in range(20))
         self.assertEqual(delivery.l10n_ar_sheet_count, 2)
+        delivery.name = "150"
+        self.assertEqual(delivery.name, "0001-00000150, 0001-00000151")
+        # the form warns to check the sheets
+        warning = delivery._onchange_l10n_ar_delivery_numbers()["warning"]
+        self.assertIn("0001-00000151", warning["message"])
+        # a longer text takes one more sheet, before printing
+        delivery.description = "\n".join("Line %s" % i for i in range(30))
+        self.assertEqual(delivery.name, "0001-00000150, 0001-00000151, 0001-00000152")
+        delivery.action_issue()
+        self.assertEqual(self.book.l10n_ar_next_delivery_number, 31817)
+        # numbers typed one by one must match the sheets
+        with self.assertRaises(ValidationError):
+            delivery.name = "160, 170"
+        delivery.name = "160, 170, 180"
+        self.assertEqual(delivery.name, "0001-00000160, 0001-00000170, 0001-00000180")
+
+    def test_completed_sheet_already_used(self):
+        self._picking("0001-00000151")
+        delivery = self.order._generate_service_deliveries(date(2026, 6, 30))
+        delivery.description = "\n".join("Line %s" % i for i in range(20))
         with self.assertRaises(ValidationError):
             delivery.name = "150"
-        delivery.name = "150, 151"
-        self.assertEqual(delivery.name, "0001-00000150, 0001-00000151")
-        delivery.action_issue()
-        self.assertEqual(delivery.name, "0001-00000150, 0001-00000151")
 
-    def test_typed_numbers_of_a_transfer_must_match_the_sheets(self):
+    def test_first_number_of_a_transfer_completes_the_next_sheets(self):
         picking = self._picking()
         self.count_sheets.return_value = 2
-        with self.assertRaises(ValidationError):
-            picking.l10n_ar_delivery_guide_number = "32000"
-        picking.l10n_ar_delivery_guide_number = "32000,32001"
+        picking.l10n_ar_delivery_guide_number = "32000"
         self.assertEqual(picking.l10n_ar_delivery_guide_number, "0001-00032000,0001-00032001")
+        with self.assertRaises(ValidationError):
+            picking.l10n_ar_delivery_guide_number = "33000,33001,33002"
+        picking.l10n_ar_delivery_guide_number = "33000,33005"
+        self.assertEqual(picking.l10n_ar_delivery_guide_number, "0001-00033000,0001-00033005")
         # numbered by the book: as many numbers as sheets
         other = self._picking()
         other.l10n_ar_action_create_delivery_guide()

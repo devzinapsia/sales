@@ -24,8 +24,13 @@ class StockPicking(models.Model):
         ):
             book = picking.picking_type_id
             numbers = book._l10n_ar_split_delivery_numbers(picking.l10n_ar_delivery_guide_number)
-            if not self.env.context.get("l10n_ar_sheets_counted") and picking.state != "cancel":
-                # Typed by hand: as many numbers as printed sheets
+            if (
+                len(numbers) > 1
+                and not self.env.context.get("l10n_ar_sheets_counted")
+                and picking.state != "cancel"
+            ):
+                # Several numbers typed by hand: as many as printed sheets (a single one is
+                # completed with the next sheets when written)
                 book._l10n_ar_check_sheet_count(numbers, picking._l10n_ar_count_preprinted_sheets())
             book._l10n_ar_check_delivery_numbers(numbers, pickings=picking)
 
@@ -66,10 +71,15 @@ class StockPicking(models.Model):
             and book.l10n_ar_voucher_print_mode == "preprinted"
             and book.l10n_ar_document_type_id
         ):
-            self.l10n_ar_delivery_guide_number = ",".join(
-                book._l10n_ar_normalize_delivery_numbers(self.l10n_ar_delivery_guide_number)
-            )
-            return
+            numbers = book._l10n_ar_normalize_delivery_numbers(self.l10n_ar_delivery_guide_number)
+            if len(numbers) == 1 and self._origin:
+                # Counting the sheets renders the saved transfer
+                numbers = book._l10n_ar_expand_delivery_numbers(
+                    numbers, self._origin._l10n_ar_count_preprinted_sheets()
+                )
+            self.l10n_ar_delivery_guide_number = ",".join(numbers)
+            warning = book._l10n_ar_sheets_warning(numbers)
+            return {"warning": warning} if warning else None
         return super()._format_document_number()
 
     @api.model_create_multi
@@ -79,7 +89,16 @@ class StockPicking(models.Model):
             self._l10n_ar_normalize_number_vals(vals, PickingType.browse(vals.get("picking_type_id")))
             for vals in vals_list
         ]
-        return super().create(vals_list)
+        pickings = super().create(vals_list)
+        # A single number typed on a transfer of several sheets: complete the next ones
+        for picking in pickings.filtered(
+            lambda p: p.l10n_ar_delivery_guide_number
+            and "," not in p.l10n_ar_delivery_guide_number
+            and p.picking_type_id.l10n_ar_voucher_print_mode == "preprinted"
+            and p.picking_type_id.l10n_ar_document_type_id
+        ):
+            picking.write({"l10n_ar_delivery_guide_number": picking.l10n_ar_delivery_guide_number})
+        return pickings
 
     def write(self, vals):
         if not vals.get("l10n_ar_delivery_guide_number"):
@@ -89,7 +108,23 @@ class StockPicking(models.Model):
             book = PickingType.browse(vals["picking_type_id"]) if vals.get(
                 "picking_type_id"
             ) else picking.picking_type_id
-            super(StockPicking, picking).write(picking._l10n_ar_normalize_number_vals(vals, book))
+            picking_vals = picking._l10n_ar_normalize_number_vals(vals, book)
+            numbers = book._l10n_ar_split_delivery_numbers(
+                picking_vals["l10n_ar_delivery_guide_number"]
+            )
+            if (
+                len(numbers) == 1
+                and book.l10n_ar_voucher_print_mode == "preprinted"
+                and book.l10n_ar_document_type_id
+                and not self.env.context.get("l10n_ar_sheets_counted")
+            ):
+                # Only the first sheet typed: the next sheets of the book follow it
+                numbers = book._l10n_ar_expand_delivery_numbers(
+                    numbers, picking._l10n_ar_count_preprinted_sheets()
+                )
+                picking_vals["l10n_ar_delivery_guide_number"] = ",".join(numbers)
+                picking = picking.with_context(l10n_ar_sheets_counted=True)
+            super(StockPicking, picking).write(picking_vals)
         return True
 
     # === BUSINESS METHODS === #

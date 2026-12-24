@@ -50,9 +50,11 @@ Usage
 =====
 
 #. Generate and review the service delivery as usual.
-#. Type the number of the sheet you will print on, checking it against the pre-printed
-   book (``150`` is enough: the point of sale and the zeros are completed). Leave it empty
-   and **Issue** takes the next free number (or numbers, one per sheet) of the delivery book.
+#. Type the number of the first sheet you will print on, checking it against the
+   pre-printed book (``150`` is enough: the point of sale and the zeros are completed). When
+   the delivery takes several sheets, the next numbers follow it (150, 151...) and a warning
+   asks to check you have all of them. Leave it empty and **Issue** takes the next free
+   numbers of the delivery book.
 #. **Print** on the pre-printed form. It can be printed again without changing the number.
 #. If a form is torn or wasted, **Cancel** the delivery: its number stays registered.
 
@@ -65,8 +67,9 @@ are handed out among employees:
   ones included: their sheet was used).
 * The numbers proposed by the book skip the ones already typed by hand.
 * A delivery takes as many numbers as printed sheets. The service delivery shows its
-  **Sheets to print**; typing a different count of numbers (comma separated) is refused,
-  for service deliveries and transfers, so each employee checks they have those sheets.
+  **Sheets to print**. Typing only the first number completes the next sheets, with a
+  warning when there are several; numbers typed one by one (comma separated, e.g. not
+  consecutive) must be as many as the sheets.
 
 Bug Tracker
 ===========

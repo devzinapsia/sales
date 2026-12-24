@@ -156,15 +156,47 @@ class StockPickingType(models.Model):
             )
 
     @api.model
+    def _l10n_ar_expand_delivery_numbers(self, numbers, sheets):
+        """Only the number of the first sheet is typed: the next sheets of the book follow
+        it (150 on 3 sheets → 150, 151, 152)."""
+        if len(numbers) != 1 or sheets <= 1:
+            return numbers
+        pos, __, first = numbers[0].rpartition("-")
+        width = len(first)
+        return [
+            "%s-%s" % (pos, str(int(first) + offset).zfill(width)) if pos
+            else str(int(first) + offset).zfill(width)
+            for offset in range(sheets)
+        ]
+
+    @api.model
+    def _l10n_ar_is_consecutive_run(self, numbers):
+        """Whether the numbers follow each other from the first one, as expanded above."""
+        return numbers == self._l10n_ar_expand_delivery_numbers(numbers[:1], len(numbers))
+
+    @api.model
+    def _l10n_ar_sheets_warning(self, numbers):
+        if len(numbers) <= 1:
+            return False
+        return {
+            "title": _("Several sheets"),
+            "message": _(
+                "This delivery takes %(sheets)s sheets of the pre-printed book: %(numbers)s. "
+                "Check you have all of them in your book before printing.",
+                sheets=len(numbers), numbers=", ".join(numbers),
+            ),
+        }
+
+    @api.model
     def _l10n_ar_check_sheet_count(self, numbers, sheets):
         """Each printed sheet burns one number of the paper: as many numbers as sheets.
         The sheets are handed out among employees, so Odoo can't know which ones each one
         has: telling how many sheets the print takes lets them check it."""
         if sheets and len(numbers) != sheets:
             raise ValidationError(
-                _("This delivery takes %(sheets)s sheet(s) of the pre-printed book: type "
-                  "%(sheets)s number(s) separated by commas, checking you have those sheets in "
-                  "your book. Typed: %(typed)s.",
+                _("This delivery takes %(sheets)s sheet(s) of the pre-printed book: type the "
+                  "number of the first sheet only (the next ones follow it), or one number "
+                  "per sheet separated by commas. Typed: %(typed)s.",
                   sheets=sheets, typed=", ".join(numbers))
             )
 

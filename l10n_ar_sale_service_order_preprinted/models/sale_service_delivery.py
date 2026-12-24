@@ -52,11 +52,47 @@ class SaleServiceDelivery(models.Model):
                 book._l10n_ar_check_sheet_count(numbers, delivery.l10n_ar_sheet_count)
             book._l10n_ar_check_delivery_numbers(numbers, deliveries=delivery)
 
+    # === ONCHANGE METHODS === #
+
+    @api.onchange("name", "description")
+    def _onchange_l10n_ar_delivery_numbers(self):
+        """Complete the first number typed with the next sheets and warn when the delivery
+        takes several sheets, so the employee checks they have them."""
+        book = self.l10n_ar_picking_type_id
+        if not (self.name and book.l10n_ar_voucher_print_mode == "preprinted"):
+            return
+        numbers = self._l10n_ar_complete_numbers(self.name, self.description, book)
+        name = ", ".join(numbers)
+        if name != self.name:
+            self.name = name
+        warning = book._l10n_ar_sheets_warning(numbers)
+        return {"warning": warning} if warning else None
+
     # === CRUD METHODS === #
 
-    def _l10n_ar_normalize_name_vals(self, vals, book):
-        if vals.get("name") and book and book.l10n_ar_voucher_print_mode == "preprinted":
-            vals = dict(vals, name=", ".join(book._l10n_ar_normalize_delivery_numbers(vals["name"])))
+    @api.model
+    def _l10n_ar_complete_numbers(self, name, description, book):
+        """Numbers of the delivery: completed with the point of sale and zeros, and, when
+        only the first sheet is typed (or the numbers follow each other, e.g. completed
+        before the text changed), one per sheet of the text."""
+        numbers = book._l10n_ar_normalize_delivery_numbers(name)
+        sheets = len(self._get_preprinted_pages_of(description))
+        if len(numbers) != sheets and book._l10n_ar_is_consecutive_run(numbers):
+            numbers = book._l10n_ar_expand_delivery_numbers(numbers[:1], sheets)
+        return numbers
+
+    def _l10n_ar_number_vals(self, vals, book):
+        """Complete the number when it is typed, or when the text changes the sheets of a
+        delivery not printed yet."""
+        if not book or book.l10n_ar_voucher_print_mode != "preprinted":
+            return vals
+        name = vals["name"] if "name" in vals else (not self.printed and self.name)
+        if not name:
+            return vals
+        description = vals["description"] if "description" in vals else self.description
+        completed = ", ".join(self._l10n_ar_complete_numbers(name, description, book))
+        if "name" in vals or completed != self.name:
+            vals = dict(vals, name=completed)
         return vals
 
     @api.model_create_multi
@@ -67,18 +103,20 @@ class SaleServiceDelivery(models.Model):
             book = PickingType.browse(vals["l10n_ar_picking_type_id"]) if vals.get(
                 "l10n_ar_picking_type_id"
             ) else self.env.company.service_delivery_picking_type_id
-            new_vals_list.append(self._l10n_ar_normalize_name_vals(vals, book))
+            new_vals_list.append(self.browse()._l10n_ar_number_vals(vals, book))
         return super().create(new_vals_list)
 
     def write(self, vals):
-        if not vals.get("name"):
+        if not ({"name", "description", "l10n_ar_picking_type_id"} & set(vals)) or (
+            "name" in vals and not vals["name"]
+        ):
             return super().write(vals)
         PickingType = self.env["stock.picking.type"]
         for delivery in self:
             book = PickingType.browse(vals["l10n_ar_picking_type_id"]) if vals.get(
                 "l10n_ar_picking_type_id"
             ) else delivery.l10n_ar_picking_type_id
-            super(SaleServiceDelivery, delivery).write(delivery._l10n_ar_normalize_name_vals(vals, book))
+            super(SaleServiceDelivery, delivery).write(delivery._l10n_ar_number_vals(vals, book))
         return True
 
     # === BUSINESS METHODS === #
@@ -87,8 +125,12 @@ class SaleServiceDelivery(models.Model):
         """Description lines of the delivery split in sheets of the pre-printed form. Each
         sheet burns one pre-printed number, so the count drives the numbering."""
         self.ensure_one()
+        return self._get_preprinted_pages_of(self.description)
+
+    @api.model
+    def _get_preprinted_pages_of(self, description):
         lines = []
-        for paragraph in (self.description or "").splitlines():
+        for paragraph in (description or "").splitlines():
             wrapped = textwrap.wrap(paragraph, PREPRINTED_CHARS_PER_LINE) or [""]
             lines.extend(wrapped)
         while lines and not lines[-1].strip():
