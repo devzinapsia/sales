@@ -24,6 +24,9 @@ class StockPicking(models.Model):
         ):
             book = picking.picking_type_id
             numbers = book._l10n_ar_split_delivery_numbers(picking.l10n_ar_delivery_guide_number)
+            if not self.env.context.get("l10n_ar_sheets_counted") and picking.state != "cancel":
+                # Typed by hand: as many numbers as printed sheets
+                book._l10n_ar_check_sheet_count(numbers, picking._l10n_ar_count_preprinted_sheets())
             book._l10n_ar_check_delivery_numbers(numbers, pickings=picking)
 
     # === CRUD METHODS === #
@@ -98,9 +101,14 @@ class StockPicking(models.Model):
         self.ensure_one()
         book = self.picking_type_id
         if book.l10n_ar_voucher_print_mode == "preprinted" and not self.l10n_ar_delivery_guide_number:
+            # l10n_ar_stock_ux: clear error when the book has no prefix, before numbering
+            self._l10n_ar_check_delivery_guide_prefix()
             sheets = self._l10n_ar_count_preprinted_sheets()
-            self.l10n_ar_delivery_guide_number = ",".join(
-                book._l10n_ar_next_free_delivery_numbers(sheets)
-            )
-            self.l10n_ar_cai_data = self._l10n_ar_preprinted_cai_data(book)
+            # the sheets were just counted to take the numbers: don't render them again
+            self.with_context(l10n_ar_sheets_counted=True).write({
+                "l10n_ar_delivery_guide_number": ",".join(
+                    book._l10n_ar_next_free_delivery_numbers(sheets)
+                ),
+                "l10n_ar_cai_data": self._l10n_ar_preprinted_cai_data(book),
+            })
         return super().l10n_ar_action_create_delivery_guide()

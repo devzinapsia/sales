@@ -40,6 +40,13 @@ class TestPreprintedServiceDelivery(ServiceOrderCommon):
         )
         cls.order.action_confirm()
 
+    def setUp(self):
+        super().setUp()
+        # Counting the sheets of a transfer renders its PDF, not available in tests
+        patcher = patch.object(PreprintedPicking, "_l10n_ar_count_preprinted_sheets", return_value=1)
+        self.count_sheets = patcher.start()
+        self.addCleanup(patcher.stop)
+
     def _issued_delivery(self, day=date(2026, 6, 30)):
         delivery = self.order._generate_service_deliveries(day)
         delivery.action_issue()
@@ -178,10 +185,33 @@ class TestPreprintedServiceDelivery(ServiceOrderCommon):
         delivery = self.order._generate_service_deliveries(date(2026, 6, 30))
         delivery.name = "31817"
         picking = self._picking()
-        with patch.object(PreprintedPicking, "_l10n_ar_count_preprinted_sheets", return_value=1):
-            picking.l10n_ar_action_create_delivery_guide()
-            self.assertEqual(picking.l10n_ar_delivery_guide_number, "0001-00031818")
-            typed = self._picking("31950")
-            typed.l10n_ar_action_create_delivery_guide()
+        picking.l10n_ar_action_create_delivery_guide()
+        self.assertEqual(picking.l10n_ar_delivery_guide_number, "0001-00031818")
+        typed = self._picking("31950")
+        typed.l10n_ar_action_create_delivery_guide()
         self.assertEqual(typed.l10n_ar_delivery_guide_number, "0001-00031950")
+        self.env.invalidate_all()
         self.assertEqual(self.book.l10n_ar_next_delivery_number, 31819)
+
+    def test_typed_numbers_must_match_the_sheets(self):
+        delivery = self.order._generate_service_deliveries(date(2026, 6, 30))
+        delivery.description = "\n".join("Line %s" % i for i in range(20))
+        self.assertEqual(delivery.l10n_ar_sheet_count, 2)
+        with self.assertRaises(ValidationError):
+            delivery.name = "150"
+        delivery.name = "150, 151"
+        self.assertEqual(delivery.name, "0001-00000150, 0001-00000151")
+        delivery.action_issue()
+        self.assertEqual(delivery.name, "0001-00000150, 0001-00000151")
+
+    def test_typed_numbers_of_a_transfer_must_match_the_sheets(self):
+        picking = self._picking()
+        self.count_sheets.return_value = 2
+        with self.assertRaises(ValidationError):
+            picking.l10n_ar_delivery_guide_number = "32000"
+        picking.l10n_ar_delivery_guide_number = "32000,32001"
+        self.assertEqual(picking.l10n_ar_delivery_guide_number, "0001-00032000,0001-00032001")
+        # numbered by the book: as many numbers as sheets
+        other = self._picking()
+        other.l10n_ar_action_create_delivery_guide()
+        self.assertEqual(other.l10n_ar_delivery_guide_number, "0001-00031817,0001-00031818")

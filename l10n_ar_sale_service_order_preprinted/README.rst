@@ -64,8 +64,9 @@ are handed out among employees:
 * A number can't be used twice in the book, on a transfer or a service delivery (cancelled
   ones included: their sheet was used).
 * The numbers proposed by the book skip the ones already typed by hand.
-* When typing several sheets by hand, separate the numbers with commas: Odoo can't check
-  how many sheets were printed.
+* A delivery takes as many numbers as printed sheets. The service delivery shows its
+  **Sheets to print**; typing a different count of numbers (comma separated) is refused,
+  for service deliveries and transfers, so each employee checks they have those sheets.
 
 Bug Tracker
 ===========

@@ -155,6 +155,19 @@ class StockPickingType(models.Model):
                   used=", ".join("%s (%s)" % item for item in sorted(used.items())))
             )
 
+    @api.model
+    def _l10n_ar_check_sheet_count(self, numbers, sheets):
+        """Each printed sheet burns one number of the paper: as many numbers as sheets.
+        The sheets are handed out among employees, so Odoo can't know which ones each one
+        has: telling how many sheets the print takes lets them check it."""
+        if sheets and len(numbers) != sheets:
+            raise ValidationError(
+                _("This delivery takes %(sheets)s sheet(s) of the pre-printed book: type "
+                  "%(sheets)s number(s) separated by commas, checking you have those sheets in "
+                  "your book. Typed: %(typed)s.",
+                  sheets=sheets, typed=", ".join(numbers))
+            )
+
     def _l10n_ar_next_free_delivery_numbers(self, count):
         """Next ``count`` numbers of the book, skipping the ones already typed by hand on
         other documents: the sequence doesn't move when a number is typed."""

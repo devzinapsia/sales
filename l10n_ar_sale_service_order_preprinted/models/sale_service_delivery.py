@@ -23,15 +23,33 @@ class SaleServiceDelivery(models.Model):
         "proposes the number. The same book as the supplies deliveries.",
     )
 
+    l10n_ar_sheet_count = fields.Integer(
+        string="Sheets to print",
+        compute="_compute_l10n_ar_sheet_count",
+        help="Sheets of the pre-printed book this delivery takes: one number per sheet. "
+        "Check you have them in your book before printing.",
+    )
+
+    # === COMPUTE METHODS === #
+
+    @api.depends("description", "l10n_ar_picking_type_id")
+    def _compute_l10n_ar_sheet_count(self):
+        for delivery in self:
+            delivery.l10n_ar_sheet_count = (
+                len(delivery._get_preprinted_pages()) if delivery.l10n_ar_picking_type_id else 0
+            )
+
     # === CONSTRAINT METHODS === #
 
-    @api.constrains("name", "l10n_ar_picking_type_id")
+    @api.constrains("name", "l10n_ar_picking_type_id", "description")
     def _check_l10n_ar_delivery_numbers(self):
         """The book is shared with the transfers of every warehouse and its sheets are
         handed out among employees: a number can't be used twice, on any of them."""
         for delivery in self.filtered(lambda d: d.name and d.l10n_ar_picking_type_id):
             book = delivery.l10n_ar_picking_type_id
             numbers = book._l10n_ar_split_delivery_numbers(delivery.name)
+            if delivery.state != "cancel" and book.l10n_ar_voucher_print_mode == "preprinted":
+                book._l10n_ar_check_sheet_count(numbers, delivery.l10n_ar_sheet_count)
             book._l10n_ar_check_delivery_numbers(numbers, deliveries=delivery)
 
     # === CRUD METHODS === #

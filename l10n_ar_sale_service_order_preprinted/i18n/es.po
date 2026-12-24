@@ -170,6 +170,20 @@ msgid "Service delivery print format"
 msgstr "Formato de impresión del remito de servicio"
 
 #. module: l10n_ar_sale_service_order_preprinted
+#: model:ir.model.fields,help:l10n_ar_sale_service_order_preprinted.field_sale_service_delivery__l10n_ar_sheet_count
+msgid ""
+"Sheets of the pre-printed book this delivery takes: one number per sheet. "
+"Check you have them in your book before printing."
+msgstr ""
+"Hojas del talonario preimpreso que ocupa este remito: un número por hoja. "
+"Verificá que las tengas en tu talonario antes de imprimir."
+
+#. module: l10n_ar_sale_service_order_preprinted
+#: model:ir.model.fields,field_description:l10n_ar_sale_service_order_preprinted.field_sale_service_delivery__l10n_ar_sheet_count
+msgid "Sheets to print"
+msgstr "Hojas a imprimir"
+
+#. module: l10n_ar_sale_service_order_preprinted
 #. odoo-python
 #: code:addons/l10n_ar_sale_service_order_preprinted/models/stock_picking_type.py:0
 msgid ""
@@ -196,6 +210,18 @@ msgstr "El número %s está repetido en el mismo remito."
 #: code:addons/l10n_ar_sale_service_order_preprinted/models/stock_picking_type.py:0
 msgid "The print offsets must be between -50 and 50 mm."
 msgstr "Los desplazamientos de impresión deben estar entre -50 y 50 mm."
+
+#. module: l10n_ar_sale_service_order_preprinted
+#. odoo-python
+#: code:addons/l10n_ar_sale_service_order_preprinted/models/stock_picking_type.py:0
+msgid ""
+"This delivery takes %(sheets)s sheet(s) of the pre-printed book: type "
+"%(sheets)s number(s) separated by commas, checking you have those sheets in "
+"your book. Typed: %(typed)s."
+msgstr ""
+"Este remito ocupa %(sheets)s hoja(s) del talonario preimpreso: ingresá "
+"%(sheets)s número(s) separados por coma, verificando que tengas esas hojas "
+"en tu talonario. Ingresado: %(typed)s."
 
 #. module: l10n_ar_sale_service_order_preprinted
 #. odoo-python

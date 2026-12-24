@@ -7,6 +7,7 @@
         <field name="arch" type="xml">
             <field name="date" position="before">
                 <field name="l10n_ar_picking_type_id" options="{'no_create': True}" readonly="state != 'draft'"/>
+                <field name="l10n_ar_sheet_count" invisible="not l10n_ar_picking_type_id or state not in ('draft', 'issued')"/>
             </field>
             <field name="name" position="attributes">
                 <attribute name="placeholder">Type the number of the delivery to print, checking it against the pre-printed book</attribute>
